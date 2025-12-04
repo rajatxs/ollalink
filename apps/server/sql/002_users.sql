@@ -1,0 +1,15 @@
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+DO $$
+BEGIN
+    -- Users table
+    CREATE TABLE IF NOT EXISTS "ollalink_users" (
+        "id" VARCHAR(225) PRIMARY KEY,
+        "first_name" VARCHAR(30),
+        "last_name" VARCHAR(30),
+        "image_url" TEXT,
+        "email" VARCHAR(255),
+        "created_at" TIMESTAMP DEFAULT NOW(),
+        "updated_at" TIMESTAMP DEFAULT NOW()
+    );
+END$$;

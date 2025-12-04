@@ -1,0 +1,90 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { axios } from '@/lib/axios';
+import config from '@/lib/config';
+import type { IChat } from '@/types/chat';
+
+/** Payload for streaming a chat */
+interface IStreamChatPayload {
+    chatId: string;
+    model: string;
+    content: string;
+    onChunk(chunk: Record<string, any>): void;
+}
+
+/** Fetches a chat by ID */
+export function useChat(id: string, enabled: boolean = true) {
+    return useQuery({
+        enabled,
+        queryKey: ['chat', id],
+        refetchInterval: 5000,
+        async queryFn() {
+            const response = await axios().get<IChat>(`/api/v1/chat/${id}`);
+            const chat = response.data;
+            return chat;
+        },
+    });
+}
+
+export function useChats() {
+    return useQuery({
+        queryKey: ['chats'],
+        refetchInterval: 5000,
+        async queryFn() {
+            const response = await axios().get<IChat[]>(`/api/v1/chat`);
+            const chat = response.data;
+            return chat;
+        },
+    });
+}
+
+/** Creates a new chat */
+export function useCreateChat() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        async mutationFn(name: string) {
+            const response = await axios().post<IChat>(`/api/v1/chat`, { name });
+            const chat = response.data;
+            queryClient.setQueryData(['chat', chat.id], chat);
+            return chat;
+        },
+    });
+}
+
+/** Streams a chat by ID */
+export function useStreamChat() {
+    return useMutation({
+        async mutationFn(data: IStreamChatPayload) {
+            const url = `${config.serverUrl}/api/v1/chat/${data.chatId}/messages`;
+            const res = await fetch(url, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify({ modelId: data.model, content: data.content }),
+            });
+
+            if (res.body) {
+                // Read the response body
+                const reader = res.body.getReader();
+                const decoder = new TextDecoder();
+                let buffer = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    // Append to buffer
+                    buffer += decoder.decode(value, { stream: true });
+                    const parts = buffer.split('\n\n');
+                    buffer = parts.pop() || '';
+
+                    // Process each chunk
+                    for (const part of parts) {
+                        if (!part.startsWith('data:')) continue;
+                        const json = JSON.parse(part.replace('data:', '').trim());
+                        data.onChunk(json); // push chunk to React state
+                    }
+                }
+            }
+        },
+    });
+}

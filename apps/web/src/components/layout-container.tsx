@@ -1,0 +1,71 @@
+import { SignInButton, SignUpButton, UserButton } from '@clerk/clerk-react';
+import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/components/ui/breadcrumb';
+
+interface IPreviewLayoutContainerProps {
+    children: React.ReactNode;
+}
+
+interface ILayoutContainerProps {
+    title: string;
+    toolbar?: React.ReactNode;
+    children: React.ReactNode;
+}
+
+export function PreviewLayoutContainer(props: IPreviewLayoutContainerProps): React.ReactNode {
+    return (
+        <div className="flex flex-col h-screen antialiased">
+            <header className="shrink-0 z-10 flex w-full h-16 border-b justify-between items-center gap-2 px-3 backdrop-blur-md bg-white/90 dark:bg-black/80">
+                <div className="flex items-center gap-2">
+                    <h1 className="text-xl font-bold">Ollalink</h1>
+                </div>
+                <div className="flex flex-1 justify-end items-center gap-2">
+                    <SignInButton>
+                        <Button>Sign In</Button>
+                    </SignInButton>
+
+                    <SignUpButton>
+                        <Button variant="outline">Create a new account</Button>
+                    </SignUpButton>
+                </div>
+            </header>
+
+            {props.children}
+        </div>
+    );
+}
+
+export function LayoutContainer(props: ILayoutContainerProps): React.ReactNode {
+    return (
+        <SidebarInset>
+            <div className="flex flex-col w-full h-screen antialiased">
+                <header className="shrink-0 z-10 flex w-full h-14 border-b justify-between items-center gap-2 px-3 backdrop-blur-md bg-white/90 dark:bg-black/80">
+                    <div className="flex items-center gap-2">
+                        <SidebarTrigger />
+
+                        <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
+
+                        <Breadcrumb>
+                            <BreadcrumbList>
+                                <BreadcrumbItem>
+                                    <BreadcrumbPage className="line-clamp-1">{props.title}</BreadcrumbPage>
+                                </BreadcrumbItem>
+                            </BreadcrumbList>
+                        </Breadcrumb>
+                    </div>
+
+                    <div className="flex flex-1 justify-end items-center gap-2">
+                        {props.toolbar}
+                        <Button asChild>
+                            <UserButton />
+                        </Button>
+                    </div>
+                </header>
+
+                {props.children}
+            </div>
+        </SidebarInset>
+    );
+}

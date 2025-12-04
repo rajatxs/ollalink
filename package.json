@@ -1,0 +1,33 @@
+{
+    "name": "@rxpm/ollalink",
+    "description": "Monorepo for Ollama web client",
+    "version": "0.0.1",
+    "private": true,
+    "license": "ISC",
+    "preferGlobal": false,
+    "type": "module",
+    "workspaces": [
+        "apps/web",
+        "apps/server"
+    ],
+    "scripts": {
+        "start": "npm run start --workspace=apps/server",
+        "dev:web": "env-cmd npm run dev --workspace=apps/web",
+        "dev:server": "env-cmd npm run dev --workspace=apps/server",
+        "dev": "concurrently \"npm run dev:web\" \"npm run dev:server\"",
+        "build:web": "npm run build --workspace=apps/web"
+    },
+    "author": {
+        "name": "Rajat Sharma",
+        "email": "rajatxt@proton.me",
+        "url": "https://gitlab.com/rajatxs"
+    },
+    "keywords": [
+        "ollama",
+        "ollalink"
+    ],
+    "devDependencies": {
+        "concurrently": "9.2.1",
+        "env-cmd": "11.0.0"
+    }
+}

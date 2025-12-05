@@ -32,8 +32,8 @@ export default function Chats() {
                     <div key={index} className="flex gap-3 h-18 items-center px-4">
                         <MessageCircle className="size-4 opacity-25" />
                         <div>
-                            <Skeleton className="w-xs h-4 bg-neutral-100 dark:bg-neutral-700" />
-                            <Skeleton className="w-24 mt-2 h-3" />
+                            <Skeleton className="w-xs h-4 bg-neutral-100 dark:bg-neutral-800" />
+                            <Skeleton className="w-24 mt-2 h-3 dark:bg-neutral-900" />
                         </div>
                     </div>
                 );
@@ -41,7 +41,7 @@ export default function Chats() {
     } else if (Array.isArray(chats) && chats.length > 0) {
         contentView = chats.map(function (chat) {
             return (
-                <NavLink to={`/chat/${chat.id}`} key={chat.id} className="flex gap-3 h-18 items-center px-4 hover:bg-neutral-50">
+                <NavLink to={`/chat/${chat.id}`} key={chat.id} className="flex gap-3 h-18 items-center px-4 hover:bg-neutral-50 dark:hover:bg-neutral-900">
                     <MessageCircle className="size-4" />
                     <div>
                         <div>{chat.name}</div>

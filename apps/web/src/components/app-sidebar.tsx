@@ -26,7 +26,7 @@ export function AppSidebar() {
             .map(function (val, index) {
                 return (
                     <SidebarMenuButton key={index} disabled>
-                        <MessageCircle className="opacity-40" />
+                        <MessageCircle className="stroke-neutral-200 dark:stroke-neutral-700" />
                         <Skeleton key={index} className="w-full h-3 bg-neutral-200 dark:bg-neutral-800" />
                     </SidebarMenuButton>
                 );

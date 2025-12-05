@@ -136,6 +136,8 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
                         return newState;
                     });
                 }
+
+                // TODO: Handle stream error event
             },
         });
     }

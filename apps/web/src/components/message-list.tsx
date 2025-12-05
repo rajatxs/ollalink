@@ -20,8 +20,8 @@ export function MessageList(props: IMessageListProps): React.ReactNode {
                 return (
                     <div key={index} className="mb-5">
                         <div className="flex flex-row gap-2 w-full">
-                            <Skeleton className="size-8 rounded-full" />
-                            <Skeleton className={clsx(index % 2 === 0 ? 'w-sm' : 'w-full', index % 2 === 0 ? 'h-8' : 'h-16')} />
+                            <Skeleton className="size-8 rounded-full dark:bg-neutral-900" />
+                            <Skeleton className={clsx(index % 2 === 0 ? 'w-sm' : 'w-full', index % 2 === 0 ? 'h-8' : 'h-16', 'dark:bg-neutral-900')} />
                         </div>
                     </div>
                 );

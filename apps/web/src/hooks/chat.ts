@@ -25,12 +25,28 @@ export function useChat(id: string, enabled: boolean = true) {
     });
 }
 
-export function useChats() {
+export function useChats(limit: number = 20, page: number = 1) {
     return useQuery({
         queryKey: ['chats'],
         refetchInterval: 5000,
         async queryFn() {
-            const response = await axios().get<IChat[]>(`/api/v1/chat`);
+            const response = await axios().get<IChat[]>(`/api/v1/chat`, { params: { limit, page } });
+            const chat = response.data;
+            return chat;
+        },
+    });
+}
+
+export function useChatSearch(search: string = '', limit: number = 20, page: number = 1) {
+    return useQuery({
+        queryKey: ['chats_search'],
+        refetchInterval: false,
+        refetchIntervalInBackground: false,
+        refetchOnMount: false,
+        refetchOnReconnect: false,
+        refetchOnWindowFocus: false,
+        async queryFn() {
+            const response = await axios().get<IChat[]>(`/api/v1/chat`, { params: { limit, page, search } });
             const chat = response.data;
             return chat;
         },

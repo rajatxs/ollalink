@@ -1,10 +1,52 @@
 import { NavLink } from 'react-router';
 import { Plus, Search, MessageCircle } from 'lucide-react';
-import { Sidebar, SidebarContent, SidebarHeader, SidebarRail, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from '@/components/ui/sidebar';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+    Sidebar,
+    SidebarContent,
+    SidebarHeader,
+    SidebarRail,
+    SidebarMenu,
+    SidebarMenuItem,
+    SidebarMenuButton,
+    SidebarGroup,
+    SidebarGroupContent,
+    SidebarGroupLabel,
+} from '@/components/ui/sidebar';
+import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 import { useChats } from '@/hooks/chat';
 
 export function AppSidebar() {
-    const { data: chats = [], isLoading } = useChats();
+    const { data: chats, isLoading } = useChats();
+    let contentView: React.ReactNode;
+
+    if (isLoading) {
+        const list = Array(10)
+            .fill(0)
+            .map(function (val, index) {
+                return <Skeleton key={index} className="w-full h-8 bg-neutral-200" />;
+            });
+        contentView = <div className="flex flex-col gap-2">{list}</div>;
+    } else if (Array.isArray(chats) && chats.length > 0) {
+        contentView = chats.map((chat) => (
+            <SidebarMenuItem key={chat.id} title={chat.name}>
+                <NavLink to={`/chat/${chat.id}`}>
+                    <SidebarMenuButton isActive={false}>
+                        <MessageCircle />
+                        <span>{chat.name}</span>
+                    </SidebarMenuButton>
+                </NavLink>
+            </SidebarMenuItem>
+        ));
+    } else {
+        contentView = (
+            <Empty>
+                <EmptyHeader>
+                    <EmptyDescription>No chats</EmptyDescription>
+                </EmptyHeader>
+            </Empty>
+        );
+    }
 
     return (
         <Sidebar variant="sidebar">
@@ -15,6 +57,7 @@ export function AppSidebar() {
                     </div>
                 </div>
 
+                {/* Navigation */}
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <NavLink to="/">
@@ -37,17 +80,14 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent className="p-2">
-                {chats.map((chat) => (
-                    <SidebarMenuItem key={chat.id}>
-                        <NavLink to={`/chat/${chat.id}`}>
-                            <SidebarMenuButton isActive={false}>
-                                <MessageCircle />
-                                <span>{chat.name}</span>
-                            </SidebarMenuButton>
-                        </NavLink>
-                    </SidebarMenuItem>
-                ))}
+            {/* Chat list */}
+            <SidebarContent>
+                <SidebarGroup>
+                    <SidebarGroupLabel>Chats</SidebarGroupLabel>
+                    <SidebarGroupContent>
+                        <SidebarMenu>{contentView}</SidebarMenu>
+                    </SidebarGroupContent>
+                </SidebarGroup>
             </SidebarContent>
 
             <SidebarRail />

@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { v4 as uuid } from 'uuid';
 import { useAuth } from '@clerk/clerk-react';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { axios } from '@/lib/axios';
 import config from '@/lib/config';
 import type { IMessage } from '@/types/message';
@@ -46,11 +46,13 @@ export function useMessagesByChatId(chatId: string, enabled: boolean = true) {
  * @param chatId - The ID of the chat
  * @returns An object containing the streaming function
  */
-export function useMessageActivity(chatId: string) {
+export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
     const streamMessage = useStreamMessage();
+    const queryClient = useQueryClient();
     const [messages, setMessages] = useState<IMessage[]>([]);
     const [isProcessing, setIsProcessing] = useState(false);
     const { userId = '' } = useAuth();
+    const { data: chatHistory, isLoading: isChatHistoryLoading } = useMessagesByChatId(chatId, !isNewChat);
 
     async function sendMessage(model: string, prompt: string) {
         const userMessageId = uuid();
@@ -129,18 +131,31 @@ export function useMessageActivity(chatId: string) {
                     setIsProcessing(false);
                     // Update the assistant message with complete data
                     setMessages((prev) => {
-                        return prev.map((msg) => (msg.id === assistantMessageId ? data : msg));
+                        const newState = prev.map((msg) => (msg.id === assistantMessageId ? data : msg));
+                        queryClient.setQueryData([chatId, 'messages'], newState);
+                        return newState;
                     });
                 }
             },
         });
     }
 
+    // Sync remote chat history
+    useEffect(
+        function () {
+            if (Array.isArray(chatHistory)) {
+                setMessages(chatHistory);
+            }
+        },
+        [chatHistory],
+    );
+
     return {
         messages,
         setMessages,
         isProcessing,
         sendMessage,
+        isChatHistoryLoading,
     };
 }
 

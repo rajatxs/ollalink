@@ -31,7 +31,7 @@ export function AssistantMessageAvatar(props: IAssistantMessageAvatarProps) {
     } else {
         icon = (
             <AvatarFallback className="bg-neutral-100 dark:bg-neutral-700">
-                <Bot className={clsx(iconClasses, 'stroke-black')} />
+                <Bot className={clsx(iconClasses, 'stroke-black dark:stroke-white')} />
             </AvatarFallback>
         );
     }

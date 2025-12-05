@@ -16,8 +16,9 @@ export default function Chat() {
     const { userId = '' } = useAuth();
     const { chatId = '' } = useParams();
     const [isProcessing, setIsProcessing] = useState(false);
+    const isNewChat = chatStore.initialPrompt.length > 0
     const { data: chat, isLoading: isChatLoading } = useChat(chatId, true);
-    const { data: messageCache, isLoading: isMessagesLoading } = useMessagesByChatId(chatId);
+    const { data: messageCache, isLoading: isMessagesLoading } = useMessagesByChatId(chatId, !isNewChat);
     const [messages, setMessages] = useState<IMessage[]>([]);
 
     function sendMessage(model: string, prompt: string) {
@@ -113,9 +114,10 @@ export default function Chat() {
 
         console.log('chat', chat);
         console.log('messageCache', messageCache);
-
+        
         console.log({ chatId, userId });
     }, []);
+    console.log('isNewChat', isNewChat);
 
     useEffect(
         function () {
@@ -130,12 +132,12 @@ export default function Chat() {
     return (
         <LayoutContainer title={chat ? chat.name : 'New chat'}>
             <main className="flex flex-col grow justify-center items-center overflow-y-auto w-full p-4">
-                <MessageList messages={messages} />
+                <MessageList loading={isMessagesLoading} messages={messages} />
             </main>
 
             <footer className="shrink-0 p-4 border-t bg-transparent">
                 <div className="max-w-2xl mx-auto">
-                    <PromptField disabled={false} processing={false} onSend={sendMessage} />
+                    <PromptField disabled={false} processing={isProcessing} onSend={sendMessage} />
                 </div>
             </footer>
         </LayoutContainer>

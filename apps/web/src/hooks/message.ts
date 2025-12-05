@@ -7,8 +7,9 @@ import type { IMessage } from '@/types/message';
  * @param chatId - The ID of the chat
  * @returns A query object containing the messages
  */
-export function useMessagesByChatId(chatId: string) {
+export function useMessagesByChatId(chatId: string, enabled: boolean = true) {
     return useQuery({
+        enabled,
         queryKey: [chatId, 'messages'],
         refetchInterval: false,
         refetchIntervalInBackground: false,

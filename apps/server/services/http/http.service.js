@@ -97,7 +97,7 @@ export default {
 
         instance.addHook('preHandler', function (request, reply, done) {
             const page = Number(request.query.page) || 1;
-            const limit = Number(request.query.limit) || 25;
+            const limit = Number(request.query.limit) || 20;
             const offset = (page - 1) * limit;
 
             request.requestContext.set('pageIndex', page);

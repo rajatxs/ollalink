@@ -1,4 +1,3 @@
-import modelService from '../../model.service.js';
 import chatService from '../../chat.service.js';
 import messageService from '../../message.service.js';
 import ollama from '../../../lib/ollama.js';
@@ -15,10 +14,27 @@ export default function chatApiRoutes_v1(instance, options, done) {
         method: 'GET',
         url: '/',
         preHandler: instance.auth,
+        schema: {
+            querystring: {
+                type: 'object',
+                additionalProperties: true,
+                properties: {
+                    search: { type: 'string', default: '' },
+                },
+            },
+        },
         async handler(request, reply) {
             try {
                 const userId = request.requestContext.get('userId');
-                const chats = await chatService.findByUserId(userId);
+                const limit = request.requestContext.get('pageLimit');
+                const offset = request.requestContext.get('pageOffset');
+                const search = request.query.search || '';
+
+                const chats = await chatService.findByUserId(userId, {
+                    limit,
+                    offset,
+                    search,
+                });
                 return reply.send(chats);
             } catch (error) {
                 logger.log({
@@ -63,7 +79,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
         async handler(request, reply) {
             try {
                 const chatId = String(request.params.chatId);
-                const limit = parseInt(request.query.limit) || 20;
+                const limit = request.requestContext.get('pageLimit') || 20;
                 const messages = await messageService.findByChatId(chatId, limit);
                 return reply.send(messages);
             } catch (error) {
@@ -154,7 +170,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
             /** @type {string} */
             const userId = request.requestContext.get('userId');
 
-            console.log("userId: ", userId)
+            console.log('userId: ', userId);
 
             /**
              * Message type - currently only 'text' is supported
@@ -252,7 +268,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
                 // Get chat context for the model
                 const chatContext = await chatService.findContext(chatId, 20);
 
-                console.log("context:", chatId, chatContext)
+                console.log('context:', chatId, chatContext);
 
                 // Request the streaming chat response
                 const stream = await ollama.chat({

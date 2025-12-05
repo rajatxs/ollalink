@@ -28,11 +28,24 @@ export default {
     /**
      * Retrieves all chats for a user from the database.
      * @param {string} userId
+     * @param {Object} options
+     * @param {number} options.limit - Number of chats to retrieve (default: 20)
+     * @param {number} options.offset - Number of chats to skip (default: 0)
+     * @param {string} options.search - Search query (default: '')
      * @returns {Promise<Chat[]>}
      */
-    async findByUserId(userId, limit = 20, offset = 0) {
-        const sql = `SELECT * FROM ollalink_chats WHERE user_id = $1 ORDER BY last_message_at DESC LIMIT $2 OFFSET $3;`;
-        const { rows } = await pg.ref().query(sql, [userId, limit, offset]);
+    async findByUserId(userId, options = {}) {
+        const { limit = 20, offset = 0, search = '' } = options;
+        let sql, params = [];
+
+        if (search.length > 0) {
+            sql = `SELECT * FROM ollalink_chats WHERE user_id = $1 AND name ILIKE $2 ORDER BY last_message_at DESC LIMIT $3 OFFSET $4;`;
+            params = [userId, `%${search}%`, limit, offset];
+        } else {
+            sql = `SELECT * FROM ollalink_chats WHERE user_id = $1 ORDER BY last_message_at DESC LIMIT $2 OFFSET $3;`;
+            params = [userId, limit, offset];
+        }
+        const { rows } = await pg.ref().query(sql, params);
         return rows.map(Chat.parseRow);
     },
 

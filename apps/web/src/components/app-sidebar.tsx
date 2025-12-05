@@ -24,7 +24,12 @@ export function AppSidebar() {
         const list = Array(10)
             .fill(0)
             .map(function (val, index) {
-                return <Skeleton key={index} className="w-full h-8 bg-neutral-200" />;
+                return (
+                    <SidebarMenuButton key={index} disabled>
+                        <MessageCircle className="opacity-40" />
+                        <Skeleton key={index} className="w-full h-3 bg-neutral-200 dark:bg-neutral-800" />
+                    </SidebarMenuButton>
+                );
             });
         contentView = <div className="flex flex-col gap-2">{list}</div>;
     } else if (Array.isArray(chats) && chats.length > 0) {
@@ -70,7 +75,7 @@ export function AppSidebar() {
                 </SidebarMenu>
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <NavLink to="/search">
+                        <NavLink to="/chats">
                             <SidebarMenuButton isActive={false}>
                                 <Search />
                                 <span>Search</span>

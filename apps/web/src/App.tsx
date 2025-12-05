@@ -7,6 +7,7 @@ import { AppLoading } from '@/components/app-loading';
 import HomePage from './pages/home';
 import PreviewPage from './pages/preview';
 import ChatPage from './pages/chat';
+import ChatsPage from './pages/chats';
 
 export default function App() {
     const theme = useSystemScheme();
@@ -33,6 +34,7 @@ export default function App() {
                         <Routes>
                             <Route path="/" element={<MainLayout />}>
                                 <Route index element={<HomePage />} />
+                                <Route path="/chats" element={<ChatsPage />} />
                                 <Route path="/chat/:chatId" element={<ChatPage />} />
                             </Route>
                         </Routes>

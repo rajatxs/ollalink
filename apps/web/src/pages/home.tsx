@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router';
-import { Bot } from 'lucide-react';
 import { LayoutContainer } from '@/components/layout-container';
 import { PromptField } from '@/components/prompt-field';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
+import { AssistantMessageAvatar } from '@/components/message-avatar';
 import { getRandomGreetingMessage } from '@/lib/random';
 import { getChatNameFromInitialPrompt } from '@/lib/message';
 import { useChatStore } from '@/store/chat';
@@ -29,8 +29,8 @@ export default function Home() {
             <main className="flex flex-col grow justify-center items-center overflow-y-auto w-full p-4">
                 <Empty>
                     <EmptyHeader className="flex flex-col items-center text-center">
-                        <EmptyMedia variant="icon">
-                            <Bot />
+                        <EmptyMedia variant="default">
+                            <AssistantMessageAvatar model={chatStore.selectedModelId} className="size-12" size={7} />
                         </EmptyMedia>
                         <EmptyTitle className="text-xl font-semibold">{getRandomGreetingMessage()}</EmptyTitle>
                         <EmptyDescription>Send a message to start a conversation with the assistant.</EmptyDescription>

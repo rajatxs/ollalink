@@ -5,6 +5,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { OllamaIcon } from './icons/ollama';
 import { GemmaIcon } from './icons/gemma';
 import { MistralIcon } from './icons/mistral';
+import { DeepSeekIcon } from './icons/deepseek';
 
 interface IAssistantMessageAvatarProps {
     model: string;
@@ -23,6 +24,8 @@ export function AssistantMessageAvatar(props: IAssistantMessageAvatarProps) {
         icon = <GemmaIcon className={clsx(props.iconClassName, 'fill-blue-500')} />;
     } else if (props.model.startsWith('mistral')) {
         icon = <MistralIcon className={clsx(props.iconClassName, 'fill-orange-500')} />;
+    } else if (props.model.startsWith('deepseek')) {
+        icon = <DeepSeekIcon className={clsx(props.iconClassName, 'fill-blue-600')} />;
     } else {
         icon = <Bot className={clsx(props.iconClassName, 'stroke-neutral-500 dark:stroke-neutral-400')} />;
     }

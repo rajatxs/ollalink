@@ -62,7 +62,7 @@ export function MessageBlock({ message }: IMessageBlockProps) {
     } else {
         return (
             <div data-message-id={message.id} className="flex flex-row items-start mb-8 gap-3">
-                <AssistantMessageAvatar model={message.modelId} loading={!message.isDone} className="shrink-0 size-8 mt-5 border" />
+                <AssistantMessageAvatar model={message.modelId} loading={!message.isDone} className="shrink-0 size-8 mt-5" iconClassName="size-5" />
                 <div className="flex-1 min-w-0 leading-relaxed">
                     <MessageContent content={message.content} isDone={message.isDone} />
                     <div className={clsx(message.isDone ? 'flex' : 'hidden', 'mt-2', 'gap-2')}>

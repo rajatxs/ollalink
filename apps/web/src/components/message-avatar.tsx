@@ -4,41 +4,33 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Spinner } from '@/components/ui/spinner';
 import { OllamaIcon } from './icons/ollama';
 import { GemmaIcon } from './icons/gemma';
+import { MistralIcon } from './icons/mistral';
 
 interface IAssistantMessageAvatarProps {
     model: string;
     size?: number;
     loading?: boolean;
     className?: string;
+    iconClassName?: string;
 }
 
 export function AssistantMessageAvatar(props: IAssistantMessageAvatarProps) {
-    const iconClasses = clsx(`size-${props.size || 4}`);
     let icon;
 
     if (props.model.startsWith('llama')) {
-        icon = (
-            <AvatarFallback className="bg-blue-500 dark:bg-blue-700">
-                <OllamaIcon className={clsx(iconClasses, 'fill-white')} />
-            </AvatarFallback>
-        );
+        icon = <OllamaIcon className={clsx(props.iconClassName, 'fill-black dark:fill-white')} />;
     } else if (props.model.startsWith('gemma')) {
-        icon = (
-            <AvatarFallback className="bg-sky-500 dark:bg-sky-700">
-                <GemmaIcon className={clsx(iconClasses, 'fill-white')} />
-            </AvatarFallback>
-        );
+        icon = <GemmaIcon className={clsx(props.iconClassName, 'fill-blue-500')} />;
+    } else if (props.model.startsWith('mistral')) {
+        icon = <MistralIcon className={clsx(props.iconClassName, 'fill-orange-500')} />;
     } else {
-        icon = (
-            <AvatarFallback className="bg-neutral-100 dark:bg-neutral-700">
-                <Bot className={clsx(iconClasses, 'stroke-black dark:stroke-white')} />
-            </AvatarFallback>
-        );
+        icon = <Bot className={clsx(props.iconClassName, 'stroke-neutral-500 dark:stroke-neutral-400')} />;
     }
 
     return (
         <Avatar className={clsx(props.className, 'relative', 'flex', 'justify-center', 'items-center')}>
-            {icon} <Spinner className={clsx(props.loading ? 'block' : 'hidden', 'absolute', 'size-10', 'stroke-black')} />
+            <AvatarFallback>{icon}</AvatarFallback>
+            <Spinner className={clsx(props.loading ? 'block' : 'hidden', 'absolute', 'size-[125%]', 'stroke-black', 'dark:stroke-white')} />
         </Avatar>
     );
 }

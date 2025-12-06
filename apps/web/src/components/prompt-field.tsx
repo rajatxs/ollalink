@@ -40,16 +40,6 @@ export function PromptField(props: IPromptFieldProps): React.ReactNode {
         });
     }
 
-    useEffect(
-        function () {
-            if (models && models.length > 0) {
-                const [firstModel] = models;
-                chatStore.selectModelId(firstModel.id);
-            }
-        },
-        [models],
-    );
-
     return (
         <div className="w-full flex flex-col h-auto border rounded-xl overflow-hidden border-neutral-200 bg-transparent dark:border-neutral-800 focus-within:ring-1 focus-within:ring-neutral-300 dark:focus-within:ring-neutral-700 transition-all">
             <Textarea

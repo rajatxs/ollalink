@@ -5,6 +5,7 @@ import { Copy, Download, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { Spinner } from '@/components/ui/spinner';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useModel } from '@/hooks/models';
 import { AssistantMessageAvatar, UserMessageAvatar } from './message-avatar';
 import { MessageContent } from './message-content';
 import type { IMessage } from '@/types/message';
@@ -62,10 +63,21 @@ export function MessageBlock({ message }: IMessageBlockProps) {
     } else {
         return (
             <div data-message-id={message.id} className="flex flex-row items-start mb-8 gap-3">
-                <AssistantMessageAvatar model={message.modelId} loading={!message.isDone} className="shrink-0 size-8 mt-5" iconClassName="size-5" />
+                {/* Model Tooltip */}
+                <Tooltip>
+                    <TooltipTrigger className="mt-5">
+                        <AssistantMessageAvatar model={message.modelId} loading={!message.isDone} className="shrink-0 size-8" iconClassName="size-5" />
+                    </TooltipTrigger>
+                    <MessageModelTooltipContent modelId={message.modelId} />
+                </Tooltip>
+
+                {/* Message Content */}
                 <div className="flex-1 min-w-0 leading-relaxed">
                     <MessageContent content={message.content} isDone={message.isDone} />
+
+                    {/* Message Actions */}
                     <div className={clsx(message.isDone ? 'flex' : 'hidden', 'mt-2', 'gap-2')}>
+                        {/* Copy Button */}
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <Button variant="outline" size="sm" disabled={isCopied} onClick={handleCopyMessageContent}>
@@ -77,6 +89,7 @@ export function MessageBlock({ message }: IMessageBlockProps) {
                             </TooltipContent>
                         </Tooltip>
 
+                        {/* Download Button */}
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <Button variant="outline" size="sm" disabled={isDownloading} onClick={handleDownloadMessageContent}>
@@ -90,6 +103,22 @@ export function MessageBlock({ message }: IMessageBlockProps) {
                     </div>
                 </div>
             </div>
+        );
+    }
+}
+
+function MessageModelTooltipContent({ modelId }: { modelId: string }) {
+    const { data, isLoading } = useModel(modelId);
+
+    if (isLoading) {
+        return <TooltipContent side="right">...</TooltipContent>;
+    } else if (data) {
+        return (
+            <TooltipContent side="right">
+                <p>
+                    {data.name} ({data.size}B parameters)
+                </p>
+            </TooltipContent>
         );
     }
 }

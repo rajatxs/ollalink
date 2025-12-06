@@ -53,11 +53,9 @@ export function MessageBlock({ message }: IMessageBlockProps) {
 
     if (message.role === 'user') {
         return (
-            <div data-message-id={message.id} className="flex justify-start w-auto items-start gap-3">
+            <div data-message-id={message.id} className="flex justify-start w-auto mt-3 items-start gap-3">
                 <UserMessageAvatar />
-                <div style={{}} className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800">
-                    {message.content}
-                </div>
+                <div className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-800">{message.content}</div>
             </div>
         );
     } else {

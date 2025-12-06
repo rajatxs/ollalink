@@ -4,7 +4,7 @@ import { useAuth } from '@clerk/clerk-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { axios } from '@/lib/axios';
 import config from '@/lib/config';
-import mockMessages from '@/data/messages'
+import mockMessages from '@/data/messages';
 import type { IMessage } from '@/types/message';
 
 /** Payload for streaming a message */
@@ -51,6 +51,7 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
     const streamMessage = useStreamMessage();
     const queryClient = useQueryClient();
     const [messages, setMessages] = useState<IMessage[]>([]);
+    const [error, setError] = useState<string>('');
     // const [messages, setMessages] = useState<IMessage[]>(mockMessages as any);
     const [isProcessing, setIsProcessing] = useState(false);
     const { userId = '' } = useAuth();
@@ -137,9 +138,11 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
                         queryClient.setQueryData([chatId, 'messages'], newState);
                         return newState;
                     });
+                } else if (chunkType === 'error') {
+                    // TODO: Handle stream error event
+                    console.error('Stream error', data);
+                    setError(data.message || 'Something went wrong');
                 }
-
-                // TODO: Handle stream error event
             },
         });
     }
@@ -150,6 +153,10 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
             if (Array.isArray(chatHistory)) {
                 setMessages(chatHistory);
             }
+
+            if (error.length > 0) {
+                setError('')
+            }
         },
         [chatHistory],
     );
@@ -157,6 +164,7 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
     return {
         messages,
         setMessages,
+        error,
         isProcessing,
         sendMessage,
         isChatHistoryLoading,

@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { LayoutContainer } from '@/components/layout-container';
 import { PromptField } from '@/components/prompt-field';
@@ -9,9 +10,10 @@ import { useChatStore } from '@/store/chat';
 import { useCreateChat } from '@/hooks/chat';
 
 export default function Home() {
-    const chatStore = useChatStore();
     const navigate = useNavigate();
+    const chatStore = useChatStore();
     const createChat = useCreateChat();
+    const refGreetingMessage = useRef<string>(getRandomGreetingMessage());
 
     async function handleSendMessage(model: string, prompt: string) {
         try {
@@ -30,9 +32,9 @@ export default function Home() {
                 <Empty>
                     <EmptyHeader className="flex flex-col items-center text-center">
                         <EmptyMedia variant="default">
-                            <AssistantMessageAvatar model={chatStore.selectedModelId} className="size-12" size={7} />
+                            <AssistantMessageAvatar model={chatStore.selectedModelId} className="size-16" iconClassName="size-10" />
                         </EmptyMedia>
-                        <EmptyTitle className="text-xl font-semibold">{getRandomGreetingMessage()}</EmptyTitle>
+                        <EmptyTitle className="text-xl font-semibold">{refGreetingMessage.current}</EmptyTitle>
                         <EmptyDescription>Send a message to start a conversation with the assistant.</EmptyDescription>
                     </EmptyHeader>
                 </Empty>

@@ -1,6 +1,7 @@
 import { clsx } from 'clsx';
 import { Bot, User } from 'lucide-react';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { useUser } from '@clerk/clerk-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Spinner } from '@/components/ui/spinner';
 import { OllamaIcon } from './icons/ollama';
 import { GemmaIcon } from './icons/gemma';
@@ -10,7 +11,6 @@ import { QwenIcon } from './icons/qwen';
 
 interface IAssistantMessageAvatarProps {
     model: string;
-    size?: number;
     loading?: boolean;
     className?: string;
     iconClassName?: string;
@@ -42,8 +42,18 @@ export function AssistantMessageAvatar(props: IAssistantMessageAvatarProps) {
 }
 
 export function UserMessageAvatar() {
+    const { isSignedIn, user } = useUser();
+    let imageUrl: string;
+
+    if (isSignedIn && user) {
+        imageUrl = user.imageUrl;
+    } else {
+        imageUrl = '';
+    }
+
     return (
         <Avatar className="shrink-0 w-8 h-8 mt-2 border">
+            <AvatarImage src={imageUrl} />
             <AvatarFallback className="bg-black dark:bg-white">
                 <User className="h-4 w-4 stroke-white dark:stroke-black" />
             </AvatarFallback>

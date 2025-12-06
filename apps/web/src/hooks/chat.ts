@@ -104,3 +104,21 @@ export function useStreamChat() {
         },
     });
 }
+
+/** Updates a chat by ID */
+export function useUpdateChat(id: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        async mutationFn(data: { name: string }) {
+            const response = await axios().put<IChat>(`/api/v1/chat/${id}`, { name: data.name });
+            return response.data;
+        },
+        onSuccess(data) {
+            queryClient.setQueryData(['chat', id], data);
+            queryClient.setQueryData(['chats'], function (oldData: IChat[]) {
+                if (!oldData) return;
+                return oldData.map((chat) => (chat.id === id ? data : chat));
+            });
+        },
+    });
+}

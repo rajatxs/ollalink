@@ -325,5 +325,45 @@ export default function chatApiRoutes_v1(instance, options, done) {
         },
     });
 
+    instance.route({
+        method: 'PUT',
+        url: '/:chatId',
+        preHandler: instance.auth,
+        schema: {
+            body: {
+                type: 'object',
+                required: ['name'],
+                properties: {
+                    name: {
+                        type: 'string',
+                        maxLength: 100,
+                    },
+                },
+            },
+        },
+        async handler (request, reply) {
+            const chatId = String(request.params.chatId);
+            const newName = request.body.name;
+
+            try {
+                const chatExists = await chatService.exists(chatId);
+
+                if (chatExists) {
+                    const updatedChat = await chatService.updateName(chatId, newName);
+                    reply.send(updatedChat);
+                } else {
+                    return reply.code(404).send({ error: 'Chat not found' });
+                }
+            } catch (error) {
+                logger.log({
+                    level: 'error',
+                    label: 'chat:route',
+                    message: error.message,
+                });
+                reply.code(500).send({ error: 'An error occurred while updating the chat' });
+            }
+        },
+    });
+
     done();
 }

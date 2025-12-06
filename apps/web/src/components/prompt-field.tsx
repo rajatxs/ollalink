@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
@@ -32,7 +32,7 @@ export function PromptField(props: IPromptFieldProps): React.ReactNode {
             return (
                 <SelectItem key={model.id} value={model.id}>
                     <div className="flex flex-row items-center gap-2">
-                        <AssistantMessageAvatar model={model.id} size={4} className="size-6" />
+                        <AssistantMessageAvatar model={model.id} className="size-6" />
                         <span>{model.name}</span>
                     </div>
                 </SelectItem>

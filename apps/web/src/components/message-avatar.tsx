@@ -28,7 +28,7 @@ export function AssistantMessageAvatar(props: IAssistantMessageAvatarProps) {
     } else if (props.model.startsWith('deepseek')) {
         icon = <DeepSeekIcon className={clsx(props.iconClassName, 'fill-blue-600')} />;
     } else if (props.model.startsWith('qwen')) {
-        icon = <QwenIcon className={clsx(props.iconClassName, 'fill-indigo-600')} />;
+        icon = <QwenIcon className={clsx(props.iconClassName, 'fill-indigo-600 dark:fill-indigo-500')} />;
     } else {
         icon = <Bot className={clsx(props.iconClassName, 'stroke-neutral-500 dark:stroke-neutral-400')} />;
     }

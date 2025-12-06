@@ -14,3 +14,14 @@ export function useModels() {
         },
     });
 }
+
+/** Fetches a single model from the API */
+export function useModel(id: string) {
+    return useQuery({
+        queryKey: ['models', id],
+        async queryFn() {
+            const res = await axios().get(`/api/v1/models/${id}`);
+            return res.data as IModel;
+        },
+    });
+}

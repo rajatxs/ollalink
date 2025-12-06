@@ -52,7 +52,7 @@ export function PromptField(props: IPromptFieldProps): React.ReactNode {
             <div className="flex justify-between items-center p-2 border-t bg-neutral-50/90 dark:bg-neutral-900/90">
                 <div className="flex items-center gap-1">
                     <Select value={chatStore.selectedModelId} onValueChange={chatStore.selectModelId} disabled={isModelsLoading}>
-                        <SelectTrigger className="w-40 bg-white">
+                        <SelectTrigger className="bg-white">
                             <SelectValue placeholder="Select model" />
                         </SelectTrigger>
                         <SelectContent side="top">{modelItemView}</SelectContent>

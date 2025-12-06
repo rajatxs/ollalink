@@ -6,11 +6,13 @@ import { MessageList } from '@/components/message-list';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
 import { useMessageActivity } from '@/hooks/message';
+import { getRandomGreetingMessage } from '@/lib/random';
 import { useChatStore } from '@/store/chat';
 
 export default function PreviewPage() {
     const chatStore = useChatStore();
-    const refChatId = useRef(uuid());
+    const refChatId = useRef<string>(uuid());
+    const refGreetingMessage = useRef<string>(getRandomGreetingMessage())
     const { messages, isProcessing, sendMessage } = useMessageActivity(refChatId.current, true);
     let messageView;
 
@@ -22,9 +24,9 @@ export default function PreviewPage() {
                 <Empty>
                     <EmptyHeader className="flex flex-col items-center text-center">
                         <EmptyMedia variant="icon">
-                            <AssistantMessageAvatar model={chatStore.selectedModelId} className="size-12" />
+                            <AssistantMessageAvatar model={chatStore.selectedModelId} className="size-16" iconClassName="size-10" />
                         </EmptyMedia>
-                        <EmptyTitle className="text-xl font-semibold">How can I help you today?</EmptyTitle>
+                        <EmptyTitle className="mt-3 text-xl font-semibold">{refGreetingMessage.current}</EmptyTitle>
                         <EmptyDescription>Send a message to start a conversation with the assistant.</EmptyDescription>
                     </EmptyHeader>
                 </Empty>

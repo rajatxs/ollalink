@@ -6,6 +6,7 @@ import { OllamaIcon } from './icons/ollama';
 import { GemmaIcon } from './icons/gemma';
 import { MistralIcon } from './icons/mistral';
 import { DeepSeekIcon } from './icons/deepseek';
+import { QwenIcon } from './icons/qwen';
 
 interface IAssistantMessageAvatarProps {
     model: string;
@@ -26,6 +27,8 @@ export function AssistantMessageAvatar(props: IAssistantMessageAvatarProps) {
         icon = <MistralIcon className={clsx(props.iconClassName, 'fill-orange-500')} />;
     } else if (props.model.startsWith('deepseek')) {
         icon = <DeepSeekIcon className={clsx(props.iconClassName, 'fill-blue-600')} />;
+    } else if (props.model.startsWith('qwen')) {
+        icon = <QwenIcon className={clsx(props.iconClassName, 'fill-indigo-600')} />;
     } else {
         icon = <Bot className={clsx(props.iconClassName, 'stroke-neutral-500 dark:stroke-neutral-400')} />;
     }

@@ -23,11 +23,11 @@ export function PreviewLayoutContainer(props: IPreviewLayoutContainerProps): Rea
                     <h1 className="text-xl font-bold">Reference</h1>
                 </div>
                 <div className="flex flex-1 justify-end items-center gap-2">
-                    <SignInButton>
+                    <SignInButton forceRedirectUrl={'/auth'}>
                         <Button>Sign In</Button>
                     </SignInButton>
 
-                    <SignUpButton>
+                    <SignUpButton forceRedirectUrl={'/auth'}>
                         <Button variant="outline">Create a new account</Button>
                     </SignUpButton>
                 </div>

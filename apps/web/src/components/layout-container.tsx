@@ -7,6 +7,10 @@ import { Separator } from '@/components/ui/separator';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/components/ui/breadcrumb';
 import { ReferenceIcon } from '@/components/icons/reference';
 
+interface ICenterAlignedLayoutContainer {
+    children: React.ReactNode;
+}
+
 interface IPreviewLayoutContainerProps {
     children: React.ReactNode;
 }
@@ -15,6 +19,10 @@ interface ILayoutContainerProps {
     title: string;
     toolbar?: React.ReactNode;
     children: React.ReactNode;
+}
+
+export function CenterAlignedLayoutContainer(props: ICenterAlignedLayoutContainer): React.ReactNode {
+    return <div className="flex flex-row justify-center items-center gap-3 w-full h-full">{props.children}</div>;
 }
 
 export function PreviewLayoutContainer(props: IPreviewLayoutContainerProps): React.ReactNode {

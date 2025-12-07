@@ -1,11 +1,12 @@
 import { useEffect, Fragment } from 'react';
-import { HashRouter, Routes, Route } from 'react-router';
+import { HashRouter, Routes, BrowserRouter, Route } from 'react-router';
 import { SignedIn, SignedOut, ClerkLoaded, ClerkLoading } from '@clerk/clerk-react';
 import { useSystemScheme } from '@/hooks/theme';
 import { PreviewLayout, MainLayout } from '@/components/layouts';
 import { AppLoading } from '@/components/app-loading';
 import HomePage from './pages/home';
 import PreviewPage from './pages/preview';
+import AuthPage from './pages/auth';
 import ChatPage from './pages/chat';
 import ChatsPage from './pages/chats';
 
@@ -30,24 +31,25 @@ export default function App() {
             </ClerkLoading>
             <ClerkLoaded>
                 <SignedIn>
-                    <HashRouter>
+                    <BrowserRouter>
                         <Routes>
+                            <Route path="/auth" element={<AuthPage />} />
                             <Route path="/" element={<MainLayout />}>
                                 <Route index element={<HomePage />} />
                                 <Route path="/chats" element={<ChatsPage />} />
                                 <Route path="/chat/:chatId" element={<ChatPage />} />
                             </Route>
                         </Routes>
-                    </HashRouter>
+                    </BrowserRouter>
                 </SignedIn>
                 <SignedOut>
-                    <HashRouter>
+                    <BrowserRouter>
                         <Routes>
                             <Route path="/" element={<PreviewLayout />}>
                                 <Route index element={<PreviewPage />} />
                             </Route>
                         </Routes>
-                    </HashRouter>
+                    </BrowserRouter>
                 </SignedOut>
             </ClerkLoaded>
         </Fragment>

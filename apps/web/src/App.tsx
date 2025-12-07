@@ -1,5 +1,5 @@
 import { useEffect, Fragment } from 'react';
-import { HashRouter, Routes, BrowserRouter, Route } from 'react-router';
+import { Routes, BrowserRouter, Route } from 'react-router';
 import { SignedIn, SignedOut, ClerkLoaded, ClerkLoading } from '@clerk/clerk-react';
 import { useSystemScheme } from '@/hooks/theme';
 import { PreviewLayout, MainLayout } from '@/components/layouts';
@@ -9,6 +9,7 @@ import PreviewPage from './pages/preview';
 import AuthPage from './pages/auth';
 import ChatPage from './pages/chat';
 import ChatsPage from './pages/chats';
+import NotFoundPage from './pages/404';
 
 export default function App() {
     const theme = useSystemScheme();
@@ -39,6 +40,7 @@ export default function App() {
                                 <Route path="/chats" element={<ChatsPage />} />
                                 <Route path="/chat/:chatId" element={<ChatPage />} />
                             </Route>
+                            <Route path="*" element={<NotFoundPage />} />
                         </Routes>
                     </BrowserRouter>
                 </SignedIn>
@@ -48,6 +50,7 @@ export default function App() {
                             <Route path="/" element={<PreviewLayout />}>
                                 <Route index element={<PreviewPage />} />
                             </Route>
+                            <Route path="*" element={<NotFoundPage />} />
                         </Routes>
                     </BrowserRouter>
                 </SignedOut>

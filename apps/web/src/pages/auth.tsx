@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router';
 import { useAuth } from '@clerk/clerk-react';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import { useSyncUser } from '@/hooks/user';
+import { CenterAlignedLayoutContainer } from '@/components/layout-container';
+import { ActivitySpinner } from '@/components/activity-spinner';
 
 export default function AuthPage() {
     const { isSignedIn, isLoaded } = useAuth();
@@ -33,7 +34,7 @@ export default function AuthPage() {
 
     if (syncUser.isError) {
         return (
-            <div className="flex flex-col w-full h-screen justify-center items-center">
+            <CenterAlignedLayoutContainer>
                 <Empty>
                     <EmptyHeader>
                         <EmptyTitle>Unable to sign in</EmptyTitle>
@@ -41,14 +42,13 @@ export default function AuthPage() {
                     </EmptyHeader>
                     <Button onClick={handleRefresh}>Refresh</Button>
                 </Empty>
-            </div>
+            </CenterAlignedLayoutContainer>
         );
     } else {
         return (
-            <div className="flex flex-col w-full h-screen justify-center items-center">
-                <Spinner className="size-10 stroke-black dark:stroke-white" />
-                <p className="mt-3 text-sm text-black dark:text-white">Signing in...</p>
-            </div>
+            <CenterAlignedLayoutContainer>
+                <ActivitySpinner label="Signing in..." />
+            </CenterAlignedLayoutContainer>
         );
     }
 }

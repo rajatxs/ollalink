@@ -33,6 +33,7 @@ export default {
         instance.register(FastifyStatic, {
             root: config.publicDir,
             prefix: '/',
+            wildcard: false,
         });
 
         instance.register(clerkPlugin, {
@@ -90,11 +91,6 @@ export default {
             },
         });
 
-        instance.register(modelsApiRoutes_v1, { prefix: '/api/v1/models' });
-        instance.register(generateApiRoutes_v1, { prefix: '/api/v1/generate' });
-        instance.register(chatApiRoutes_v1, { prefix: '/api/v1/chat' });
-        instance.register(userApiRoutes_v1, { prefix: '/api/v1/user' });
-
         instance.addHook('preHandler', function (request, reply, done) {
             const page = Number(request.query.page) || 1;
             const limit = Number(request.query.limit) || 20;
@@ -104,6 +100,20 @@ export default {
             request.requestContext.set('pageLimit', limit);
             request.requestContext.set('pageOffset', offset);
             done();
+        });
+
+        instance.register(modelsApiRoutes_v1, { prefix: '/api/v1/models' });
+        instance.register(generateApiRoutes_v1, { prefix: '/api/v1/generate' });
+        instance.register(chatApiRoutes_v1, { prefix: '/api/v1/chat' });
+        instance.register(userApiRoutes_v1, { prefix: '/api/v1/user' });
+
+        instance.setNotFoundHandler(function (request, reply) {
+            if (request.raw.url.startsWith('/api')) {
+                reply.code(404).send({ error: 'Not Found' });
+            } else {
+                // Serve the React index.html
+                reply.type('text/html').sendFile('index.html');
+            }
         });
 
         url = await instance.listen({

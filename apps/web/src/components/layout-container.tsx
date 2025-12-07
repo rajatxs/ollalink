@@ -19,7 +19,8 @@ export function PreviewLayoutContainer(props: IPreviewLayoutContainerProps): Rea
         <div className="flex flex-col h-screen antialiased">
             <header className="shrink-0 z-10 flex w-full h-16 border-b justify-between items-center gap-2 px-3 backdrop-blur-md bg-white/90 dark:bg-black/80">
                 <div className="flex items-center gap-2">
-                    <h1 className="text-xl font-bold">Ollalink</h1>
+                    <img src="/favicon.svg" className="size-7" />
+                    <h1 className="text-xl font-bold">Reference</h1>
                 </div>
                 <div className="flex flex-1 justify-end items-center gap-2">
                     <SignInButton>

@@ -58,7 +58,8 @@ export function AppSidebar() {
             <SidebarHeader>
                 <div className="p-2">
                     <div className="flex items-center gap-2">
-                        <span className="text-lg font-semibold">Ollalink</span>
+                        <img src="/favicon.svg" className="size-6" />
+                        <h1 className="text-lg font-semibold">Reference</h1>
                     </div>
                 </div>
 

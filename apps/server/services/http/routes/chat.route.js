@@ -170,8 +170,6 @@ export default function chatApiRoutes_v1(instance, options, done) {
             /** @type {string} */
             const userId = request.requestContext.get('userId');
 
-            console.log('userId: ', userId);
-
             /**
              * Message type - currently only 'text' is supported
              * @type {string}
@@ -268,8 +266,6 @@ export default function chatApiRoutes_v1(instance, options, done) {
                 // Get chat context for the model
                 const chatContext = await chatService.findContext(chatId, 20);
 
-                console.log('context:', chatId, chatContext);
-
                 // Request the streaming chat response
                 const stream = await ollama.chat({
                     model: paramModelId,
@@ -290,8 +286,6 @@ export default function chatApiRoutes_v1(instance, options, done) {
                         fullContent += _chunk.message.content || '';
                         tokenCount += 1;
                     }
-
-                    console.log('chunk', chunk);
 
                     // Send chunk to client
                     writeData('response_chunk', chunk);

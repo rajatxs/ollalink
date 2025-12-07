@@ -1,8 +1,11 @@
 import { SignInButton, SignUpButton, UserButton } from '@clerk/clerk-react';
+import { UserRoundPlus, LogIn } from 'lucide-react';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Separator } from '@/components/ui/separator';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbList, BreadcrumbPage } from '@/components/ui/breadcrumb';
+import { ReferenceIcon } from '@/components/icons/reference';
 
 interface IPreviewLayoutContainerProps {
     children: React.ReactNode;
@@ -19,16 +22,28 @@ export function PreviewLayoutContainer(props: IPreviewLayoutContainerProps): Rea
         <div className="flex flex-col h-screen antialiased">
             <header className="shrink-0 z-10 flex w-full h-16 border-b justify-between items-center gap-2 px-3 backdrop-blur-md bg-white/90 dark:bg-black/80">
                 <div className="flex items-center gap-2">
-                    <img src="/favicon.svg" className="size-7" />
+                    <Avatar className="size-7 hover:animate-spin">
+                        <AvatarFallback className="bg-black dark:bg-white">
+                            <ReferenceIcon className="size-6 fill-white dark:fill-black" />
+                        </AvatarFallback>
+                    </Avatar>
                     <h1 className="text-xl font-bold">Reference</h1>
                 </div>
                 <div className="flex flex-1 justify-end items-center gap-2">
+                    {/* Sign in button */}
                     <SignInButton forceRedirectUrl={'/auth'}>
-                        <Button>Sign In</Button>
+                        <Button>
+                            <LogIn />
+                            <span>Sign In</span>
+                        </Button>
                     </SignInButton>
 
+                    {/* Sign up button */}
                     <SignUpButton forceRedirectUrl={'/auth'}>
-                        <Button variant="outline">Create a new account</Button>
+                        <Button variant="outline">
+                            <UserRoundPlus />
+                            <span className="hidden sm:inline">Create a new account</span>
+                        </Button>
                     </SignUpButton>
                 </div>
             </header>

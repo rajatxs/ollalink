@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router';
 import { Plus, Search, MessageCircle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
     Sidebar,
     SidebarContent,
@@ -14,6 +15,7 @@ import {
     SidebarGroupLabel,
 } from '@/components/ui/sidebar';
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
+import { ReferenceIcon } from '@/components/icons/reference';
 import { useChats } from '@/hooks/chat';
 
 export function AppSidebar() {
@@ -58,7 +60,11 @@ export function AppSidebar() {
             <SidebarHeader>
                 <div className="p-2">
                     <div className="flex items-center gap-2">
-                        <img src="/favicon.svg" className="size-6" />
+                        <Avatar className="size-6 hover:animate-spin">
+                            <AvatarFallback className="bg-black dark:bg-white">
+                                <ReferenceIcon className="size-5 fill-white dark:fill-black" />
+                            </AvatarFallback>
+                        </Avatar>
                         <h1 className="text-lg font-semibold">Reference</h1>
                     </div>
                 </div>

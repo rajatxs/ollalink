@@ -15,6 +15,19 @@ export default {
     },
 
     /**
+     * Checks if a chat belongs to a user.
+     * @param {string} id
+     * @param {string} userId
+     * @returns {Promise<boolean>}
+     */
+    async checkOwnership(id, userId) {
+        const sql = `SELECT COUNT(id) AS count FROM ollalink_chats WHERE id = $1 AND user_id = $2;`;
+        const { rows } = await pg.ref().query(sql, [id, userId]);
+        const [first] = rows;
+        return first ? first.count > 0 : false;
+    },
+
+    /**
      * Checks if a chat exists in the database.
      * @param {string} id
      * @returns {Promise<boolean>}
@@ -36,7 +49,8 @@ export default {
      */
     async findByUserId(userId, options = {}) {
         const { limit = 20, offset = 0, search = '' } = options;
-        let sql, params = [];
+        let sql,
+            params = [];
 
         if (search.length > 0) {
             sql = `SELECT * FROM ollalink_chats WHERE user_id = $1 AND name ILIKE $2 ORDER BY last_message_at DESC LIMIT $3 OFFSET $4;`;
@@ -140,5 +154,16 @@ export default {
         const { rows } = await pg.ref().query(sql, [id, name]);
         const [first] = rows;
         return first ? Chat.parseRow(first) : null;
+    },
+
+    /**
+     * Deletes a chat from the database.
+     * @param {string} id
+     * @returns {Promise<boolean>}
+     */
+    async delete(id) {
+        const sql = `DELETE ollalink_chats WHERE id = $1;`;
+        const { rows } = await pg.ref().query(sql, [id]);
+        return rows.length > 0;
     },
 };

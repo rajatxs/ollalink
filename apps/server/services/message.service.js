@@ -34,10 +34,10 @@ export default {
     async create(data) {
         const sql = `
         INSERT INTO ollalink_messages 
-        (type, role, model_id, chat_id, user_id, content, token_count) VALUES 
-        ($1, $2, $3, $4, $5, $6, $7) RETURNING *;`;
+        (type, role, model_id, chat_id, user_id, last_message_id, content, token_count) VALUES 
+        ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *;`;
 
-        const { rows } = await pg.ref().query(sql, [data.type, data.role, data.modelId, data.chatId, data.userId, data.content, data.tokenCount]);
+        const { rows } = await pg.ref().query(sql, [data.type, data.role, data.modelId, data.chatId, data.userId, data.lastMessageId, data.content, data.tokenCount]);
         const [first] = rows;
         return first ? Message.parseRow(first) : null;
     },

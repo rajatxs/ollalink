@@ -182,6 +182,9 @@ export default function chatApiRoutes_v1(instance, options, done) {
             /** @type {string} */
             const paramMessageContent = request.body.content;
 
+            /** @type {string} */
+            let userMessageId;
+
             // Set headers for streaming response
             reply.header('content-type', 'text/event-stream');
             reply.header('cache-control', 'no-cache');
@@ -248,6 +251,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
                     tokenCount: null,
                 });
 
+                userMessageId = _userMessage ? _userMessage.id : null;
                 writeData('user_message', _userMessage);
             } catch (error) {
                 logger.log({
@@ -298,6 +302,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
                     modelId: paramModelId,
                     chatId,
                     userId: userId || null,
+                    lastMessageId: userMessageId,
                     content: fullContent,
                     tokenCount,
                 });
@@ -335,18 +340,19 @@ export default function chatApiRoutes_v1(instance, options, done) {
                 },
             },
         },
-        async handler (request, reply) {
+        async handler(request, reply) {
             const chatId = String(request.params.chatId);
-            const newName = request.body.name;
+            const userId = String(request.requestContext.get('userId'));
+            const newName = String(request.body.name);
 
             try {
-                const chatExists = await chatService.exists(chatId);
+                const isOwner = await chatService.checkOwnership(chatId, userId);
 
-                if (chatExists) {
+                if (isOwner) {
                     const updatedChat = await chatService.updateName(chatId, newName);
                     reply.send(updatedChat);
                 } else {
-                    return reply.code(404).send({ error: 'Chat not found' });
+                    return reply.code(403).send({ error: 'You are not authorized to update this chat' });
                 }
             } catch (error) {
                 logger.log({
@@ -355,6 +361,34 @@ export default function chatApiRoutes_v1(instance, options, done) {
                     message: error.message,
                 });
                 reply.code(500).send({ error: 'An error occurred while updating the chat' });
+            }
+        },
+    });
+
+    instance.route({
+        method: 'DELETE',
+        url: '/:chatId',
+        preHandler: instance.auth,
+        async handler(request, reply) {
+            const chatId = String(request.params.chatId);
+            const userId = String(request.requestContext.get('userId'));
+
+            try {
+                const isOwner = await chatService.checkOwnership(chatId, userId);
+
+                if (isOwner) {
+                    await chatService.delete(chatId);
+                    reply.send({ success: true });
+                } else {
+                    return reply.code(403).send({ error: 'You are not authorized to delete this chat' });
+                }
+            } catch (error) {
+                logger.log({
+                    level: 'error',
+                    label: 'chat:route',
+                    message: error.message,
+                });
+                reply.code(500).send({ error: 'An error occurred while deleting the chat' });
             }
         },
     });

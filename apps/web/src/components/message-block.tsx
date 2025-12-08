@@ -63,8 +63,8 @@ export function MessageBlock({ message }: IMessageBlockProps) {
             <div data-message-id={message.id} className="flex flex-row items-start mb-8 gap-3">
                 {/* Model Tooltip */}
                 <Tooltip>
-                    <TooltipTrigger className="mt-5">
-                        <AssistantMessageAvatar model={message.modelId} loading={!message.isDone} className="shrink-0 size-8" iconClassName="size-5" />
+                    <TooltipTrigger className="mt-4">
+                        <AssistantMessageAvatar model={message.modelId} loading={!message.isDone} className="shrink-0 size-10" iconClassName="size-6" />
                     </TooltipTrigger>
                     <MessageModelTooltipContent modelId={message.modelId} />
                 </Tooltip>

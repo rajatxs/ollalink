@@ -52,10 +52,10 @@ export function UserMessageAvatar() {
     }
 
     return (
-        <Avatar className="shrink-0 w-8 h-8 mt-2 border">
+        <Avatar className="shrink-0 size-10 mt-1 border">
             <AvatarImage src={imageUrl} />
             <AvatarFallback className="bg-black dark:bg-white">
-                <User className="h-4 w-4 stroke-white dark:stroke-black" />
+                <User className="size-5 stroke-white dark:stroke-black" />
             </AvatarFallback>
         </Avatar>
     );

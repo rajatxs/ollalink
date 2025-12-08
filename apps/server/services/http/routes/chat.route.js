@@ -378,7 +378,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
 
                 if (isOwner) {
                     await chatService.delete(chatId);
-                    reply.send({ success: true });
+                    reply.status(200).send({ chatId });
                 } else {
                     return reply.code(403).send({ error: 'You are not authorized to delete this chat' });
                 }

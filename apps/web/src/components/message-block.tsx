@@ -64,7 +64,7 @@ export function MessageBlock({ message }: IMessageBlockProps) {
                 {/* Model Tooltip */}
                 <Tooltip>
                     <TooltipTrigger className="mt-4">
-                        <AssistantMessageAvatar model={message.modelId} loading={!message.isDone} className="shrink-0 size-10" iconClassName="size-6" />
+                        <AssistantMessageAvatar model={message.modelId} loading={!message.isDone} className="shrink-0 size-10" iconClassName="size-5" />
                     </TooltipTrigger>
                     <MessageModelTooltipContent modelId={message.modelId} />
                 </Tooltip>

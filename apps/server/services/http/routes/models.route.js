@@ -12,7 +12,7 @@ export default function modelsApiRoutes_v1(instance, options, done) {
         url: '/',
         async handler(req, reply) {
             try {
-                const models = await modelService.getAll();
+                const models = await modelService.getEnabled();
                 return reply.status(200).send(models);
             } catch (error) {
                 console.error(error);

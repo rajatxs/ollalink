@@ -3,11 +3,11 @@ import { Model } from '../models/Model.js';
 
 export default {
     /**
-     * Returns all models
+     * Returns all enabled models
      * @returns {Promise<Model[]>}
      */
-    async getAll() {
-        const { rows } = await pg.ref().query('SELECT * FROM ollalink_models ORDER BY size;');
+    async getEnabled() {
+        const { rows } = await pg.ref().query('SELECT * FROM ollalink_models WHERE is_enabled = TRUE ORDER BY size;');
         return rows.map(Model.parseRow);
     },
 

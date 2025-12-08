@@ -25,6 +25,13 @@ export function PromptField(props: IPromptFieldProps): React.ReactNode {
         setPrompt('');
     }
 
+    function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && prompt.length > 0) {
+            e.preventDefault();
+            handleSend();
+        }
+    }
+
     if (Array.isArray(models) && models.length > 0) {
         modelItemView = models.map(function (model) {
             return (
@@ -60,7 +67,7 @@ export function PromptField(props: IPromptFieldProps): React.ReactNode {
 
     return (
         <InputGroup>
-            <InputGroupTextarea placeholder="Ask, Search or Chat..." value={prompt} onChange={(e) => setPrompt(e.target.value)} />
+            <InputGroupTextarea placeholder="Ask, Search or Chat..." value={prompt} onKeyDown={handleKeyDown} onChange={(e) => setPrompt(e.target.value)} />
             <InputGroupAddon align="block-end" className="border-t rounded-b-[inherit] bg-neutral-50 dark:bg-neutral-900">
                 <Select value={chatStore.selectedModelId} onValueChange={chatStore.selectModelId} disabled={isModelsLoading}>
                     <SelectTrigger className="bg-white">

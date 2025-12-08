@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { ArrowUp } from 'lucide-react';
-import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
+import { ArrowUpIcon } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@/components/ui/input-group';
 import { useModels } from '@/hooks/models';
 import { useChatStore } from '@/store/chat';
 import { AssistantMessageAvatar } from './message-avatar';
@@ -17,10 +16,9 @@ interface IPromptFieldProps {
 export function PromptField(props: IPromptFieldProps): React.ReactNode {
     const chatStore = useChatStore();
     const { data: models, isLoading: isModelsLoading } = useModels();
-
-    const [model] = useState('');
     const [prompt, setPrompt] = useState('');
     let modelItemView;
+    let actionButtonView: React.ReactNode;
 
     function handleSend() {
         props.onSend(chatStore.selectedModelId, prompt);
@@ -40,35 +38,39 @@ export function PromptField(props: IPromptFieldProps): React.ReactNode {
         });
     }
 
+    if (props.processing) {
+        actionButtonView = (
+            <InputGroupButton variant="default" className="ml-auto" size="icon-sm" disabled={true}>
+                <Spinner className="stroke-white dark:stroke-black" />
+            </InputGroupButton>
+        );
+    } else {
+        actionButtonView = (
+            <InputGroupButton
+                variant="default"
+                className="ml-auto"
+                size="icon-sm"
+                disabled={props.processing || prompt.length === 0 || chatStore.selectedModelId.length === 0}
+                onClick={handleSend}>
+                <ArrowUpIcon />
+                <span className="sr-only">Send</span>
+            </InputGroupButton>
+        );
+    }
+
     return (
-        <div className="w-full flex flex-col h-auto border rounded-xl overflow-hidden border-neutral-200 bg-transparent dark:border-neutral-800 focus-within:ring-1 focus-within:ring-neutral-300 dark:focus-within:ring-neutral-700 transition-all">
-            <Textarea
-                placeholder="Ask anything..."
-                className="flex-1 w-full h-auto max-h-[240px] resize-none border-0 shadow-none focus-visible:ring-0 bg-transparent p-4 text-base"
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-            />
+        <InputGroup>
+            <InputGroupTextarea placeholder="Ask, Search or Chat..." value={prompt} onChange={(e) => setPrompt(e.target.value)} />
+            <InputGroupAddon align="block-end" className="border-t rounded-b-[inherit] bg-neutral-50 dark:bg-neutral-900">
+                <Select value={chatStore.selectedModelId} onValueChange={chatStore.selectModelId} disabled={isModelsLoading}>
+                    <SelectTrigger className="bg-white">
+                        <SelectValue placeholder="Select model" />
+                    </SelectTrigger>
+                    <SelectContent side="top">{modelItemView}</SelectContent>
+                </Select>
 
-            <div className="flex justify-between items-center p-2 border-t bg-neutral-50/90 dark:bg-neutral-900/90">
-                <div className="flex items-center gap-1">
-                    <Select value={chatStore.selectedModelId} onValueChange={chatStore.selectModelId} disabled={isModelsLoading}>
-                        <SelectTrigger className="bg-white">
-                            <SelectValue placeholder="Select model" />
-                        </SelectTrigger>
-                        <SelectContent side="top">{modelItemView}</SelectContent>
-                    </Select>
-                </div>
-
-                <div>
-                    <Button
-                        size="icon"
-                        className="h-8 w-8 rounded-lg bg-black dark:bg-white"
-                        disabled={props.processing || prompt.length === 0 || chatStore.selectedModelId.length === 0}
-                        onClick={handleSend}>
-                        {props.processing ? <Spinner className="stroke-white dark:stroke-black" /> : <ArrowUp className="h-4 w-4 stroke-white dark:stroke-black" />}
-                    </Button>
-                </div>
-            </div>
-        </div>
+                {actionButtonView}
+            </InputGroupAddon>
+        </InputGroup>
     );
 }

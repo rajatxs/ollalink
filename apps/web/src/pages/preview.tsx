@@ -12,7 +12,7 @@ import { useChatStore } from '@/store/chat';
 export default function PreviewPage() {
     const chatStore = useChatStore();
     const refChatId = useRef<string>(uuid());
-    const refGreetingMessage = useRef<string>(getRandomGreetingMessage())
+    const refGreetingMessage = useRef<string>(getRandomGreetingMessage());
     const { messages, isProcessing, sendMessage } = useMessageActivity(refChatId.current, true);
     let messageView;
 
@@ -40,7 +40,7 @@ export default function PreviewPage() {
 
             <footer className="shrink-0 p-4 border-t bg-transparent">
                 <div className="max-w-2xl mx-auto">
-                    <PromptField disabled={false} processing={isProcessing} onSend={sendMessage} />
+                    <PromptField processing={isProcessing} onSend={sendMessage} />
                 </div>
             </footer>
         </PreviewLayoutContainer>

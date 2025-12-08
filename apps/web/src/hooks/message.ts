@@ -61,6 +61,8 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
         const userMessageId = uuid();
         const assistantMessageId = uuid();
 
+        setIsProcessing(true);
+
         // Send user message and assistant placeholder message to the server
         setMessages(function (prev) {
             return [
@@ -139,6 +141,8 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
                         return newState;
                     });
                 } else if (chunkType === 'error') {
+                    setIsProcessing(false);
+
                     // TODO: Handle stream error event
                     console.error('Stream error', data);
                     setError(data.message || 'Something went wrong');
@@ -155,7 +159,7 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
             }
 
             if (error.length > 0) {
-                setError('')
+                setError('');
             }
         },
         [chatHistory],

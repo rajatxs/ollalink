@@ -1,6 +1,6 @@
 import { useEffect, useState, Fragment } from 'react';
 import { useParams, useNavigate } from 'react-router';
-import { Ellipsis, Trash, Pencil } from 'lucide-react';
+import { Ellipsis } from 'lucide-react';
 import { PromptField } from '@/components/prompt-field';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { LayoutContainer } from '@/components/layout-container';
@@ -38,11 +38,9 @@ export default function Chat() {
                     <DropdownMenuLabel>Chat Options</DropdownMenuLabel>
                     <DropdownMenuGroup>
                         <DropdownMenuItem onClick={() => setIsRenameDialogOpen(true)}>
-                            <Pencil />
                             <span>Rename</span>
                         </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => setIsDeleteDialogOpen(true)}>
-                            <Trash />
                             <span>Delete</span>
                         </DropdownMenuItem>
                     </DropdownMenuGroup>
@@ -82,7 +80,7 @@ export default function Chat() {
                             <AlertDescription>{messageError}</AlertDescription>
                         </Alert>
                     )}
-                    <PromptField disabled={false} processing={isProcessing} onSend={sendMessage} />
+                    <PromptField processing={isProcessing} onSend={sendMessage} />
                 </div>
             </footer>
         </LayoutContainer>

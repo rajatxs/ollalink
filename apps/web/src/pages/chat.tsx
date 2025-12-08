@@ -1,37 +1,53 @@
 import { useEffect, useState, Fragment } from 'react';
-import { useParams } from 'react-router';
-import { Edit } from 'lucide-react';
+import { useParams, useNavigate } from 'react-router';
+import { Ellipsis, Trash, Pencil } from 'lucide-react';
 import { PromptField } from '@/components/prompt-field';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { LayoutContainer } from '@/components/layout-container';
 import { Button } from '@/components/ui/button';
 import { MessageList } from '@/components/message-list';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useChatStore } from '@/store/chat';
-import { useChat, useUpdateChat } from '@/hooks/chat';
+import { useChat } from '@/hooks/chat';
 import { useMessageActivity } from '@/hooks/message';
+import { RenameChatDialogContent, DeleteChatConfirmDialog } from '@/features/chat/components';
 
 export default function Chat() {
     const chatStore = useChatStore();
+    const navigate = useNavigate();
     const { chatId = '' } = useParams();
     const [isNewChat, setIsNewChat] = useState<boolean>(chatStore.initialPrompt.length > 0);
     const [isRenameDialogOpen, setIsRenameDialogOpen] = useState<boolean>(false);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
     const { messages, sendMessage, error: messageError, isProcessing, isChatHistoryLoading } = useMessageActivity(chatId, isNewChat);
     const { data: chat, isLoading: isChatLoading } = useChat(chatId, !isNewChat);
 
+    function handleDelete() {
+        navigate('/', { replace: true });
+    }
+
     const toolbarView = (
         <Fragment>
-            <Dialog open={isRenameDialogOpen} onOpenChange={setIsRenameDialogOpen}>
-                <DialogTrigger asChild>
-                    <Button variant="outline" size="sm" disabled={isChatLoading} onClick={() => setIsRenameDialogOpen(true)}>
-                        <Edit />
-                        <span>Rename</span>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost">
+                        <Ellipsis />
                     </Button>
-                </DialogTrigger>
-                <RenameChatDialogContent id={chatId} name={chat ? chat.name : ''} onRename={() => setIsRenameDialogOpen(false)} />
-            </Dialog>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="min-w-48" align="end" side="bottom">
+                    <DropdownMenuLabel>Chat Options</DropdownMenuLabel>
+                    <DropdownMenuGroup>
+                        <DropdownMenuItem onClick={() => setIsRenameDialogOpen(true)}>
+                            <Pencil />
+                            <span>Rename</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setIsDeleteDialogOpen(true)}>
+                            <Trash />
+                            <span>Delete</span>
+                        </DropdownMenuItem>
+                    </DropdownMenuGroup>
+                </DropdownMenuContent>
+            </DropdownMenu>
         </Fragment>
     );
 
@@ -50,6 +66,10 @@ export default function Chat() {
 
     return (
         <LayoutContainer title={chat ? chat.name : 'New chat'} toolbar={toolbarView}>
+            {/* Dialogs */}
+            <RenameChatDialogContent open={isRenameDialogOpen} id={chatId} initialName={chat ? chat.name : ''} onOpenChange={setIsRenameDialogOpen} />
+            <DeleteChatConfirmDialog open={isDeleteDialogOpen} id={chatId} onOpenChange={setIsDeleteDialogOpen} onDelete={handleDelete} />
+
             <main className="flex flex-col grow justify-center items-center overflow-y-auto w-full p-4">
                 <MessageList loading={isChatHistoryLoading} messages={messages} />
             </main>
@@ -66,53 +86,5 @@ export default function Chat() {
                 </div>
             </footer>
         </LayoutContainer>
-    );
-}
-
-function RenameChatDialogContent({ id, name, onRename }: { id: string; name: string; onRename: () => void }) {
-    const updateChat = useUpdateChat(id);
-    const [nameInput, setNameInput] = useState('');
-
-    async function handleSubmit() {
-        await updateChat.mutateAsync({ name: nameInput });
-        onRename();
-    }
-
-    useEffect(
-        function () {
-            setNameInput(name);
-        },
-        [name],
-    );
-
-    return (
-        <DialogContent showCloseButton={false} className="sm:max-w-[425px]">
-            <DialogHeader>
-                <DialogTitle>Rename</DialogTitle>
-                <DialogDescription>Provide a new name for this chat.</DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4">
-                <div className="grid gap-3">
-                    <Label htmlFor="name-1">Name</Label>
-                    <Input id="name-1" name="name" minLength={2} maxLength={100} value={nameInput} onChange={(e) => setNameInput(e.target.value)} />
-                </div>
-            </div>
-
-            {updateChat.error && (
-                <Alert variant="destructive">
-                    <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{updateChat.error.message}</AlertDescription>
-                </Alert>
-            )}
-
-            <DialogFooter>
-                <DialogClose asChild>
-                    <Button variant="outline">Cancel</Button>
-                </DialogClose>
-                <Button type="submit" disabled={nameInput.length < 2 || updateChat.isPending} onClick={handleSubmit}>
-                    Rename
-                </Button>
-            </DialogFooter>
-        </DialogContent>
     );
 }

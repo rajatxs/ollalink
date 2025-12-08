@@ -122,3 +122,23 @@ export function useUpdateChat(id: string) {
         },
     });
 }
+
+/** Deletes a chat by ID */
+export function useDeleteChat(id: string) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        async mutationFn() {
+            const response = await axios().delete(`/api/v1/chat/${id}`);
+            return response.status === 200;
+        },
+        onSuccess() {
+            queryClient.invalidateQueries({ queryKey: ['chat', id] });
+            queryClient.setQueryData(['chats'], function (oldData: IChat[]) {
+                if (oldData) {
+                    return oldData.filter((chat) => chat.id !== id);
+                }
+            });
+        },
+    });
+}

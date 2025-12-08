@@ -4,6 +4,7 @@ import { SignedIn, SignedOut, ClerkLoaded, ClerkLoading } from '@clerk/clerk-rea
 import { useSystemScheme } from '@/hooks/theme';
 import { PreviewLayout, MainLayout } from '@/components/layouts';
 import { AppLoading } from '@/components/app-loading';
+import { PWAHandler } from '@/components/pwa-loader';
 import HomePage from './pages/home';
 import PreviewPage from './pages/preview';
 import AuthPage from './pages/auth';
@@ -55,6 +56,7 @@ export default function App() {
                     </BrowserRouter>
                 </SignedOut>
             </ClerkLoaded>
+            <PWAHandler />
         </Fragment>
     );
 }

@@ -36,7 +36,7 @@ export function AssistantMessageAvatar(props: IAssistantMessageAvatarProps) {
     return (
         <Avatar className={clsx(props.className, 'relative', 'flex', 'justify-center', 'items-center')}>
             <AvatarFallback>{icon}</AvatarFallback>
-            <Spinner className={clsx(props.loading ? 'block' : 'hidden', 'absolute', 'size-[125%]', 'stroke-black', 'dark:stroke-white')} />
+            <Spinner className={clsx(props.loading ? 'block' : 'hidden', 'absolute', 'size-[125%]', 'stroke-neutral-500', 'dark:stroke-neutral-400')} />
         </Avatar>
     );
 }

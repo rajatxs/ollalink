@@ -5,6 +5,7 @@ BEGIN
     -- Users table
     CREATE TABLE IF NOT EXISTS "ollalink_users" (
         "id" VARCHAR(225) PRIMARY KEY,
+        "is_enabled" BOOLEAN DEFAULT TRUE,
         "first_name" VARCHAR(30),
         "last_name" VARCHAR(30),
         "image_url" TEXT,
@@ -12,4 +13,7 @@ BEGIN
         "created_at" TIMESTAMP DEFAULT NOW(),
         "updated_at" TIMESTAMP DEFAULT NOW()
     );
+
+    -- Indexes
+    CREATE INDEX IF NOT EXISTS "ollalink_users_email_idx" ON "ollalink_users" ("email");
 END$$;

@@ -8,7 +8,7 @@ BEGIN
         "name" VARCHAR(100) NOT NULL,
         "is_pinned" BOOLEAN DEFAULT FALSE,
         "is_public" BOOLEAN DEFAULT FALSE,
-        "user_id" VARCHAR(225) REFERENCES "ollalink_users"("id"),
+        "user_id" VARCHAR(225) REFERENCES "ollalink_users"("id") ON DELETE CASCADE,
         "created_at" TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
         "last_message_at" TIMESTAMP WITH TIME ZONE DEFAULT NOW()
     );

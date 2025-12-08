@@ -1,7 +1,8 @@
-import { parseString, parseDate } from '../lib/common.js';
+import { parseString, parseBoolean, parseDate } from '../lib/common.js';
 
 export class User {
     id = '';
+    isEnabled = true;
     firstName = '';
     lastName = '';
     imageUrl = '';
@@ -18,30 +19,13 @@ export class User {
         const user = new User();
 
         user.id = parseString(row.id);
+        user.isEnabled = parseBoolean(row.is_enabled);
         user.firstName = parseString(row.first_name);
         user.lastName = parseString(row.last_name);
         user.imageUrl = parseString(row.image_url);
         user.email = parseString(row.email);
         user.createdAt = parseDate(row.created_at);
         user.updatedAt = parseDate(row.updated_at);
-        return user;
-    }
-
-    /**
-     * Parse a API response to a user
-     * @param {object} response
-     * @returns {User}
-     */
-    static parseResponse(response) {
-        const user = new User();
-
-        user.id = parseString(response.id);
-        user.firstName = parseString(response.firstName);
-        user.lastName = parseString(response.lastName);
-        user.imageUrl = parseString(response.imageUrl);
-        user.email = parseString(response.email);
-        user.createdAt = parseDate(response.createdAt);
-        user.updatedAt = parseDate(response.updatedAt);
         return user;
     }
 }

@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router';
-import { Plus, Search, MessageCircle } from 'lucide-react';
+import { Search, MessageCircle, SquarePen } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -74,7 +74,7 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                         <NavLink to="/">
                             <SidebarMenuButton isActive={false}>
-                                <Plus />
+                                <SquarePen />
                                 <span>New chat</span>
                             </SidebarMenuButton>
                         </NavLink>

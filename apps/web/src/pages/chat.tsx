@@ -1,12 +1,21 @@
 import { useEffect, useState, Fragment } from 'react';
-import { useParams, useNavigate } from 'react-router';
-import { Ellipsis } from 'lucide-react';
+import { useParams, useNavigate, NavLink } from 'react-router';
+import { Ellipsis, SquarePen } from 'lucide-react';
 import { PromptField } from '@/components/prompt-field';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { LayoutContainer } from '@/components/layout-container';
 import { Button } from '@/components/ui/button';
 import { MessageList } from '@/components/message-list';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuGroup,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuTrigger,
+    DropdownMenuSeparator,
+} from '@/components/ui/dropdown-menu';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useChatStore } from '@/store/chat';
 import { useChat } from '@/hooks/chat';
 import { useMessageActivity } from '@/hooks/message';
@@ -28,14 +37,36 @@ export default function Chat() {
 
     const toolbarView = (
         <Fragment>
-            <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="ghost">
-                        <Ellipsis />
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <Button variant="outline" asChild>
+                        <NavLink to="/">
+                            <SquarePen />
+                        </NavLink>
                     </Button>
-                </DropdownMenuTrigger>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>New chat</p>
+                </TooltipContent>
+            </Tooltip>
+
+            <DropdownMenu>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="outline">
+                                <Ellipsis />
+                            </Button>
+                        </DropdownMenuTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>More options</p>
+                    </TooltipContent>
+                </Tooltip>
+
                 <DropdownMenuContent className="min-w-48" align="end" side="bottom">
-                    <DropdownMenuLabel>Chat Options</DropdownMenuLabel>
+                    <DropdownMenuLabel>More Options</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
                     <DropdownMenuGroup>
                         <DropdownMenuItem onClick={() => setIsRenameDialogOpen(true)}>
                             <span>Rename</span>

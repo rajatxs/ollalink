@@ -4,12 +4,15 @@ export class Message {
     id = '';
     type = '';
     role = '';
+    status = '';
     modelId = '';
     chatId = '';
     userId = '';
     lastMessageId = '';
     content = '';
     tokenCount = 0;
+
+    // TODO: Remove isDone class property (status field should determine completion)
     isDone = true;
     createdAt = new Date();
 
@@ -24,6 +27,7 @@ export class Message {
         message.id = parseString(row.id);
         message.type = parseString(row.type);
         message.role = parseString(row.role);
+        message.status = parseString(row.status);
         message.modelId = parseString(row.model_id);
         message.chatId = parseString(row.chat_id);
         message.userId = parseString(row.user_id);

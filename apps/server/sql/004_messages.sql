@@ -5,8 +5,9 @@ BEGIN
     -- Messages table
     CREATE TABLE IF NOT EXISTS "ollalink_messages" (
         "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-        "type" VARCHAR(24) DEFAULT 'text',
-        "role" VARCHAR(24) DEFAULT 'user',
+        "type" VARCHAR(20) DEFAULT 'text',
+        "role" VARCHAR(20) DEFAULT 'user',
+        "status" VARCHAR(20) DEFAULT 'pending',
         "model_id" VARCHAR(30) NOT NULL REFERENCES "ollalink_models"("id"),
         "chat_id" UUID NOT NULL REFERENCES "ollalink_chats"("id") ON DELETE CASCADE,
         "user_id" VARCHAR(225) REFERENCES "ollalink_users"("id"),

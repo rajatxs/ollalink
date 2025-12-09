@@ -1,6 +1,4 @@
 import { useState, useEffect } from 'react';
-import { v4 as uuid } from 'uuid';
-import { useAuth } from '@clerk/clerk-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { axios } from '@/lib/axios';
 import config from '@/lib/config';
@@ -51,48 +49,14 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
     const streamMessage = useStreamMessage();
     const queryClient = useQueryClient();
     const [messages, setMessages] = useState<IMessage[]>([]);
-    const [error, setError] = useState<string>('');
     // const [messages, setMessages] = useState<IMessage[]>(mockMessages as any);
+    const [error, setError] = useState<string>('');
     const [isProcessing, setIsProcessing] = useState(false);
-    const { userId = '' } = useAuth();
     const { data: chatHistory, isLoading: isChatHistoryLoading } = useMessagesByChatId(chatId, !isNewChat);
 
     async function sendMessage(model: string, prompt: string) {
-        const userMessageId = uuid();
-        const assistantMessageId = uuid();
-
+        let assistantMessageId = '';
         setIsProcessing(true);
-
-        // Send user message and assistant placeholder message to the server
-        setMessages(function (prev) {
-            return [
-                ...prev,
-                {
-                    id: userMessageId,
-                    type: 'text',
-                    role: 'user',
-                    modelId: model,
-                    userId: userId || '',
-                    chatId,
-                    isDone: true,
-                    content: prompt,
-                    tokenCount: 0,
-                    createdAt: new Date(),
-                },
-                {
-                    id: assistantMessageId,
-                    type: 'text',
-                    role: 'assistant',
-                    modelId: model,
-                    userId: userId || '',
-                    chatId,
-                    isDone: false,
-                    content: '',
-                    tokenCount: 0,
-                    createdAt: new Date(),
-                },
-            ];
-        });
 
         // Stream message
         streamMessage.mutate({
@@ -103,37 +67,32 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
                 const chunkType = chunk.type || 'test';
                 const data = chunk.data || {};
 
-                if (chunkType === 'user_message') {
-                    // Replace local user message with new data
+                if (chunkType === 'messages' && Array.isArray(data) && data.length > 0) {
+                    const [userMessage, assistantMessage] = data;
+                    assistantMessageId = assistantMessage.id as string;
+
                     setMessages(function (prev) {
-                        return prev.map((msg) => (msg.id === userMessageId ? data : msg));
+                        if (prev.length > 0) {
+                            return [...prev, userMessage, assistantMessage];
+                        } else {
+                            return [userMessage, assistantMessage];
+                        }
                     });
                 } else if (chunkType === 'response_chunk') {
                     const content = data.content || '';
 
-                    if (data.isDone) {
-                        setMessages((prev) => {
-                            const updated = [...prev];
-                            const lastIndex = updated.length - 1;
-                            updated[lastIndex] = {
-                                ...updated[lastIndex],
-                                isDone: true,
-                            };
-                            return updated;
-                        });
-                    } else {
-                        setMessages((prev) => {
-                            const updated = [...prev];
-                            const lastIndex = updated.length - 1;
-                            updated[lastIndex] = {
-                                ...updated[lastIndex],
-                                content: updated[lastIndex].content + content,
-                            };
-                            return updated;
-                        });
-                    }
+                    setMessages((prev) => {
+                        const updated = [...prev];
+                        const lastIndex = updated.length - 1;
+                        updated[lastIndex] = {
+                            ...updated[lastIndex],
+                            content: updated[lastIndex].content + content,
+                        };
+                        return updated;
+                    });
                 } else if (chunkType === 'response_complete') {
                     setIsProcessing(false);
+
                     // Update the assistant message with complete data
                     setMessages((prev) => {
                         const newState = prev.map((msg) => (msg.id === assistantMessageId ? data : msg));
@@ -141,10 +100,8 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
                         return newState;
                     });
                 } else if (chunkType === 'error') {
-                    setIsProcessing(false);
-
-                    // TODO: Handle stream error event
                     console.error('Stream error', data);
+                    setIsProcessing(false);
                     setError(data.message || 'Something went wrong');
                 }
             },

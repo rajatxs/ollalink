@@ -5,7 +5,6 @@ import { PromptField } from '@/components/prompt-field';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
 import { getRandomGreetingMessage } from '@/lib/random';
-import { getChatNameFromInitialPrompt } from '@/lib/message';
 import { useChatStore } from '@/store/chat';
 import { useCreateChat } from '@/hooks/chat';
 
@@ -18,8 +17,9 @@ export default function Home() {
     async function handleSendMessage(model: string, prompt: string) {
         try {
             chatStore.setInitialPrompt(prompt);
-            const chatName = getChatNameFromInitialPrompt(prompt);
-            const chat = await createChat.mutateAsync(chatName);
+            const chat = await createChat.mutateAsync({
+                content: prompt,
+            });
             navigate(`/chat/${chat.id}`);
         } catch (error) {
             console.error(error);

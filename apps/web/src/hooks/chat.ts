@@ -57,8 +57,8 @@ export function useChatSearch(search: string = '', limit: number = 20, page: num
 export function useCreateChat() {
     const queryClient = useQueryClient();
     return useMutation({
-        async mutationFn(name: string) {
-            const response = await axios().post<IChat>(`/api/v1/chat`, { name });
+        async mutationFn(data: { content: string }) {
+            const response = await axios().post<IChat>(`/api/v1/chat`, data);
             const chat = response.data;
             queryClient.setQueryData(['chat', chat.id], chat);
             return chat;

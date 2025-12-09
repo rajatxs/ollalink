@@ -1,3 +1,6 @@
+import { v4 as uuid } from 'uuid';
+import { Chat } from '../../../models/Chat.js';
+import { Message } from '../../../models/Message.js';
 import chatService from '../../chat.service.js';
 import messageService from '../../message.service.js';
 import ollama from '../../../lib/ollama.js';
@@ -122,29 +125,34 @@ export default function chatApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'POST',
         url: '/',
-        preHandler: instance.auth,
+        preHandler: instance.authOptional,
         schema: {
             body: {
                 type: 'object',
-                required: ['name'],
+                required: ['content'],
                 properties: {
-                    name: { type: 'string', minLength: 1, maxLength: 100 },
+                    content: { type: 'string', minLength: 1 },
                 },
             },
         },
         async handler(request, reply) {
+            /** @type {string} */
+            const userId = request.requestContext.get('userId');
+            const newChat = new Chat();
+
+            newChat.id = uuid();
+            newChat.name = chatService.extractTitleFromMessage(request.body.content);
+            newChat.userId = userId;
+            reply.send(newChat);
+
             try {
-                const name = request.body.name;
-                const userId = request.requestContext.get('userId');
-                const chat = await chatService.create(name, userId);
-                return reply.send(chat);
+                await chatService.createWithId(newChat.id, newChat.name, newChat.userId);
             } catch (error) {
                 logger.log({
                     level: 'error',
                     label: 'chat:route',
                     message: error.message,
                 });
-                return reply.status(500).send({ error: 'Internal server error' });
             }
         },
     });
@@ -170,20 +178,11 @@ export default function chatApiRoutes_v1(instance, options, done) {
             /** @type {string} */
             const userId = request.requestContext.get('userId');
 
-            /**
-             * Message type - currently only 'text' is supported
-             * @type {string}
-             */
-            const paramMessageType = request.body.type;
-
             /** @type {string} */
             const paramModelId = request.body.modelId;
 
-            /** @type {string} */
-            const paramMessageContent = request.body.content;
-
-            /** @type {string} */
-            let userMessageId;
+            const userMessage = new Message();
+            const assistantMessage = new Message();
 
             // Set headers for streaming response
             reply.header('content-type', 'text/event-stream');
@@ -204,59 +203,36 @@ export default function chatApiRoutes_v1(instance, options, done) {
                 reply.raw.write(`data: ${JSON.stringify(_raw)}\n\n`);
             }
 
-            /**
-             * Helper function to send error messages to the client
-             * @param {string} message - The error message to send
-             * @returns {void}
-             */
-            function writeError(message) {
-                writeData('error', { message });
-                reply.raw.end();
-            }
-
-            // Initialize chat session
-            try {
-                const _chatInfo = await chatService.syncWithId(chatId, paramMessageContent, userId);
-
-                if (_chatInfo) {
-                    writeData('chat_info', _chatInfo);
-                }
-            } catch (error) {
-                logger.log({
-                    level: 'error',
-                    label: 'chat:route',
-                    message: error.message,
-                });
-                return writeError('Unable to save chat information');
-            }
-
-            try {
-                // Save the user message to the database
-                const _userMessage = await messageService.create({
-                    chatId,
-                    type: paramMessageType,
-                    role: 'user',
-                    modelId: paramModelId,
-                    userId: userId || null,
-                    content: paramMessageContent,
-                    tokenCount: null,
-                });
-
-                userMessageId = _userMessage ? _userMessage.id : null;
-                writeData('user_message', _userMessage);
-            } catch (error) {
-                logger.log({
-                    level: 'error',
-                    label: 'chat:route',
-                    message: error.message,
-                });
-                // Don't fail the entire request if message saving fails
-            }
+            userMessage.id = uuid();
+            assistantMessage.id = uuid();
 
             // Prepare for streaming chat response
             try {
-                let fullContent = '';
-                let tokenCount = 0;
+                userMessage.type = request.body.type;
+                userMessage.role = 'user';
+                userMessage.status = 'done';
+                userMessage.modelId = paramModelId;
+                userMessage.chatId = chatId;
+                userMessage.userId = userId;
+                userMessage.lastMessageId = '';
+                userMessage.content = request.body.content;
+                userMessage.tokenCount = 0;
+
+                assistantMessage.type = request.body.type;
+                assistantMessage.role = 'assistant';
+                assistantMessage.status = 'processing';
+                assistantMessage.modelId = paramModelId;
+                assistantMessage.chatId = chatId;
+                assistantMessage.userId = userId;
+                assistantMessage.lastMessageId = userMessage.id;
+                assistantMessage.content = '';
+                assistantMessage.isDone = false;
+                assistantMessage.tokenCount = 0;
+
+                writeData('messages', [userMessage, assistantMessage]);
+
+                await messageService.create(userMessage);
+                await messageService.create(assistantMessage);
 
                 // Get chat context for the model
                 const chatContext = await chatService.findContext(chatId, 20);
@@ -270,47 +246,49 @@ export default function chatApiRoutes_v1(instance, options, done) {
 
                 // Process streaming response chunks
                 for await (const _chunk of stream) {
-                    const chunk = {
-                        content: '',
-                        isDone: _chunk.done,
-                    };
+                    let token = '';
 
                     if (_chunk.message) {
-                        chunk.content = _chunk.message.content || '';
-                        // chunk.message.content contains incremental text
-                        fullContent += _chunk.message.content || '';
-                        tokenCount += 1;
+                        token = _chunk.message.content || '';
+                        assistantMessage.content += token;
+                        assistantMessage.tokenCount += 1;
                     }
 
                     // Send chunk to client
-                    writeData('response_chunk', chunk);
+                    writeData('response_chunk', {
+                        content: token,
+                        isDone: _chunk.done,
+                    });
                 }
 
-                // Save the complete message
-                const _messageInfo = await messageService.create({
-                    type: paramMessageType,
-                    role: 'assistant',
-                    modelId: paramModelId,
-                    chatId,
-                    userId: userId || null,
-                    lastMessageId: userMessageId,
-                    content: fullContent,
-                    tokenCount,
+                assistantMessage.status = 'done';
+                assistantMessage.isDone = true;
+                writeData('response_complete', assistantMessage);
+
+                await messageService.update(assistantMessage.id, {
+                    status: assistantMessage.status,
+                    content: assistantMessage.content,
+                    tokenCount: assistantMessage.tokenCount,
                 });
-
-                if (_messageInfo) {
-                    writeData('response_complete', _messageInfo);
-                }
 
                 // Close the stream
                 reply.raw.end();
             } catch (error) {
+                const errorMessage = 'Error occurred during chat streaming';
+
                 logger.log({
                     level: 'error',
                     label: 'chat:route',
-                    message: error.message,
+                    message: errorMessage,
                 });
-                return writeError('An error occurred during chat streaming');
+
+                writeData('error', { message: errorMessage });
+                await messageService.update(assistantMessage.id, {
+                    status: 'error',
+                    content: errorMessage,
+                    tokenCount: 0,
+                });
+                reply.raw.end();
             }
         },
     });

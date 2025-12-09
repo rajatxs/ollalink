@@ -106,6 +106,25 @@ export default {
     },
 
     /**
+     * Synchronizes a chat by either updating the last message timestamp if it exists, or creating a new chat.
+     * @param {string} id
+     * @param {string} name
+     * @param {string|null} userId
+     * @returns {Promise<Chat | null>}
+     */
+    async syncWithId(id, name = 'New chat', userId = null) {
+        const exists = await this.exists(id);
+
+        if (exists) {
+            // Update last message timestamp
+            return await this.updateLastMessageAt(id);
+        } else {
+            // Create new chat
+            return await this.createWithId(id, name, userId);
+        }
+    },
+
+    /**
      * Updates the last message at timestamp of a chat in the database.
      * @param {string} id
      * @returns {Promise<Chat | null>}

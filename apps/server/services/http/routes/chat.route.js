@@ -216,16 +216,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
 
             // Initialize chat session
             try {
-                const chatExists = await chatService.exists(chatId);
-                let _chatInfo;
-
-                if (chatExists) {
-                    // Update last message timestamp for existing chat
-                    _chatInfo = await chatService.updateLastMessageAt(chatId);
-                } else {
-                    // Create new chat
-                    _chatInfo = await chatService.createWithId(chatId, paramMessageContent, userId || null);
-                }
+                const _chatInfo = await chatService.syncWithId(chatId, paramMessageContent, userId);
 
                 if (_chatInfo) {
                     writeData('chat_info', _chatInfo);

@@ -79,6 +79,31 @@ export default {
     },
 
     /**
+     * Extracts a title from the first message of a chat.
+     * @param {string} [message] 
+     * @returns {string} Extracted title
+     */
+    extractTitleFromMessage(message = 'New chat') {
+        const cleaned = message.trim().replace(/\s+/g, ' ');
+
+        if (cleaned) {
+            // take first sentence
+            let sentence = cleaned.split(/[.!?]/)[0];
+
+            // limit to first 8 words
+            const words = sentence.split(' ');
+
+            if (words.length > 8) {
+                sentence = words.slice(0, 8).join(' ');
+            }
+
+            return sentence.charAt(0).toUpperCase() + sentence.slice(1);
+        } else {
+            return 'New Chat';
+        }
+    },
+
+    /**
      * Creates a new chat in the database.
      * @param {string} name
      * @param {string | null} userId
@@ -100,7 +125,7 @@ export default {
      */
     async createWithId(id, name = 'New chat', userId = null) {
         const sql = `INSERT INTO ollalink_chats (id, name, user_id) VALUES ($1, $2, $3) RETURNING *;`;
-        const { rows } = await pg.ref().query(sql, [id, name, userId]);
+        const { rows } = await pg.ref().query(sql, [id, name, userId || null]);
         const [first] = rows;
         return first ? Chat.parseRow(first) : null;
     },

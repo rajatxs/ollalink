@@ -10,6 +10,7 @@ export interface IStreamMessagePayload {
     chatId: string;
     model: string;
     content: string;
+    isNew?: boolean;
     onChunk(chunk: Record<string, any>): void;
 }
 
@@ -54,13 +55,13 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
     const [isProcessing, setIsProcessing] = useState(false);
     const { data: chatHistory, isLoading: isChatHistoryLoading } = useMessagesByChatId(chatId, !isNewChat);
 
-    async function sendMessage(model: string, prompt: string) {
+    async function sendMessage(model: string, prompt: string, newChatId: string = chatId) {
         let assistantMessageId = '';
         setIsProcessing(true);
 
         // Stream message
         streamMessage.mutate({
-            chatId,
+            chatId: newChatId,
             model,
             content: prompt,
             onChunk(chunk) {
@@ -90,19 +91,19 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
                         };
                         return updated;
                     });
-                } else if (chunkType === 'response_complete') {
+                } else if (chunkType === 'response_complete' || chunkType === 'error') {
                     setIsProcessing(false);
 
                     // Update the assistant message with complete data
                     setMessages((prev) => {
                         const newState = prev.map((msg) => (msg.id === assistantMessageId ? data : msg));
-                        queryClient.setQueryData([chatId, 'messages'], newState);
+                        queryClient.setQueryData([newChatId, 'messages'], newState);
                         return newState;
                     });
-                } else if (chunkType === 'error') {
-                    console.error('Stream error', data);
-                    setIsProcessing(false);
-                    setError(data.message || 'Something went wrong');
+
+                    if (chunkType === 'error') {
+                        console.error("Stream error:", data)
+                    }
                 }
             },
         });
@@ -141,7 +142,7 @@ export function useStreamMessage() {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ modelId: data.model, content: data.content }),
+                body: JSON.stringify({ modelId: data.model, content: data.content, isNewChat: data.isNew }),
             });
 
             if (res.body) {

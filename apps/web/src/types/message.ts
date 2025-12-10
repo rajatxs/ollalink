@@ -1,15 +1,14 @@
-export interface IMessage {
-    id: string
-    type: string
-    role: 'user' | 'assistant'
-    status: 'pending' | 'processing' | 'done' | 'error'
-    modelId: string
-    chatId: string
-    userId: string
-    content: string
-    tokenCount: number
+export type MessageStatus = 'pending' | 'processing' | 'done' | 'error';
 
-    // TODO: Remove isDone property
-    isDone: boolean
-    createdAt: Date
+export interface IMessage {
+    id: string;
+    type: string;
+    role: 'user' | 'assistant';
+    status: MessageStatus;
+    modelId: string;
+    chatId: string;
+    userId: string;
+    content: string;
+    tokenCount: number;
+    createdAt: Date;
 }

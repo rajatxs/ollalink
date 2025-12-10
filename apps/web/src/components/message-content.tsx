@@ -1,46 +1,57 @@
 import { useState, useEffect, Fragment } from 'react';
 import { clsx } from 'clsx';
 import Markdown from 'react-markdown';
-import { Copy, Check } from 'lucide-react';
+import { Copy, Check, AlertCircle } from 'lucide-react';
 import remarkGfm from 'remark-gfm';
 import { useCopyToClipboard } from '@uidotdev/usehooks';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { oneLight, oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { useSystemScheme } from '@/hooks/theme';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { getCodeLanguageName } from '@/lib/message';
+import type { MessageStatus } from '@/types/message';
 import type { ExtraProps } from 'react-markdown';
 
 interface IMessageContentProps {
+    status: MessageStatus;
     content: string;
-    isDone: boolean;
 }
 
 type IMessageCodeBlockProps = React.ClassAttributes<HTMLElement> & React.HTMLAttributes<HTMLElement> & ExtraProps;
 
 export function MessageContent(props: IMessageContentProps) {
-    return (
-        <div className="prose prose-neutral dark:prose-invert max-w-none">
-            <Markdown
-                remarkPlugins={[remarkGfm]}
-                // @ts-ignore
-                Override
-                default
-                HTML
-                elements
-                with
-                custom
-                React
-                components={{
-                    // For code blocks (triple backticks)
-                    code(codeBlockProps) {
-                        return <MessageCodeBlock {...codeBlockProps} />;
-                    },
-                }}>
-                {props.content}
-            </Markdown>
-        </div>
-    );
+    if (props.status === 'error') {
+        return (
+            <Alert variant="destructive" className="mt-4">
+                <AlertCircle />
+                <AlertDescription>{props.content}</AlertDescription>
+            </Alert>
+        );
+    } else {
+        return (
+            <div className="prose prose-neutral dark:prose-invert max-w-none">
+                <Markdown
+                    remarkPlugins={[remarkGfm]}
+                    // @ts-ignore
+                    Override
+                    default
+                    HTML
+                    elements
+                    with
+                    custom
+                    React
+                    components={{
+                        // For code blocks (triple backticks)
+                        code(codeBlockProps) {
+                            return <MessageCodeBlock {...codeBlockProps} />;
+                        },
+                    }}>
+                    {props.content}
+                </Markdown>
+            </div>
+        );
+    }
 }
 
 function MessageCodeBlock(props: IMessageCodeBlockProps) {

@@ -64,17 +64,22 @@ export function MessageBlock({ message }: IMessageBlockProps) {
                 {/* Model Tooltip */}
                 <Tooltip>
                     <TooltipTrigger className="mt-4">
-                        <AssistantMessageAvatar model={message.modelId} loading={!message.isDone} className="shrink-0 size-10" iconClassName="size-5" />
+                        <AssistantMessageAvatar
+                            model={message.modelId}
+                            loading={message.status === 'pending' || message.status === 'processing'}
+                            className="shrink-0 size-10"
+                            iconClassName="size-5"
+                        />
                     </TooltipTrigger>
                     <MessageModelTooltipContent modelId={message.modelId} />
                 </Tooltip>
 
                 {/* Message Content */}
                 <div className="flex-1 min-w-0 leading-relaxed">
-                    <MessageContent content={message.content} isDone={message.isDone} />
+                    <MessageContent status={message.status} content={message.content} />
 
                     {/* Message Actions */}
-                    <div className={clsx(message.isDone ? 'flex' : 'hidden', 'mt-2', 'gap-2')}>
+                    <div className={clsx(message.status === 'done' ? 'flex' : 'hidden', 'mt-2', 'gap-2')}>
                         {/* Copy Button */}
                         <Tooltip>
                             <TooltipTrigger asChild>

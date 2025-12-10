@@ -271,6 +271,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
                     tokenCount: assistantMessage.tokenCount,
                 });
 
+                await chatService.updateLastMessageAt(chatId);
                 // Close the stream
                 reply.raw.end();
             } catch (error) {
@@ -279,13 +280,18 @@ export default function chatApiRoutes_v1(instance, options, done) {
                 logger.log({
                     level: 'error',
                     label: 'chat:route',
-                    message: errorMessage,
+                    message: error,
                 });
 
-                writeData('error', { message: errorMessage });
+                assistantMessage.status = 'error';
+                assistantMessage.content = errorMessage;
+                assistantMessage.isDone = true;
+
+                writeData('error', assistantMessage);
+
                 await messageService.update(assistantMessage.id, {
-                    status: 'error',
-                    content: errorMessage,
+                    status: assistantMessage.status,
+                    content: assistantMessage.content,
                     tokenCount: 0,
                 });
                 reply.raw.end();

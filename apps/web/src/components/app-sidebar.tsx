@@ -38,10 +38,14 @@ export function AppSidebar() {
         contentView = chats.map((chat) => (
             <SidebarMenuItem key={chat.id} title={chat.name}>
                 <NavLink to={`/chat/${chat.id}`}>
-                    <SidebarMenuButton isActive={false}>
-                        <MessageCircle />
-                        <span>{chat.name}</span>
-                    </SidebarMenuButton>
+                    {function (navProps) {
+                        return (
+                            <SidebarMenuButton isActive={navProps.isActive}>
+                                <MessageCircle />
+                                <span>{chat.name}</span>
+                            </SidebarMenuButton>
+                        );
+                    }}
                 </NavLink>
             </SidebarMenuItem>
         ));
@@ -73,20 +77,28 @@ export function AppSidebar() {
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <NavLink to="/">
-                            <SidebarMenuButton isActive={false}>
-                                <SquarePen />
-                                <span>New chat</span>
-                            </SidebarMenuButton>
+                            {function (navProps) {
+                                return (
+                                    <SidebarMenuButton isActive={navProps.isActive}>
+                                        <SquarePen />
+                                        <span>New chat</span>
+                                    </SidebarMenuButton>
+                                );
+                            }}
                         </NavLink>
                     </SidebarMenuItem>
                 </SidebarMenu>
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <NavLink to="/chats">
-                            <SidebarMenuButton isActive={false}>
-                                <Search />
-                                <span>Search</span>
-                            </SidebarMenuButton>
+                            {function (navProps) {
+                                return (
+                                    <SidebarMenuButton isActive={navProps.isActive}>
+                                        <Search />
+                                        <span>Search</span>
+                                    </SidebarMenuButton>
+                                );
+                            }}
                         </NavLink>
                     </SidebarMenuItem>
                 </SidebarMenu>

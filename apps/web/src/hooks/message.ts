@@ -51,13 +51,12 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
     const streamMessage = useStreamMessage();
     const queryClient = useQueryClient();
     const [messages, setMessages] = useState<IMessage[]>([]);
-    const [error, setError] = useState<string>('');
     // const [messages, setMessages] = useState<IMessage[]>(mockMessages as any);
     const [isProcessing, setIsProcessing] = useState(false);
     const { userId = '' } = useAuth();
     const { data: chatHistory, isLoading: isChatHistoryLoading } = useMessagesByChatId(chatId, !isNewChat);
 
-    async function sendMessage(model: string, prompt: string) {
+    async function sendMessage(model: string, prompt: string, newChatId: string = chatId) {
         const userMessageId = uuid();
         const assistantMessageId = uuid();
 
@@ -71,9 +70,10 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
                     id: userMessageId,
                     type: 'text',
                     role: 'user',
+                    status: 'done',
                     modelId: model,
                     userId: userId || '',
-                    chatId,
+                    chatId: newChatId,
                     isDone: true,
                     content: prompt,
                     tokenCount: 0,
@@ -83,9 +83,10 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
                     id: assistantMessageId,
                     type: 'text',
                     role: 'assistant',
+                    status: 'pending',
                     modelId: model,
                     userId: userId || '',
-                    chatId,
+                    chatId: newChatId,
                     isDone: false,
                     content: '',
                     tokenCount: 0,
@@ -96,7 +97,7 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
 
         // Stream message
         streamMessage.mutate({
-            chatId,
+            chatId: newChatId,
             model,
             content: prompt,
             onChunk(chunk) {
@@ -117,6 +118,7 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
                             const lastIndex = updated.length - 1;
                             updated[lastIndex] = {
                                 ...updated[lastIndex],
+                                status: 'done',
                                 isDone: true,
                             };
                             return updated;
@@ -128,24 +130,23 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
                             updated[lastIndex] = {
                                 ...updated[lastIndex],
                                 content: updated[lastIndex].content + content,
+                                status: 'processing',
                             };
                             return updated;
                         });
                     }
-                } else if (chunkType === 'response_complete') {
+                } else if (chunkType === 'response_complete' || chunkType === 'error') {
                     setIsProcessing(false);
                     // Update the assistant message with complete data
                     setMessages((prev) => {
                         const newState = prev.map((msg) => (msg.id === assistantMessageId ? data : msg));
-                        queryClient.setQueryData([chatId, 'messages'], newState);
+                        queryClient.setQueryData([newChatId, 'messages'], newState);
                         return newState;
                     });
-                } else if (chunkType === 'error') {
-                    setIsProcessing(false);
 
-                    // TODO: Handle stream error event
-                    console.error('Stream error', data);
-                    setError(data.message || 'Something went wrong');
+                    if (chunkType === 'error') {
+                        console.error('Stream error:', data);
+                    }
                 }
             },
         });
@@ -157,10 +158,6 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
             if (Array.isArray(chatHistory)) {
                 setMessages(chatHistory);
             }
-
-            if (error.length > 0) {
-                setError('');
-            }
         },
         [chatHistory],
     );
@@ -168,7 +165,6 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
     return {
         messages,
         setMessages,
-        error,
         isProcessing,
         sendMessage,
         isChatHistoryLoading,

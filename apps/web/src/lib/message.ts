@@ -63,18 +63,3 @@ export function getCodeLanguageName(lang = 'text'): string {
 
     return name;
 }
-
-/**
- * Returns the name of the chat based on the initial prompt.
- * @param prompt The initial prompt.
- * @returns The name of the chat.
- */
-export function getChatNameFromInitialPrompt(prompt: string): string {
-    if (prompt.length < 20) {
-        return prompt;
-    } else {
-        const words = prompt.split(' ');
-        const firstFiveWords = words.slice(0, 5);
-        return firstFiveWords.join(' ');
-    }
-}

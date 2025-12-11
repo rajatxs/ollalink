@@ -1,5 +1,7 @@
-import { SignInButton, SignUpButton, UserButton } from '@clerk/clerk-react';
+import { clsx } from 'clsx';
 import { UserRoundPlus, LogIn } from 'lucide-react';
+import { SignInButton, SignUpButton, UserButton } from '@clerk/clerk-react';
+import { shadcn } from '@clerk/themes';
 import { SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -69,7 +71,7 @@ export function LayoutContainer(props: ILayoutContainerProps): React.ReactNode {
                     <div className="flex items-center gap-2">
                         <SidebarTrigger />
 
-                        <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
+                        <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4 bg-neutral-200 dark:bg-neutral-700" />
 
                         <Breadcrumb>
                             <BreadcrumbList>
@@ -82,8 +84,12 @@ export function LayoutContainer(props: ILayoutContainerProps): React.ReactNode {
 
                     <div className="flex flex-1 justify-end items-center gap-2">
                         {props.toolbar}
+                        <Separator
+                            orientation="vertical"
+                            className={clsx(Boolean(props.toolbar) ? 'inline' : 'hidden', 'mx-2 data-[orientation=vertical]:h-4 bg-neutral-200 dark:bg-neutral-700')}
+                        />
                         <Button asChild>
-                            <UserButton />
+                            <UserButton appearance={{ theme: shadcn }} />
                         </Button>
                     </div>
                 </header>

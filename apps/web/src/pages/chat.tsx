@@ -2,7 +2,6 @@ import { useEffect, useState, Fragment } from 'react';
 import { useParams, useNavigate, NavLink } from 'react-router';
 import { Ellipsis, SquarePen } from 'lucide-react';
 import { PromptField } from '@/components/prompt-field';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { LayoutContainer } from '@/components/layout-container';
 import { Button } from '@/components/ui/button';
 import { MessageList } from '@/components/message-list';
@@ -39,7 +38,7 @@ export default function Chat() {
         <Fragment>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <Button variant="outline" asChild>
+                    <Button variant="outline" asChild className="inline-flex md:hidden">
                         <NavLink to="/">
                             <SquarePen />
                         </NavLink>
@@ -52,7 +51,7 @@ export default function Chat() {
 
             <DropdownMenu>
                 <Tooltip>
-                    <TooltipTrigger asChild>
+                    <TooltipTrigger asChild disabled={isChatLoading || isChatHistoryLoading}>
                         <DropdownMenuTrigger asChild>
                             <Button variant="outline">
                                 <Ellipsis />

@@ -122,21 +122,20 @@ export default function chatApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'POST',
         url: '/',
-        preHandler: instance.auth,
+        preHandler: instance.authOptional,
         schema: {
             body: {
                 type: 'object',
-                required: ['name'],
                 properties: {
-                    name: { type: 'string', minLength: 1, maxLength: 100 },
+                    prompt: { type: 'string', default: '' },
                 },
             },
         },
         async handler(request, reply) {
             try {
-                const name = request.body.name;
                 const userId = request.requestContext.get('userId');
-                const chat = await chatService.create(name, userId);
+                const name = chatService.extractTitleFromMessage(request.body.prompt);
+                const chat = await chatService.create(name, userId || null);
                 return reply.send(chat);
             } catch (error) {
                 logger.log({
@@ -204,59 +203,29 @@ export default function chatApiRoutes_v1(instance, options, done) {
                 reply.raw.write(`data: ${JSON.stringify(_raw)}\n\n`);
             }
 
-            /**
-             * Helper function to send error messages to the client
-             * @param {string} message - The error message to send
-             * @returns {void}
-             */
-            function writeError(message) {
-                writeData('error', { message });
-                reply.raw.end();
-            }
-
             // Initialize chat session
             try {
-                const _chatInfo = await chatService.syncWithId(chatId, paramMessageContent, userId);
+                // Prepare for streaming chat response
+                let fullContent = '';
+                let tokenCount = 0;
 
-                if (_chatInfo) {
-                    writeData('chat_info', _chatInfo);
-                }
-            } catch (error) {
-                logger.log({
-                    level: 'error',
-                    label: 'chat:route',
-                    message: error.message,
-                });
-                return writeError('Unable to save chat information');
-            }
-
-            try {
                 // Save the user message to the database
                 const _userMessage = await messageService.create({
-                    chatId,
                     type: paramMessageType,
                     role: 'user',
+                    status: 'done',
                     modelId: paramModelId,
+                    chatId,
                     userId: userId || null,
                     content: paramMessageContent,
-                    tokenCount: null,
+                    lastMessageId: '',
+                    tokenCount: 0,
                 });
 
                 userMessageId = _userMessage ? _userMessage.id : null;
                 writeData('user_message', _userMessage);
-            } catch (error) {
-                logger.log({
-                    level: 'error',
-                    label: 'chat:route',
-                    message: error.message,
-                });
-                // Don't fail the entire request if message saving fails
-            }
 
-            // Prepare for streaming chat response
-            try {
-                let fullContent = '';
-                let tokenCount = 0;
+                chatService.updateLastMessageAt(chatId);
 
                 // Get chat context for the model
                 const chatContext = await chatService.findContext(chatId, 20);
@@ -270,26 +239,26 @@ export default function chatApiRoutes_v1(instance, options, done) {
 
                 // Process streaming response chunks
                 for await (const _chunk of stream) {
-                    const chunk = {
-                        content: '',
-                        isDone: _chunk.done,
-                    };
+                    let token = '';
 
                     if (_chunk.message) {
-                        chunk.content = _chunk.message.content || '';
-                        // chunk.message.content contains incremental text
-                        fullContent += _chunk.message.content || '';
+                        token = _chunk.message.content || '';
+                        fullContent += token;
                         tokenCount += 1;
                     }
 
                     // Send chunk to client
-                    writeData('response_chunk', chunk);
+                    writeData('response_chunk', {
+                        content: token,
+                        isDone: _chunk.done,
+                    });
                 }
 
                 // Save the complete message
                 const _messageInfo = await messageService.create({
                     type: paramMessageType,
                     role: 'assistant',
+                    status: 'done',
                     modelId: paramModelId,
                     chatId,
                     userId: userId || null,
@@ -305,12 +274,25 @@ export default function chatApiRoutes_v1(instance, options, done) {
                 // Close the stream
                 reply.raw.end();
             } catch (error) {
+                let errorMessage = 'An error occurred during chat streaming';
                 logger.log({
                     level: 'error',
                     label: 'chat:route',
                     message: error.message,
                 });
-                return writeError('An error occurred during chat streaming');
+
+                const _messageInfo = await messageService.create({
+                    type: paramMessageType,
+                    role: 'assistant',
+                    status: 'error',
+                    modelId: paramModelId,
+                    chatId,
+                    userId: userId || null,
+                    lastMessageId: userMessageId,
+                    content: errorMessage,
+                    tokenCount: 0,
+                });
+                writeData('response_error', _messageInfo);
             }
         },
     });

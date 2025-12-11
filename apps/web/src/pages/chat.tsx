@@ -28,7 +28,7 @@ export default function Chat() {
     const [isNewChat, setIsNewChat] = useState<boolean>(chatStore.initialPrompt.length > 0);
     const [isRenameDialogOpen, setIsRenameDialogOpen] = useState<boolean>(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
-    const { messages, sendMessage, error: messageError, isProcessing, isChatHistoryLoading } = useMessageActivity(chatId, isNewChat);
+    const { messages, sendMessage, isProcessing, isChatHistoryLoading } = useMessageActivity(chatId, isNewChat);
     const { data: chat, isLoading: isChatLoading } = useChat(chatId, !isNewChat);
 
     function handleDelete() {
@@ -105,12 +105,6 @@ export default function Chat() {
 
             <footer className="shrink-0 p-4 border-t bg-transparent">
                 <div className="max-w-2xl mx-auto">
-                    {messageError.length > 0 && (
-                        <Alert variant="destructive" className="mb-4">
-                            <AlertTitle>Error</AlertTitle>
-                            <AlertDescription>{messageError}</AlertDescription>
-                        </Alert>
-                    )}
                     <PromptField processing={isProcessing} onSend={sendMessage} />
                 </div>
             </footer>

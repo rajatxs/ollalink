@@ -1,20 +1,44 @@
-import { useRef } from 'react';
-import { v4 as uuid } from 'uuid';
+import { useRef, useState } from 'react';
 import { PreviewLayoutContainer } from '@/components/layout-container';
 import { PromptField } from '@/components/prompt-field';
 import { MessageList } from '@/components/message-list';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
 import { useMessageActivity } from '@/hooks/message';
+import { useCreateChat } from '@/hooks/chat';
 import { getRandomGreetingMessage } from '@/lib/random';
 import { useChatStore } from '@/store/chat';
 
 export default function PreviewPage() {
     const chatStore = useChatStore();
-    const refChatId = useRef<string>(uuid());
+    const [chatId, setChatId] = useState<string>('');
+    const createChat = useCreateChat();
     const refGreetingMessage = useRef<string>(getRandomGreetingMessage());
-    const { messages, isProcessing, sendMessage } = useMessageActivity(refChatId.current, true);
+    const { messages, isProcessing, sendMessage } = useMessageActivity(chatId, true);
     let messageView;
+
+    /** Sends a message to the assistant */
+    async function handleSendMessage(model: string, prompt: string) {
+        let _chatId = chatId;
+
+        try {
+            if (_chatId.length === 0) {
+                // Create a new chat
+                const newChat = await createChat.mutateAsync({ prompt });
+
+                if (newChat && newChat.id) {
+                    _chatId = newChat.id;
+                    setChatId(newChat.id);
+                } else {
+                    _chatId = '';
+                }
+            }
+
+            await sendMessage(model, prompt, _chatId);
+        } catch (error) {
+            console.error(error);
+        }
+    }
 
     if (messages.length > 0) {
         messageView = <MessageList messages={messages} />;
@@ -40,7 +64,7 @@ export default function PreviewPage() {
 
             <footer className="shrink-0 p-4 border-t bg-transparent">
                 <div className="max-w-2xl mx-auto">
-                    <PromptField processing={isProcessing} onSend={sendMessage} />
+                    <PromptField processing={isProcessing} onSend={handleSendMessage} />
                 </div>
             </footer>
         </PreviewLayoutContainer>

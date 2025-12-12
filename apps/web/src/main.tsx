@@ -11,6 +11,13 @@ if (!config.clerkPublishableKey) {
     throw new Error('Missing Clerk Publishable Key');
 }
 
+window.addEventListener('beforeunload', function () {
+    // Stop speech on page refresh/close
+    if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+    }
+});
+
 createRoot(document.getElementById('root')!).render(
     <ClerkProvider publishableKey={config.clerkPublishableKey}>
         <QueryClientProvider client={queryClient}>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { clsx } from 'clsx';
 import { useCopyToClipboard } from '@uidotdev/usehooks';
-import { Copy, Download, Check } from 'lucide-react';
+import { Copy, Download, Check, Volume2, Pause } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { Spinner } from '@/components/ui/spinner';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -16,8 +16,10 @@ interface IMessageBlockProps {
 
 export function MessageBlock({ message }: IMessageBlockProps) {
     const [, copyToClipboard] = useCopyToClipboard();
+    const canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
     const [isCopied, setIsCopied] = useState<boolean>(false);
     const [isDownloading, setIsDownloading] = useState<boolean>(false);
+    const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
 
     function handleCopyMessageContent() {
         copyToClipboard(message.content);
@@ -40,6 +42,32 @@ export function MessageBlock({ message }: IMessageBlockProps) {
         }
     }
 
+    function handleListenAction() {
+        let utterance: SpeechSynthesisUtterance | null;
+
+        if (isSpeaking) {
+            speechSynthesis.cancel();
+            setIsSpeaking(false);
+        } else {
+            if (window['SpeechSynthesisUtterance']) {
+                // Stop anything already speaking
+                speechSynthesis.cancel();
+                utterance = new SpeechSynthesisUtterance(message.content);
+
+                function stop() {
+                    setIsSpeaking(false);
+                }
+
+                utterance.onend = stop;
+                utterance.onpause = stop;
+                utterance.onerror = stop;
+
+                speechSynthesis.speak(utterance);
+                setIsSpeaking(true);
+            }
+        }
+    }
+
     useEffect(
         function () {
             if (isCopied) {
@@ -50,6 +78,16 @@ export function MessageBlock({ message }: IMessageBlockProps) {
         },
         [isCopied],
     );
+
+    useEffect(function () {
+        return function () {
+            speechSynthesis.cancel();
+
+            if (isSpeaking) {
+                setIsSpeaking(false);
+            }
+        };
+    }, []);
 
     if (message.role === 'user') {
         return (
@@ -101,6 +139,21 @@ export function MessageBlock({ message }: IMessageBlockProps) {
                             </TooltipTrigger>
                             <TooltipContent side="bottom">
                                 <p>Download</p>
+                            </TooltipContent>
+                        </Tooltip>
+
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Button
+                                    variant={isSpeaking ? 'destructive' : 'outline'}
+                                    size="sm"
+                                    className={clsx(canSpeak ? 'inline-flex' : 'hidden')}
+                                    onClick={handleListenAction}>
+                                    {isSpeaking ? <Pause /> : <Volume2 />}
+                                </Button>
+                            </TooltipTrigger>
+                            <TooltipContent side="bottom">
+                                <p>{isSpeaking ? 'Stop' : 'Listen'}</p>
                             </TooltipContent>
                         </Tooltip>
                     </div>

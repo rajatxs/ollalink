@@ -35,7 +35,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
                     offset,
                     search,
                 });
-                return reply.send(chats);
+                return reply.status(200).send(chats);
             } catch (error) {
                 logger.log({
                     level: 'error',
@@ -53,11 +53,16 @@ export default function chatApiRoutes_v1(instance, options, done) {
         preHandler: instance.auth,
         async handler(request, reply) {
             try {
+                const userId = request.requestContext.get('userId');
                 const chatId = String(request.params.chatId);
                 const chat = await chatService.get(chatId);
 
                 if (chat) {
-                    return reply.send(chat);
+                    if (chat.isPublic || chat.userId === userId) {
+                        return reply.status(200).send(chat);
+                    } else {
+                        return reply.status(403).send({ error: 'You do not have permission to access this chat' })
+                    }
                 } else {
                     return reply.status(404).send({ error: 'Chat not found' });
                 }
@@ -81,7 +86,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
                 const chatId = String(request.params.chatId);
                 const limit = request.requestContext.get('pageLimit') || 20;
                 const messages = await messageService.findByChatId(chatId, limit);
-                return reply.send(messages);
+                return reply.status(200).send(messages);
             } catch (error) {
                 logger.log({
                     level: 'error',
@@ -104,7 +109,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
                 const message = await messageService.get(messageId);
 
                 if (message && message.chatId === chatId) {
-                    return reply.send(message);
+                    return reply.status(200).send(message);
                 } else {
                     return reply.status(404).send({ error: 'Message not found' });
                 }
@@ -136,7 +141,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
                 const userId = request.requestContext.get('userId');
                 const name = chatService.extractTitleFromMessage(request.body.prompt);
                 const chat = await chatService.create(name, userId || null);
-                return reply.send(chat);
+                return reply.status(201).send(chat);
             } catch (error) {
                 logger.log({
                     level: 'error',

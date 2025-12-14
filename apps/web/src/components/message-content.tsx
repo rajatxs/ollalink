@@ -9,6 +9,7 @@ import { oneLight, oneDark } from 'react-syntax-highlighter/dist/esm/styles/pris
 import { useSystemScheme } from '@/hooks/theme';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
+import { Table, TableBody, TableHeader, TableHead, TableRow, TableCell, TableCaption, TableFooter } from '@/components/ui/table';
 import { getCodeLanguageName } from '@/lib/message';
 import type { MessageStatus } from '@/types/message';
 import type { ExtraProps } from 'react-markdown';
@@ -45,6 +46,34 @@ export function MessageContent(props: IMessageContentProps) {
                         // For code blocks (triple backticks)
                         code(codeBlockProps) {
                             return <MessageCodeBlock {...codeBlockProps} />;
+                        },
+                        table({ node, ...props }) {
+                            return (
+                                <div className="my-4 w-full overflow-auto mt-3 rounded-[18px] border">
+                                    <Table {...props} />
+                                </div>
+                            );
+                        },
+                        thead({ node, ...props }) {
+                            return <TableHeader {...props} />;
+                        },
+                        tbody({ node, ...props }) {
+                            return <TableBody {...props} />;
+                        },
+                        tr({ node, ...props }) {
+                            return <TableRow {...props} />;
+                        },
+                        th({ node, ...props }) {
+                            return <TableHead className="font-semibold" {...props} />;
+                        },
+                        td({ node, ...props }) {
+                            return <TableCell {...props} />;
+                        },
+                        caption({ node, ...props }) {
+                            return <TableCaption {...props} />;
+                        },
+                        tfoot({ node, ...props }) {
+                            return <TableFooter {...props} />;
                         },
                     }}>
                     {props.content}

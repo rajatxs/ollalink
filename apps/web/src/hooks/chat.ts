@@ -17,6 +17,7 @@ export function useChat(id: string, enabled: boolean = true) {
         enabled,
         queryKey: ['chat', id],
         refetchInterval: 5000,
+        retry: false,
         async queryFn() {
             const response = await axios().get<IChat>(`/api/v1/chat/${id}`);
             const chat = response.data;

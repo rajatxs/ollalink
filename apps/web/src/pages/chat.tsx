@@ -1,10 +1,11 @@
 import { useEffect, useState, Fragment } from 'react';
 import { useParams, useNavigate, NavLink } from 'react-router';
-import { Ellipsis, SquarePen } from 'lucide-react';
+import { Ellipsis, SquarePen, MessageCircleOff } from 'lucide-react';
 import { PromptField } from '@/components/prompt-field';
 import { LayoutContainer } from '@/components/layout-container';
 import { Button } from '@/components/ui/button';
 import { MessageList } from '@/components/message-list';
+import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia } from '@/components/ui/empty';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -29,6 +30,8 @@ export default function Chat() {
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
     const { messages, sendMessage, isProcessing, isChatHistoryLoading } = useMessageActivity(chatId, isNewChat);
     const { data: chat, isLoading: isChatLoading } = useChat(chatId, !isNewChat);
+    let contentView: React.ReactNode;
+    let chatTitle: string;
 
     function handleDelete() {
         navigate('/', { replace: true });
@@ -79,6 +82,54 @@ export default function Chat() {
         </Fragment>
     );
 
+    if (isChatLoading) {
+        chatTitle = 'Chat';
+        contentView = (
+            <Fragment>
+                <main className="flex flex-col grow justify-center items-center overflow-y-hidden h-full w-full p-4">
+                    <MessageList loading={true} messages={[]} />
+                </main>
+
+                <footer className="shrink-0 p-4 border-t bg-transparent">
+                    <div className="max-w-2xl mx-auto">
+                        <PromptField disabled={true} processing={false} onSend={function () {}} />
+                    </div>
+                </footer>
+            </Fragment>
+        );
+    } else if (chat) {
+        chatTitle = chat.name;
+        contentView = (
+            <Fragment>
+                <main className="flex flex-col grow justify-center items-center overflow-y-auto w-full p-4">
+                    <MessageList loading={isChatHistoryLoading} messages={messages} />
+                </main>
+
+                <footer className="shrink-0 p-4 border-t bg-transparent">
+                    <div className="max-w-2xl mx-auto">
+                        <PromptField processing={isProcessing} onSend={sendMessage} />
+                    </div>
+                </footer>
+            </Fragment>
+        );
+    } else {
+        chatTitle = 'Chat not found';
+        contentView = (
+            <Empty>
+                <EmptyHeader>
+                    <EmptyMedia variant="icon">
+                        <MessageCircleOff />
+                    </EmptyMedia>
+                    <EmptyTitle>Chat not found</EmptyTitle>
+                    <EmptyDescription>The chat you are looking for does not exist or has been deleted.</EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                    <Button onClick={() => navigate('/')}>Start a new chat</Button>
+                </EmptyContent>
+            </Empty>
+        );
+    }
+
     useEffect(
         function () {
             if (chatStore.initialPrompt.length > 0) {
@@ -93,20 +144,13 @@ export default function Chat() {
     );
 
     return (
-        <LayoutContainer title={chat ? chat.name : 'New chat'} toolbar={toolbarView}>
+        <LayoutContainer title={chatTitle} toolbar={toolbarView}>
             {/* Dialogs */}
             <RenameChatDialogContent open={isRenameDialogOpen} id={chatId} initialName={chat ? chat.name : ''} onOpenChange={setIsRenameDialogOpen} />
             <DeleteChatConfirmDialog open={isDeleteDialogOpen} id={chatId} onOpenChange={setIsDeleteDialogOpen} onDelete={handleDelete} />
 
-            <main className="flex flex-col grow justify-center items-center overflow-y-auto w-full p-4">
-                <MessageList loading={isChatHistoryLoading} messages={messages} />
-            </main>
-
-            <footer className="shrink-0 p-4 border-t bg-transparent">
-                <div className="max-w-2xl mx-auto">
-                    <PromptField processing={isProcessing} onSend={sendMessage} />
-                </div>
-            </footer>
+            {/* Content view */}
+            {contentView}
         </LayoutContainer>
     );
 }

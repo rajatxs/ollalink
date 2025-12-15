@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router';
-import { Search, MessageCircle, SquarePen } from 'lucide-react';
+import { Search, MessageCircle, SquarePen, Brain } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -17,6 +17,34 @@ import {
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 import { ReferenceIcon } from '@/components/icons/reference';
 import { useChats } from '@/hooks/chat';
+
+type NavItem = {
+    key: string;
+    label: string;
+    path: string;
+    icon: React.ForwardRefExoticComponent<any>;
+};
+
+const navItems: NavItem[] = [
+    {
+        key: 'new_chat',
+        label: 'New chat',
+        path: '/',
+        icon: SquarePen,
+    },
+    {
+        key: 'search',
+        label: 'Search',
+        path: '/chats',
+        icon: Search,
+    },
+    {
+        key: 'memory',
+        label: 'Memory',
+        path: '/memory',
+        icon: Brain,
+    },
+];
 
 export function AppSidebar() {
     const { data: chats, isLoading } = useChats();
@@ -75,32 +103,22 @@ export function AppSidebar() {
 
                 {/* Navigation */}
                 <SidebarMenu>
-                    <SidebarMenuItem>
-                        <NavLink to="/">
-                            {function (navProps) {
-                                return (
-                                    <SidebarMenuButton isActive={navProps.isActive}>
-                                        <SquarePen />
-                                        <span>New chat</span>
-                                    </SidebarMenuButton>
-                                );
-                            }}
-                        </NavLink>
-                    </SidebarMenuItem>
-                </SidebarMenu>
-                <SidebarMenu>
-                    <SidebarMenuItem>
-                        <NavLink to="/chats">
-                            {function (navProps) {
-                                return (
-                                    <SidebarMenuButton isActive={navProps.isActive}>
-                                        <Search />
-                                        <span>Search</span>
-                                    </SidebarMenuButton>
-                                );
-                            }}
-                        </NavLink>
-                    </SidebarMenuItem>
+                    {navItems.map(function (item) {
+                        return (
+                            <SidebarMenuItem key={item.key}>
+                                <NavLink to={item.path}>
+                                    {function (navProps) {
+                                        return (
+                                            <SidebarMenuButton isActive={navProps.isActive}>
+                                                <item.icon />
+                                                <span>{item.label}</span>
+                                            </SidebarMenuButton>
+                                        );
+                                    }}
+                                </NavLink>
+                            </SidebarMenuItem>
+                        );
+                    })}
                 </SidebarMenu>
             </SidebarHeader>
 

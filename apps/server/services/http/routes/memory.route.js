@@ -63,7 +63,7 @@ export default function memoryApiRoutes_v1(instance, options, done) {
                 const userId = request.requestContext.get('userId');
                 const memoryId = request.params.id;
                 await memoryService.delete(memoryId, userId);
-                return reply.status(200).send({ success: true, message: 'Memory deleted successfully' });
+                return reply.status(200).send({ id: memoryId, success: true, message: 'Memory deleted successfully' });
             } catch (error) {
                 logger.log({
                     level: 'error',

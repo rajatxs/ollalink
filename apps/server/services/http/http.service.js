@@ -9,6 +9,7 @@ import modelsApiRoutes_v1 from './routes/models.route.js';
 import generateApiRoutes_v1 from './routes/generate.route.js';
 import chatApiRoutes_v1 from './routes/chat.route.js';
 import userApiRoutes_v1 from './routes/user.route.js';
+import memoryApiRoutes_v1 from './routes/memory.route.js';
 
 /** @type {import('fastify').FastifyInstance} */
 var instance;
@@ -58,11 +59,16 @@ export default {
         });
 
         // Decorate request with user authentication
-        instance.decorate('auth', function (request, reply, done) {
+        instance.decorate('auth', function (request, _, done) {
             const { isAuthenticated, userId } = getAuth(request);
 
             if (isAuthenticated) {
                 request.requestContext.set('userId', userId || '');
+                done();
+            } else if (config.isDev && request.headers['x-user-id']) {
+                // Development override for testing
+                const headerUserId = String(request.headers['x-user-id'] || '');
+                request.requestContext.set('userId', headerUserId);
                 done();
             } else {
                 done(new Error('Unauthorized'));
@@ -70,11 +76,16 @@ export default {
         });
 
         // Decorate request with optional user authentication
-        instance.decorate('authOptional', function (request, reply, done) {
+        instance.decorate('authOptional', function (request, _, done) {
             const { isAuthenticated, userId } = getAuth(request);
 
             if (isAuthenticated) {
                 request.requestContext.set('userId', userId || '');
+                done();
+            } else if (config.isDev && request.headers['x-user-id']) {
+                // Development override for testing - set user ID from header
+                const headerUserId = String(request.headers['x-user-id'] || '');
+                request.requestContext.set('userId', headerUserId);
                 done();
             } else {
                 done();
@@ -91,7 +102,7 @@ export default {
             },
         });
 
-        instance.addHook('preHandler', function (request, reply, done) {
+        instance.addHook('preHandler', function (request, _, done) {
             const page = Number(request.query.page) || 1;
             const limit = Number(request.query.limit) || 20;
             const offset = (page - 1) * limit;
@@ -106,6 +117,7 @@ export default {
         instance.register(generateApiRoutes_v1, { prefix: '/api/v1/generate' });
         instance.register(chatApiRoutes_v1, { prefix: '/api/v1/chat' });
         instance.register(userApiRoutes_v1, { prefix: '/api/v1/user' });
+        instance.register(memoryApiRoutes_v1, { prefix: '/api/v1/memory' });
 
         instance.setNotFoundHandler(function (request, reply) {
             if (request.raw.url.startsWith('/api')) {

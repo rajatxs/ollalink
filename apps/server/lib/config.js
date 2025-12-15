@@ -2,6 +2,14 @@ import { resolve } from 'path';
 
 export default {
     /**
+     * Check if we're in development mode
+     * @returns {boolean}
+     */
+    get isDev() {
+        return process.env.NODE_ENV === 'development';
+    },
+
+    /**
      * Server hostname
      * @type {string}
      */

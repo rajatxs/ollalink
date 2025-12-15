@@ -58,7 +58,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
                 const chat = await chatService.get(chatId);
 
                 if (chat) {
-                    if (chat.isPublic || chat.userId === userId) {
+                    if (chat.userId === userId) {
                         return reply.status(200).send(chat);
                     } else {
                         return reply.status(403).send({ error: 'You do not have permission to access this chat' })

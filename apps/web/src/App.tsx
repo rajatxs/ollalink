@@ -10,6 +10,7 @@ import PreviewPage from './pages/preview';
 import AuthPage from './pages/auth';
 import ChatPage from './pages/chat';
 import ChatsPage from './pages/chats';
+import MemoryPage from './pages/memory';
 import NotFoundPage from './pages/404';
 
 export default function App() {
@@ -40,6 +41,7 @@ export default function App() {
                                 <Route index element={<HomePage />} />
                                 <Route path="/chats" element={<ChatsPage />} />
                                 <Route path="/chat/:chatId" element={<ChatPage />} />
+                                <Route path="/memory" element={<MemoryPage />} />
                             </Route>
                             <Route path="*" element={<NotFoundPage />} />
                         </Routes>

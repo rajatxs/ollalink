@@ -1,6 +1,8 @@
 import chatService from '../../chat.service.js';
 import messageService from '../../message.service.js';
+import memoryService from '../../memory.service.js';
 import ollama from '../../../lib/ollama.js';
+import prompt from '../../../lib/prompt.js';
 import logger from '../../../lib/logger.js';
 
 /**
@@ -61,7 +63,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
                     if (chat.userId === userId) {
                         return reply.status(200).send(chat);
                     } else {
-                        return reply.status(403).send({ error: 'You do not have permission to access this chat' })
+                        return reply.status(403).send({ error: 'You do not have permission to access this chat' });
                     }
                 } else {
                     return reply.status(404).send({ error: 'Chat not found' });
@@ -189,6 +191,9 @@ export default function chatApiRoutes_v1(instance, options, done) {
             /** @type {string} */
             let userMessageId;
 
+            /** @type {Array<{role: string, content: string}>> */
+            let ollamaMessages = [prompt.systemChatPrompt()];
+
             // Set headers for streaming response
             reply.header('content-type', 'text/event-stream');
             reply.header('cache-control', 'no-cache');
@@ -232,13 +237,26 @@ export default function chatApiRoutes_v1(instance, options, done) {
 
                 chatService.updateLastMessageAt(chatId);
 
+                if (userId) {
+                    // Load user's memory content
+                    const memory = await memoryService.getCombinedRawContentByUser(userId);
+
+                    if (memory.length > 0) {
+                        ollamaMessages.push(prompt.systemChatMemoryPrompt(memory));
+                    }
+                }
+
                 // Get chat context for the model
-                const chatContext = await chatService.findContext(chatId, 20);
+                const history = await chatService.findContext(chatId, 20);
+
+                if (history.length > 0) {
+                    ollamaMessages.push(...history);
+                }
 
                 // Request the streaming chat response
                 const stream = await ollama.chat({
                     model: paramModelId,
-                    messages: chatContext,
+                    messages: ollamaMessages,
                     stream: true,
                 });
 

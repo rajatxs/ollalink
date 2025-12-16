@@ -130,8 +130,8 @@ export default function MemoryPage() {
             <main className="grow overflow-y-auto px-4">
                 <div className="w-full max-w-md md:max-w-lg lg:max-w-xl mx-auto mt-5 md:mt-8">
                     <header>
-                        <h1 className="text-2xl font-medium">Memory</h1>
-                        <p className="mt-2 text-muted-foreground">Share your life details and preferences for better responses.</p>
+                        <h1 className="mt-8 scroll-m-20 text-2xl font-semibold tracking-tight">Memory</h1>
+                        <p className="mt-2 text-balance sm:text-base text-muted-foreground">Share your life details and preferences for better responses.</p>
                     </header>
 
                     {contentView}

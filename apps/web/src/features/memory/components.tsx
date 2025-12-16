@@ -44,6 +44,7 @@ export function AddMemoryDialog(props: AddMemoryDialogProps) {
                             placeholder="For example, my name is John and I work as a software engineer."
                             value={content}
                             maxLength={500}
+                            className='max-h-56'
                             onChange={(e) => setContent(e.target.value)}
                         />
                         <InputGroupAddon align="block-end">

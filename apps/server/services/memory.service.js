@@ -14,6 +14,52 @@ export default {
     },
 
     /**
+     * Gets content strings from all memories for a user
+     * @param {string} userId
+     * @returns {Promise<string[]>}
+     */
+    async getContentsByUser(userId) {
+        const sql = `SELECT content FROM ollalink_memories WHERE user_id = $1 ORDER BY created_at DESC LIMIT 20;`;
+        const { rows } = await pg.ref().query(sql, [userId]);
+
+        if (Array.isArray(rows) && rows.length > 0) {
+            return rows.map(function (row) {
+                return row.content;
+            });
+        } else {
+            return [];
+        }
+    },
+
+    /**
+     * Gets combined raw content from all memories for a user, numbered sequentially
+     * @param {string} userId
+     * @returns {Promise<string>}
+     */
+    async getCombinedRawContentByUser(userId) {
+        const contents = await this.getContentsByUser(userId);
+        /** @type {string} */
+        let raw;
+
+        if (contents.length === 0) {
+            // No memories found
+            raw = '';
+        } else if (contents.length === 1) {
+            // Single memory
+            [raw] = contents;
+        } else {
+            // Multiple memories - combine with numbering
+            raw = contents
+                .map(function (item, index) {
+                    return `${index + 1}. ${item.trim()}`;
+                })
+                .join('\n');
+        }
+
+        return raw;
+    },
+
+    /**
      * Creates a new memory
      * @param {string} userId
      * @param {string} role

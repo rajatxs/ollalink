@@ -67,7 +67,7 @@ export function PromptField(props: IPromptFieldProps): React.ReactNode {
 
     return (
         <InputGroup>
-            <InputGroupTextarea placeholder="Ask, Search or Chat..." value={prompt} onKeyDown={handleKeyDown} onChange={(e) => setPrompt(e.target.value)} />
+            <InputGroupTextarea placeholder="Ask, Search or Chat..." value={prompt} className='max-h-56' onKeyDown={handleKeyDown} onChange={(e) => setPrompt(e.target.value)} />
             <InputGroupAddon align="block-end" className="border-t rounded-b-[inherit] bg-neutral-50 dark:bg-neutral-900">
                 <Select value={chatStore.selectedModelId} onValueChange={chatStore.selectModelId} disabled={isModelsLoading}>
                     <SelectTrigger className="bg-white">

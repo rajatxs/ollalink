@@ -43,6 +43,10 @@ export function MessageContent(props: IMessageContentProps) {
                     custom
                     React
                     components={{
+                        a({ node, ...props }) {
+                            // TODO: Show link open confirmation dialog
+                            return <a {...props} target="_blank" rel="noopener noreferrer" className="text-primary font-medium underline underline-offset-4" />;
+                        },
                         // For code blocks (triple backticks)
                         code(codeBlockProps) {
                             return <MessageCodeBlock {...codeBlockProps} />;

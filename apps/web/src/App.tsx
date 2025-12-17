@@ -10,6 +10,7 @@ import PreviewPage from './pages/preview';
 import AuthPage from './pages/auth';
 import ChatPage from './pages/chat';
 import ChatsPage from './pages/chats';
+import SharedPage from './pages/shared';
 import MemoryPage from './pages/memory';
 import NotFoundPage from './pages/404';
 
@@ -42,6 +43,7 @@ export default function App() {
                                 <Route path="/chats" element={<ChatsPage />} />
                                 <Route path="/chat/:chatId" element={<ChatPage />} />
                                 <Route path="/memory" element={<MemoryPage />} />
+                                <Route path="/shared/:chatId" element={<SharedPage />} />
                             </Route>
                             <Route path="*" element={<NotFoundPage />} />
                         </Routes>
@@ -52,6 +54,7 @@ export default function App() {
                         <Routes>
                             <Route path="/" element={<PreviewLayout />}>
                                 <Route index element={<PreviewPage />} />
+                                <Route path="/shared/:chatId" element={<SharedPage />} />
                             </Route>
                             <Route path="*" element={<NotFoundPage />} />
                         </Routes>

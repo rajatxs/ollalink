@@ -15,6 +15,18 @@ export default {
     },
 
     /**
+     * Retrieves a public chat by its ID from the database.
+     * @param {string} id
+     * @returns {Promise<Chat | null>}
+     */
+    async findPublicById(id) {
+        const sql = 'SELECT * FROM ollalink_chats WHERE id = $1 and is_public = TRUE;';
+        const { rows } = await pg.ref().query(sql, [id]);
+        const [first] = rows;
+        return first ? Chat.parseRow(first) : null;
+    },
+
+    /**
      * Checks if a chat belongs to a user.
      * @param {string} id
      * @param {string} userId
@@ -80,7 +92,7 @@ export default {
 
     /**
      * Extracts a title from the first message of a chat.
-     * @param {string} [message] 
+     * @param {string} [message]
      * @returns {string} Extracted title
      */
     extractTitleFromMessage(message = 'New chat') {

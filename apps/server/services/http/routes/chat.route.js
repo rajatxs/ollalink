@@ -81,6 +81,35 @@ export default function chatApiRoutes_v1(instance, options, done) {
 
     instance.route({
         method: 'GET',
+        url: '/public/:chatId',
+        async handler(request, reply) {
+            try {
+                const chatId = String(request.params.chatId);
+                const chat = await chatService.findPublicById(chatId);
+
+                if (chat) {
+                    // remove isPinned and isPublic from chat object
+                    delete chat.isPinned;
+                    delete chat.isPublic;
+
+                    const messages = await messageService.findByChatId(chatId);
+                    return reply.status(200).send(Object.assign(chat, { messages }));
+                } else {
+                    return reply.status(404).send({ error: 'Chat not found' });
+                }
+            } catch (error) {
+                logger.log({
+                    level: 'error',
+                    label: 'chat:route',
+                    message: error.message,
+                });
+                return reply.status(500).send({ error: 'Unable to get public chat information' });
+            }
+        },
+    });
+
+    instance.route({
+        method: 'GET',
         url: '/:chatId/messages',
         preHandler: instance.auth,
         async handler(request, reply) {
@@ -362,7 +391,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
     });
 
     instance.route({
-        method:'PUT',
+        method: 'PUT',
         url: '/:chatId/scope',
         preHandler: instance.auth,
         schema: {
@@ -399,8 +428,8 @@ export default function chatApiRoutes_v1(instance, options, done) {
                 });
                 reply.code(500).send({ error: 'An error occurred while updating the chat scope' });
             }
-        }
-    })
+        },
+    });
 
     instance.route({
         method: 'DELETE',

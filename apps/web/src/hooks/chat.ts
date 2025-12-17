@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { axios } from '@/lib/axios';
 import config from '@/lib/config';
-import type { IChat } from '@/types/chat';
+import type { IChat, SharedChat } from '@/types/chat';
 
 /** Payload for streaming a chat */
 interface IStreamChatPayload {
@@ -21,6 +21,25 @@ export function useChat(id: string, enabled: boolean = true) {
         async queryFn() {
             const response = await axios().get<IChat>(`/api/v1/chat/${id}`);
             const chat = response.data;
+            return chat;
+        },
+    });
+}
+
+/** Fetches a shared chat by ID */
+export function useSharedChat(id: string) {
+    return useQuery({
+        queryKey: ['shared_chat', id],
+        refetchInterval: 10000,
+        retry: false,
+        async queryFn() {
+            const response = await axios().get<SharedChat>(`/api/v1/chat/public/${id}`);
+            let chat = response.data;
+
+            if (Array.isArray(chat.messages) && chat.messages.length > 0) {
+                chat.messages = chat.messages.reverse();
+            }
+
             return chat;
         },
     });

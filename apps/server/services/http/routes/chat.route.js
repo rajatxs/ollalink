@@ -346,7 +346,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
 
                 if (isOwner) {
                     const updatedChat = await chatService.updateName(chatId, newName);
-                    reply.send(updatedChat);
+                    reply.status(200).send(updatedChat);
                 } else {
                     return reply.code(403).send({ error: 'You are not authorized to update this chat' });
                 }
@@ -356,10 +356,51 @@ export default function chatApiRoutes_v1(instance, options, done) {
                     label: 'chat:route',
                     message: error.message,
                 });
-                reply.code(500).send({ error: 'An error occurred while updating the chat' });
+                reply.code(500).send({ error: 'An error occurred while updating the chat name' });
             }
         },
     });
+
+    instance.route({
+        method:'PUT',
+        url: '/:chatId/scope',
+        preHandler: instance.auth,
+        schema: {
+            body: {
+                type: 'object',
+                required: ['isPublic'],
+                properties: {
+                    isPublic: {
+                        type: 'boolean',
+                        default: false,
+                    },
+                },
+            },
+        },
+        async handler(request, reply) {
+            const chatId = String(request.params.chatId);
+            const userId = String(request.requestContext.get('userId'));
+            const isPublic = Boolean(request.body.isPublic);
+
+            try {
+                const isOwner = await chatService.checkOwnership(chatId, userId);
+
+                if (isOwner) {
+                    const updatedChat = await chatService.updatePublic(chatId, isPublic);
+                    reply.status(200).send(updatedChat);
+                } else {
+                    return reply.code(403).send({ error: 'You are not authorized to update this chat' });
+                }
+            } catch (error) {
+                logger.log({
+                    level: 'error',
+                    label: 'chat:route',
+                    message: error.message,
+                });
+                reply.code(500).send({ error: 'An error occurred while updating the chat scope' });
+            }
+        }
+    })
 
     instance.route({
         method: 'DELETE',

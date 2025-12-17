@@ -1,20 +1,12 @@
 import { useEffect, useState, useMemo, Fragment } from 'react';
 import { useParams, useNavigate, NavLink } from 'react-router';
-import { Ellipsis, SquarePen, MessageCircleOff, Share, Earth } from 'lucide-react';
+import { Ellipsis, SquarePen, Pencil, MessageCircleOff, Share, Earth, Trash } from 'lucide-react';
 import { PromptField } from '@/components/prompt-field';
 import { LayoutContainer } from '@/components/layout-container';
 import { Button } from '@/components/ui/button';
 import { MessageList } from '@/components/message-list';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia } from '@/components/ui/empty';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuGroup,
-    DropdownMenuItem,
-    DropdownMenuLabel,
-    DropdownMenuTrigger,
-    DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useChatStore } from '@/store/chat';
 import { useChat } from '@/hooks/chat';
@@ -80,13 +72,14 @@ export default function Chat() {
                 </Tooltip>
 
                 <DropdownMenuContent className="min-w-48" align="end" side="bottom">
-                    <DropdownMenuLabel>More Options</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
                     <DropdownMenuGroup>
                         <DropdownMenuItem onClick={() => setIsRenameDialogOpen(true)}>
+                            <Pencil />
                             <span>Rename</span>
                         </DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => setIsDeleteDialogOpen(true)}>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" onClick={() => setIsDeleteDialogOpen(true)}>
+                            <Trash />
                             <span>Delete</span>
                         </DropdownMenuItem>
                     </DropdownMenuGroup>
@@ -157,7 +150,7 @@ export default function Chat() {
     );
 
     return (
-        <LayoutContainer title={chatTitle} toolbar={toolbarView}>
+        <LayoutContainer title={chatTitle} toolbar={chat && toolbarView}>
             {/* Dialogs */}
             <ShareChatDialogContent open={isShareDialogOpen} id={chatId} isPublic={chat ? chat.isPublic : false} onOpenChange={setIsShareDialogOpen} />
             <RenameChatDialogContent open={isRenameDialogOpen} id={chatId} initialName={chat ? chat.name : ''} onOpenChange={setIsRenameDialogOpen} />

@@ -1,10 +1,22 @@
 import { useEffect, useState } from 'react';
+import { Lock, Earth, Copy, Check, Link } from 'lucide-react';
+import { useCopyToClipboard } from '@uidotdev/usehooks';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText } from '@/components/ui/input-group';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useUpdateChat, useDeleteChat } from '@/hooks/chat';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Field, FieldDescription, FieldGroup, FieldContent, FieldTitle, FieldLabel, FieldSet } from '@/components/ui/field';
+import { useUpdateChat, useDeleteChat, useUpdateChatScope } from '@/hooks/chat';
+
+type ShareChatDialogContentProps = {
+    id: string;
+    isPublic: boolean;
+    open: boolean;
+    onOpenChange(open: boolean): void;
+};
 
 type RenameChatDialogContentProps = {
     id: string;
@@ -19,6 +31,112 @@ type DeleteChatConfirmDialogProps = {
     onOpenChange(open: boolean): void;
     onDelete(): void;
 };
+
+export function ShareChatDialogContent(props: ShareChatDialogContentProps) {
+    const [, copyToClipboard] = useCopyToClipboard();
+    const updateChatScope = useUpdateChatScope(props.id);
+    const sharedLink = `${window.location.origin}/shared/${props.id}`;
+    const [scope, setScope] = useState<'private' | 'public'>('private');
+    const [isCopied, setIsCopied] = useState<boolean>(false);
+
+    async function handleCopy() {
+        copyToClipboard(sharedLink);
+        setIsCopied(true);
+    }
+
+    async function handleScopeChange(value: 'private' | 'public') {
+        setScope(value);
+        updateChatScope.mutate({ isPublic: value === 'public' });
+    }
+
+    useEffect(
+        function () {
+            if (props.isPublic) {
+                setScope('public');
+            } else {
+                setScope('private');
+            }
+        },
+        [props.isPublic],
+    );
+
+    useEffect(
+        function () {
+            if (isCopied) {
+                setTimeout(function () {
+                    setIsCopied(false);
+                }, 5000);
+            }
+        },
+        [isCopied],
+    );
+
+    return (
+        <Dialog open={props.open} onOpenChange={props.onOpenChange}>
+            <DialogContent showCloseButton={false} className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>Share</DialogTitle>
+                    <DialogDescription>Share this chat with others.</DialogDescription>
+                </DialogHeader>
+
+                <FieldSet className="w-full max-w-md">
+                    <FieldGroup>
+                        <FieldSet>
+                            <RadioGroup
+                                value={scope}
+                                disabled={updateChatScope.isPending}
+                                className={updateChatScope.isPending ? 'opacity-60' : 'opacity-100'}
+                                onValueChange={handleScopeChange}>
+                                <FieldLabel htmlFor="private">
+                                    <Field orientation="horizontal">
+                                        <Lock className="size-5" />
+                                        <FieldContent>
+                                            <FieldTitle>Private</FieldTitle>
+                                            <FieldDescription>Only you have access</FieldDescription>
+                                        </FieldContent>
+                                        <RadioGroupItem value="private" id="private" aria-label="Private" />
+                                    </Field>
+                                </FieldLabel>
+                                <FieldLabel htmlFor="public">
+                                    <Field orientation="horizontal">
+                                        <Earth className="size-5" />
+                                        <FieldContent>
+                                            <FieldTitle>Public</FieldTitle>
+                                            <FieldDescription>Anyone with the link can access</FieldDescription>
+                                        </FieldContent>
+                                        <RadioGroupItem value="public" id="public" aria-label="Public" />
+                                    </Field>
+                                </FieldLabel>
+                            </RadioGroup>
+                        </FieldSet>
+                    </FieldGroup>
+                </FieldSet>
+
+                {scope === 'public' && (
+                    <InputGroup>
+                        <InputGroupAddon>
+                            <InputGroupText>
+                                <Link />
+                            </InputGroupText>
+                        </InputGroupAddon>
+                        <InputGroupInput placeholder="Public link" value={sharedLink} readOnly />
+                        <InputGroupAddon align="inline-end">
+                            <InputGroupButton aria-label="Copy" title="Copy" size="icon-xs" disabled={isCopied} onClick={handleCopy}>
+                                {isCopied ? <Check /> : <Copy />}
+                            </InputGroupButton>
+                        </InputGroupAddon>
+                    </InputGroup>
+                )}
+
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button variant="outline">Close</Button>
+                    </DialogClose>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
 
 export function RenameChatDialogContent(props: RenameChatDialogContentProps) {
     const updateChat = useUpdateChat(props.id);

@@ -124,6 +124,23 @@ export function useUpdateChat(id: string) {
     });
 }
 
+export function useUpdateChatScope(id: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        async mutationFn(data: { isPublic: boolean }) {
+            const response = await axios().put<IChat>(`/api/v1/chat/${id}/scope`, { isPublic: data.isPublic });
+            return response.data;
+        },
+        onSuccess(data) {
+            queryClient.setQueryData(['chat', id], data);
+            queryClient.setQueryData(['chats'], function (oldData: IChat[]) {
+                if (!oldData) return;
+                return oldData.map((chat) => (chat.id === id ? data : chat));
+            });
+        },
+    });
+}
+
 /** Deletes a chat by ID */
 export function useDeleteChat(id: string) {
     const queryClient = useQueryClient();

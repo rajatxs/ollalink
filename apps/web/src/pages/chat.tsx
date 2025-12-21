@@ -71,14 +71,14 @@ export default function Chat() {
                     </TooltipContent>
                 </Tooltip>
 
-                <DropdownMenuContent className="min-w-48" align="end" side="bottom">
+                <DropdownMenuContent className="min-w-48 rounded-md" align="end" side="bottom">
                     <DropdownMenuGroup>
-                        <DropdownMenuItem onClick={() => setIsRenameDialogOpen(true)}>
+                        <DropdownMenuItem className="h-9 px-3 rounded-md" onClick={() => setIsRenameDialogOpen(true)}>
                             <Pencil />
                             <span>Rename</span>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
-                        <DropdownMenuItem variant="destructive" onClick={() => setIsDeleteDialogOpen(true)}>
+                        <DropdownMenuItem variant="destructive" className="h-9 px-3 rounded-md" onClick={() => setIsDeleteDialogOpen(true)}>
                             <Trash />
                             <span>Delete</span>
                         </DropdownMenuItem>

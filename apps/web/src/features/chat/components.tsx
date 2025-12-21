@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText } from '@/components/ui/input-group';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { Field, FieldDescription, FieldGroup, FieldContent, FieldTitle, FieldLabel, FieldSet } from '@/components/ui/field';
 import { useUpdateChat, useDeleteChat, useUpdateChatScope } from '@/hooks/chat';
 
@@ -73,7 +74,7 @@ export function ShareChatDialogContent(props: ShareChatDialogContentProps) {
 
     return (
         <Dialog open={props.open} onOpenChange={props.onOpenChange}>
-            <DialogContent showCloseButton={false} className="sm:max-w-[425px]">
+            <DialogContent showCloseButton={false} className="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>Share</DialogTitle>
                     <DialogDescription>Share this chat with others.</DialogDescription>
@@ -157,7 +158,7 @@ export function RenameChatDialogContent(props: RenameChatDialogContentProps) {
 
     return (
         <Dialog open={props.open} onOpenChange={props.onOpenChange}>
-            <DialogContent showCloseButton={false} className="sm:max-w-[425px]">
+            <DialogContent showCloseButton={false} className="sm:max-w-md">
                 <DialogHeader>
                     <DialogTitle>Rename</DialogTitle>
                     <DialogDescription>Provide a new name for this chat.</DialogDescription>
@@ -199,21 +200,19 @@ export function DeleteChatConfirmDialog(props: DeleteChatConfirmDialogProps) {
     }
 
     return (
-        <Dialog open={props.open} onOpenChange={props.onOpenChange}>
-            <DialogContent showCloseButton={false} className="sm:max-w-[425px]">
-                <DialogHeader>
-                    <DialogTitle>Delete</DialogTitle>
-                    <DialogDescription>Are you sure you want to delete this chat? This action cannot be undone.</DialogDescription>
-                </DialogHeader>
-                <DialogFooter>
-                    <DialogClose asChild>
-                        <Button variant="outline">Cancel</Button>
-                    </DialogClose>
+        <AlertDialog open={props.open} onOpenChange={props.onOpenChange}>
+            <AlertDialogContent className="sm:max-w-md">
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Delete</AlertDialogTitle>
+                    <AlertDialogDescription>Are you sure you want to delete this chat? This action cannot be undone.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
                     <Button type="submit" variant="destructive" disabled={deleteChat.isPending} onClick={handleSubmit}>
                         Delete
                     </Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
     );
 }

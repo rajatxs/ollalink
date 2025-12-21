@@ -8,6 +8,7 @@ import { GemmaIcon } from './icons/gemma';
 import { MistralIcon } from './icons/mistral';
 import { DeepSeekIcon } from './icons/deepseek';
 import { QwenIcon } from './icons/qwen';
+import { GPTIcon } from './icons/gpt';
 
 interface IAssistantMessageAvatarProps {
     model: string;
@@ -29,6 +30,8 @@ export function AssistantMessageAvatar(props: IAssistantMessageAvatarProps) {
         icon = <DeepSeekIcon className={clsx(props.iconClassName, 'fill-blue-600 dark:fill-blue-500')} />;
     } else if (props.model.startsWith('qwen')) {
         icon = <QwenIcon className={clsx(props.iconClassName, 'fill-indigo-600 dark:fill-indigo-500')} />;
+    } else if (props.model.startsWith('gpt')) {
+        icon = <GPTIcon className={clsx(props.iconClassName, 'fill-black dark:fill-white')} />;
     } else {
         icon = <Bot className={clsx(props.iconClassName, 'stroke-neutral-500 dark:stroke-neutral-400')} />;
     }

@@ -287,6 +287,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
                     model: paramModelId,
                     messages: ollamaMessages,
                     stream: true,
+                    think: false,
                 });
 
                 // Process streaming response chunks

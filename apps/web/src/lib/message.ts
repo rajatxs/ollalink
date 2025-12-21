@@ -59,6 +59,10 @@ export function getCodeLanguageName(lang = 'text'): string {
         case 'python':
             name = 'Python';
             break;
+        case 'solidity':
+        case 'sol':
+            name = 'Solidity';
+            break;
     }
 
     return name;

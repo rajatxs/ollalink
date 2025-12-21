@@ -52,7 +52,7 @@ export default function Chat() {
                 </TooltipContent>
             </Tooltip>
 
-            <Button variant={isChatPublic ? 'default' : 'outline'} disabled={isChatLoading} onClick={() => setIsShareDialogOpen(true)}>
+            <Button variant={isChatPublic ? 'default' : 'outline'} disabled={isChatLoading} className='hidden md:flex' onClick={() => setIsShareDialogOpen(true)}>
                 {isChatPublic ? <Earth /> : <Share />}
                 <span>{isChatPublic ? 'Public' : 'Share'}</span>
             </Button>
@@ -73,6 +73,12 @@ export default function Chat() {
 
                 <DropdownMenuContent className="min-w-48 rounded-md" align="end" side="bottom">
                     <DropdownMenuGroup>
+                        <DropdownMenuItem className="md:hidden h-9 px-3 rounded-md" onClick={() => setIsShareDialogOpen(true)}>
+                            <Share />
+                            <span>Share</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator className='md:hidden' />
+
                         <DropdownMenuItem className="h-9 px-3 rounded-md" onClick={() => setIsRenameDialogOpen(true)}>
                             <Pencil />
                             <span>Rename</span>

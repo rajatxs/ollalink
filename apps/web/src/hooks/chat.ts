@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { axios } from '@/lib/axios';
 import config from '@/lib/config';
-import type { IChat, SharedChat } from '@/types/chat';
+import type { IChat, SharedChat, ChatReportResponse, ChatReportPayload } from '@/types/chat';
 
 /** Payload for streaming a chat */
 interface IStreamChatPayload {
@@ -139,6 +139,21 @@ export function useUpdateChat(id: string) {
                 if (!oldData) return;
                 return oldData.map((chat) => (chat.id === id ? data : chat));
             });
+        },
+    });
+}
+
+/** Reports a chat by ID */
+export function useReportChat(id: string) {
+    return useMutation({
+        async mutationFn(data: ChatReportPayload) {
+            const response = await axios().post<ChatReportResponse>(`/api/v1/user-report`, {
+                section: 'chat',
+                reason: data.reason,
+                notes: data.notes,
+                refId: id,
+            });
+            return response.data;
         },
     });
 }

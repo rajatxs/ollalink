@@ -13,3 +13,19 @@ export interface IChat {
 export interface SharedChat extends Omit<IChat, 'isPinned' | 'isPublic'> {
     messages: IMessage[];
 }
+
+export interface ChatReportPayload {
+    reason: string;
+    notes: string;
+}
+
+export interface ChatReportResponse {
+    id: string;
+    sid: number;
+    section: string;
+    reason: string;
+    notes: string;
+    isResolved: boolean;
+    refId: string;
+    createdAt: string;
+}

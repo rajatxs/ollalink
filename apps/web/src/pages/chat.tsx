@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo, Fragment } from 'react';
 import { useParams, useNavigate, NavLink } from 'react-router';
-import { Ellipsis, SquarePen, Pencil, MessageCircleOff, Share, Earth, Trash } from 'lucide-react';
+import { Ellipsis, SquarePen, Pencil, MessageCircleOff, Share, Earth, Flag, Trash } from 'lucide-react';
 import { PromptField } from '@/components/prompt-field';
 import { LayoutContainer } from '@/components/layout-container';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ import { useChatStore } from '@/store/chat';
 import { useChat } from '@/hooks/chat';
 import { useMessageActivity } from '@/hooks/message';
 import { ShareChatDialogContent, RenameChatDialogContent, DeleteChatConfirmDialog } from '@/features/chat/components';
+import { ReportChatDialog } from '@/features/chat/ReportChatDialog';
 
 export default function Chat() {
     const chatStore = useChatStore();
@@ -20,6 +21,7 @@ export default function Chat() {
     const [isNewChat, setIsNewChat] = useState<boolean>(chatStore.initialPrompt.length > 0);
     const [isShareDialogOpen, setIsShareDialogOpen] = useState<boolean>(false);
     const [isRenameDialogOpen, setIsRenameDialogOpen] = useState<boolean>(false);
+    const [isReportDialogOpen, setIsReportDialogOpen] = useState<boolean>(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
     const { messages, sendMessage, isProcessing, isChatHistoryLoading } = useMessageActivity(chatId, isNewChat);
     const { data: chat, isLoading: isChatLoading } = useChat(chatId, !isNewChat);
@@ -52,7 +54,7 @@ export default function Chat() {
                 </TooltipContent>
             </Tooltip>
 
-            <Button variant={isChatPublic ? 'default' : 'outline'} disabled={isChatLoading} className='hidden md:flex' onClick={() => setIsShareDialogOpen(true)}>
+            <Button variant={isChatPublic ? 'default' : 'outline'} disabled={isChatLoading} className="hidden md:flex" onClick={() => setIsShareDialogOpen(true)}>
                 {isChatPublic ? <Earth /> : <Share />}
                 <span>{isChatPublic ? 'Public' : 'Share'}</span>
             </Button>
@@ -77,11 +79,16 @@ export default function Chat() {
                             <Share />
                             <span>Share</span>
                         </DropdownMenuItem>
-                        <DropdownMenuSeparator className='md:hidden' />
+                        <DropdownMenuSeparator className="md:hidden" />
 
                         <DropdownMenuItem className="h-9 px-3 rounded-md" onClick={() => setIsRenameDialogOpen(true)}>
                             <Pencil />
                             <span>Rename</span>
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem className="h-9 px-3 rounded-md" onClick={() => setIsReportDialogOpen(true)}>
+                            <Flag />
+                            <span>Report</span>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem variant="destructive" className="h-9 px-3 rounded-md" onClick={() => setIsDeleteDialogOpen(true)}>
@@ -160,6 +167,7 @@ export default function Chat() {
             {/* Dialogs */}
             <ShareChatDialogContent open={isShareDialogOpen} id={chatId} isPublic={chat ? chat.isPublic : false} onOpenChange={setIsShareDialogOpen} />
             <RenameChatDialogContent open={isRenameDialogOpen} id={chatId} initialName={chat ? chat.name : ''} onOpenChange={setIsRenameDialogOpen} />
+            <ReportChatDialog open={isReportDialogOpen} id={chatId} onOpenChange={setIsReportDialogOpen} />
             <DeleteChatConfirmDialog open={isDeleteDialogOpen} id={chatId} onOpenChange={setIsDeleteDialogOpen} onDelete={handleDelete} />
 
             {/* Content view */}

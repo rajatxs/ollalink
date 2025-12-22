@@ -2,6 +2,7 @@ import { useEffect, Fragment } from 'react';
 import { Routes, BrowserRouter, Route } from 'react-router';
 import { SignedIn, SignedOut, ClerkLoaded, ClerkLoading } from '@clerk/clerk-react';
 import { useSystemScheme } from '@/hooks/theme';
+import { Toaster } from '@/components/ui/sonner';
 import { PreviewLayout, MainLayout } from '@/components/layouts';
 import { AppLoading } from '@/components/app-loading';
 import { PWAHandler } from '@/components/pwa-loader';
@@ -61,6 +62,7 @@ export default function App() {
                     </BrowserRouter>
                 </SignedOut>
             </ClerkLoaded>
+            <Toaster position="top-center" />
             <PWAHandler />
         </Fragment>
     );

@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { axios } from '@/lib/axios';
 import config from '@/lib/config';
 import mockMessages from '@/data/messages';
-import type { IMessage } from '@/types/message';
+import type { IMessage, MessageStreamEvent, MessageStreamChunk } from '@/types/message';
 
 /** Payload for streaming a message */
 export interface IStreamMessagePayload {
@@ -57,8 +57,8 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
     const { data: chatHistory, isLoading: isChatHistoryLoading } = useMessagesByChatId(chatId, !isNewChat);
 
     async function sendMessage(model: string, prompt: string, newChatId: string = chatId) {
-        const userMessageId = uuid();
-        const assistantMessageId = uuid();
+        let tempUserMessageId = uuid();
+        let tempAssistantMessageId = uuid();
 
         setIsProcessing(true);
 
@@ -67,7 +67,7 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
             return [
                 ...prev,
                 {
-                    id: userMessageId,
+                    id: tempUserMessageId,
                     type: 'text',
                     role: 'user',
                     status: 'done',
@@ -80,7 +80,7 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
                     createdAt: new Date(),
                 },
                 {
-                    id: assistantMessageId,
+                    id: tempAssistantMessageId,
                     type: 'text',
                     role: 'assistant',
                     status: 'pending',
@@ -101,45 +101,59 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
             model,
             content: prompt,
             onChunk(chunk) {
-                const chunkType = chunk.type || 'test';
+                const chunkType = (chunk.type as MessageStreamEvent) || 'test';
                 const data = chunk.data || {};
 
-                if (chunkType === 'user_message') {
+                if (chunkType === 'messages') {
+                    const [userMessage, assistantMessage] = data as IMessage[];
+
                     // Replace local user message with new data
                     setMessages(function (prev) {
-                        return prev.map((msg) => (msg.id === userMessageId ? data : msg));
-                    });
-                } else if (chunkType === 'response_chunk') {
-                    const content = data.content || '';
-
-                    if (data.isDone) {
-                        setMessages((prev) => {
-                            const updated = [...prev];
-                            const lastIndex = updated.length - 1;
-                            updated[lastIndex] = {
-                                ...updated[lastIndex],
-                                status: 'done',
-                                isDone: true,
-                            };
-                            return updated;
+                        return prev.map(function (msg) {
+                            if (msg.id === tempUserMessageId) {
+                                tempUserMessageId = userMessage.id;
+                                return userMessage;
+                            } else if (msg.id === tempAssistantMessageId) {
+                                tempAssistantMessageId = assistantMessage.id;
+                                return assistantMessage;
+                            } else {
+                                return msg;
+                            }
                         });
-                    } else {
-                        setMessages((prev) => {
-                            const updated = [...prev];
+                    });
+                } else if (chunkType === 'chunk') {
+                    const chunk = data as MessageStreamChunk;
+
+                    if (chunk.messageId === tempAssistantMessageId) {
+                        setMessages(function (previous) {
+                            const updated = [...previous];
                             const lastIndex = updated.length - 1;
                             updated[lastIndex] = {
                                 ...updated[lastIndex],
-                                content: updated[lastIndex].content + content,
-                                status: 'processing',
+                                content: updated[lastIndex].content + chunk.content,
+                                status: chunk.isDone ? 'done' : 'processing',
+                                isDone: chunk.isDone,
                             };
+
                             return updated;
                         });
                     }
-                } else if (chunkType === 'response_complete' || chunkType === 'error') {
+                } else if (chunkType === 'complete' || chunkType === 'error') {
+                    const assistantMessage = data as IMessage;
+
+                    // Set processing to false
                     setIsProcessing(false);
+
                     // Update the assistant message with complete data
-                    setMessages((prev) => {
-                        const newState = prev.map((msg) => (msg.id === assistantMessageId ? data : msg));
+                    setMessages((previous) => {
+                        const newState = previous.map(function (msg) {
+                            if (msg.id === tempAssistantMessageId) {
+                                return assistantMessage;
+                            } else {
+                                return msg;
+                            }
+                        });
+
                         queryClient.setQueryData([newChatId, 'messages'], newState);
                         return newState;
                     });

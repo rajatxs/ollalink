@@ -299,6 +299,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
                     writeData('chunk', {
                         content: token,
                         isDone: _chunk.done,
+                        messageId: assistantMessageId,
                     });
                 }
 

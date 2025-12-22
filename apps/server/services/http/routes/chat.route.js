@@ -218,7 +218,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
             const paramMessageContent = request.body.content;
 
             /** @type {string} */
-            let userMessageId;
+            let assistantMessageId;
 
             /** @type {Array<{role: string, content: string}>> */
             let ollamaMessages = [prompt.systemChatPrompt()];
@@ -248,22 +248,17 @@ export default function chatApiRoutes_v1(instance, options, done) {
                 let fullContent = '';
                 let tokenCount = 0;
 
-                // Save the user message to the database
-                const _userMessage = await messageService.create({
+                // Save the message to the database
+                const [_userMessage, _assistantMessage] = await messageService.createPair(userId, chatId, {
                     type: paramMessageType,
-                    role: 'user',
-                    status: 'done',
                     modelId: paramModelId,
-                    chatId,
-                    userId: userId || null,
                     content: paramMessageContent,
-                    lastMessageId: '',
-                    tokenCount: 0,
                 });
 
-                userMessageId = _userMessage ? _userMessage.id : null;
-                writeData('user_message', _userMessage);
+                assistantMessageId = _assistantMessage ? _assistantMessage.id : null;
+                writeData('messages', [_userMessage, _assistantMessage]);
 
+                // Update the chat's last message timestamp
                 chatService.updateLastMessageAt(chatId);
 
                 if (userId) {
@@ -301,27 +296,21 @@ export default function chatApiRoutes_v1(instance, options, done) {
                     }
 
                     // Send chunk to client
-                    writeData('response_chunk', {
+                    writeData('chunk', {
                         content: token,
                         isDone: _chunk.done,
                     });
                 }
 
-                // Save the complete message
-                const _messageInfo = await messageService.create({
-                    type: paramMessageType,
-                    role: 'assistant',
+                // Save complete message
+                const _messageInfo = await messageService.update(userId, assistantMessageId, {
                     status: 'done',
-                    modelId: paramModelId,
-                    chatId,
-                    userId: userId || null,
-                    lastMessageId: userMessageId,
                     content: fullContent,
                     tokenCount,
                 });
 
                 if (_messageInfo) {
-                    writeData('response_complete', _messageInfo);
+                    writeData('complete', _messageInfo);
                 }
 
                 // Close the stream
@@ -334,18 +323,12 @@ export default function chatApiRoutes_v1(instance, options, done) {
                     message: error.message,
                 });
 
-                const _messageInfo = await messageService.create({
-                    type: paramMessageType,
-                    role: 'assistant',
+                const _messageInfo = await messageService.update(userId, assistantMessageId, {
                     status: 'error',
-                    modelId: paramModelId,
-                    chatId,
-                    userId: userId || null,
-                    lastMessageId: userMessageId,
                     content: errorMessage,
                     tokenCount: 0,
                 });
-                writeData('response_error', _messageInfo);
+                writeData('error', _messageInfo);
             }
         },
     });

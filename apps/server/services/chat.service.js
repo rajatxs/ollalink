@@ -82,7 +82,7 @@ export default {
      * @returns {Promise<Array<{role: string, content: string}>}
      */
     async findContext(chatId, limit = 20) {
-        const sql = `SELECT role, content FROM ollalink_messages WHERE chat_id = $1 ORDER BY created_at DESC LIMIT $2;`;
+        const sql = `SELECT role, content FROM ollalink_messages WHERE chat_id = $1 ORDER BY created_at DESC, position DESC LIMIT $2;`;
         const { rows } = await pg.ref().query(sql, [chatId, limit]);
 
         return rows.reverse().map(function (row) {

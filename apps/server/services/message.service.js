@@ -59,7 +59,8 @@ export default {
         (id, type, role, status, model_id, chat_id, user_id, reply_of, content, position) VALUES 
         ($1, $2, 'user', 'done', $3, $4, $5, $6, $7, 0),
         (uuid_generate_v4(), $2, 'assistant', 'processing', $3, $4, $5, $1, '', 1) RETURNING *;`;
-        const { rows } = await pg.ref().query(sql, [userMessageId, data.type, data.modelId, chatId, userId, data.replyOf, data.content]);
+        const _userId = userId.length === 0 ? null : userId;
+        const { rows } = await pg.ref().query(sql, [userMessageId, data.type, data.modelId, chatId, _userId, data.replyOf, data.content]);
         return Array.isArray(rows) ? rows.map(Message.parseRow) : [];
     },
 

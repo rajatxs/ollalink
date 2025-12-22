@@ -18,8 +18,8 @@ export default function userReportApiRoutes_v1(instance, _, done) {
                 required: ['section', 'reason', 'refId'],
                 properties: {
                     section: { type: 'string', enum: ['chat', 'message'], default: 'chat' },
-                    reason: { type: 'string', default: 'Something else', minLength: 2, maxLength: 20 },
-                    notes: { type: 'string', default: '', maxLength: 1000 },
+                    reason: { type: 'string', default: 'Something else', minLength: 2, maxLength: 100 },
+                    notes: { type: 'string', default: '', maxLength: 500 },
                     refId: { type: 'string', format: 'uuid' },
                 },
             },

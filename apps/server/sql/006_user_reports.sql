@@ -7,7 +7,7 @@ BEGIN
         "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
         "sid" INT GENERATED ALWAYS AS IDENTITY,
         "section" VARCHAR(20) NOT NULL,
-        "reason" VARCHAR(225) NOT NULL,
+        "reason" TEXT NOT NULL,
         "notes" TEXT,
         "is_resolved" BOOLEAN DEFAULT FALSE,
         "ref_id" UUID,

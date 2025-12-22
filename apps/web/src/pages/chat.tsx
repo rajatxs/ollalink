@@ -11,8 +11,10 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useChatStore } from '@/store/chat';
 import { useChat } from '@/hooks/chat';
 import { useMessageActivity } from '@/hooks/message';
-import { ShareChatDialogContent, RenameChatDialogContent, DeleteChatConfirmDialog } from '@/features/chat/components';
+import { ShareChatDialog } from '@/features/chat/ShareChatDialog';
+import { RenameChatDialog } from '@/features/chat/RenameChatDialog';
 import { ReportChatDialog } from '@/features/chat/ReportChatDialog';
+import { DeleteChatConfirmDialog } from '@/features/chat/DeleteChatConfirm';
 
 export default function Chat() {
     const chatStore = useChatStore();
@@ -165,8 +167,8 @@ export default function Chat() {
     return (
         <LayoutContainer title={chatTitle} toolbar={chat && toolbarView}>
             {/* Dialogs */}
-            <ShareChatDialogContent open={isShareDialogOpen} id={chatId} isPublic={chat ? chat.isPublic : false} onOpenChange={setIsShareDialogOpen} />
-            <RenameChatDialogContent open={isRenameDialogOpen} id={chatId} initialName={chat ? chat.name : ''} onOpenChange={setIsRenameDialogOpen} />
+            <ShareChatDialog open={isShareDialogOpen} id={chatId} isPublic={chat ? chat.isPublic : false} onOpenChange={setIsShareDialogOpen} />
+            <RenameChatDialog open={isRenameDialogOpen} id={chatId} initialName={chat ? chat.name : ''} onOpenChange={setIsRenameDialogOpen} />
             <ReportChatDialog open={isReportDialogOpen} id={chatId} onOpenChange={setIsReportDialogOpen} />
             <DeleteChatConfirmDialog open={isDeleteDialogOpen} id={chatId} onOpenChange={setIsDeleteDialogOpen} onDelete={handleDelete} />
 

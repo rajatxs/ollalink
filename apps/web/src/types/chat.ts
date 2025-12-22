@@ -7,7 +7,6 @@ export interface IChat {
     isPublic: boolean;
     userId: string;
     createdAt: Date;
-    lastMessageAt: Date;
 }
 
 export interface SharedChat extends Omit<IChat, 'isPinned' | 'isPublic'> {

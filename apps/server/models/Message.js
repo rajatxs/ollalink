@@ -8,7 +8,7 @@ export class Message {
     modelId = '';
     chatId = '';
     userId = '';
-    lastMessageId = '';
+    replyOf = '';
     content = '';
     tokenCount = 0;
 
@@ -31,7 +31,7 @@ export class Message {
         message.modelId = parseString(row.model_id);
         message.chatId = parseString(row.chat_id);
         message.userId = parseString(row.user_id);
-        message.lastMessageId = parseString(row.last_message_id);
+        message.replyOf = parseString(row.reply_of);
         message.content = parseString(row.content);
         message.tokenCount = parseNumber(row.token_count);
         message.createdAt = parseDate(row.created_at);

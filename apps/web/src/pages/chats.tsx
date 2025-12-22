@@ -45,7 +45,7 @@ export default function Chats() {
                     <MessageCircle className="size-4" />
                     <div>
                         <div>{chat.name}</div>
-                        <small className="text-muted-foreground">{formatRelative(chat.lastMessageAt || chat.createdAt, new Date())}</small>
+                        <small className="text-muted-foreground">{formatRelative(chat.createdAt, new Date())}</small>
                     </div>
                 </NavLink>
             );

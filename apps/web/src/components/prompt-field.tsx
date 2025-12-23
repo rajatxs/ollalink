@@ -53,12 +53,7 @@ export function PromptField(props: IPromptFieldProps): React.ReactNode {
         );
     } else {
         actionButtonView = (
-            <InputGroupButton
-                variant="default"
-                className="ml-auto"
-                size="icon-sm"
-                disabled={props.processing || prompt.length === 0 || chatStore.selectedModelId.length === 0}
-                onClick={handleSend}>
+            <InputGroupButton variant="default" className="ml-auto" size="icon-sm" disabled={prompt.length === 0 || chatStore.selectedModelId.length === 0} onClick={handleSend}>
                 <ArrowUpIcon />
                 <span className="sr-only">Send</span>
             </InputGroupButton>
@@ -67,7 +62,14 @@ export function PromptField(props: IPromptFieldProps): React.ReactNode {
 
     return (
         <InputGroup>
-            <InputGroupTextarea placeholder="Ask, Search or Chat..." value={prompt} className='max-h-56' onKeyDown={handleKeyDown} onChange={(e) => setPrompt(e.target.value)} />
+            <InputGroupTextarea
+                placeholder="Ask, Search or Chat..."
+                value={prompt}
+                className="max-h-56"
+                disabled={props.processing}
+                onKeyDown={handleKeyDown}
+                onChange={(e) => setPrompt(e.target.value)}
+            />
             <InputGroupAddon align="block-end" className="border-t rounded-b-[inherit] bg-neutral-50 dark:bg-neutral-900">
                 <Select value={chatStore.selectedModelId} onValueChange={chatStore.selectModelId} disabled={isModelsLoading}>
                     <SelectTrigger className="bg-white">

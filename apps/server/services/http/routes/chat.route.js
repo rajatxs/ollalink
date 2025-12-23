@@ -202,8 +202,8 @@ export default function chatApiRoutes_v1(instance, options, done) {
         async handler(request, reply) {
             const chatId = String(request.params.chatId);
 
-            /** @type {string} */
-            const userId = request.requestContext.get('userId');
+            /** @type {string || null} */
+            let userId = request.requestContext.get('userId');
 
             /**
              * Message type - currently only 'text' is supported
@@ -222,6 +222,9 @@ export default function chatApiRoutes_v1(instance, options, done) {
 
             /** @type {Array<{role: string, content: string}>> */
             let ollamaMessages = [prompt.systemChatPrompt()];
+
+            // Set user ID to null if it is empty
+            userId = userId && userId.length > 0 ? userId : null;
 
             // Set headers for streaming response
             reply.header('content-type', 'text/event-stream');
@@ -248,6 +251,9 @@ export default function chatApiRoutes_v1(instance, options, done) {
                 let fullContent = '';
                 let tokenCount = 0;
 
+                // Get chat context for the model
+                const history = await messageService.findContextByChatId(userId, chatId, 20);
+
                 // Save the message to the database
                 const [_userMessage, _assistantMessage] = await messageService.createPair(userId, chatId, {
                     type: paramMessageType,
@@ -261,21 +267,24 @@ export default function chatApiRoutes_v1(instance, options, done) {
                 // Update the chat's last message timestamp
                 chatService.updateLastMessageAt(chatId);
 
+                // 1. Push system memory prompt if user is authenticated
                 if (userId) {
                     // Load user's memory content
                     const memory = await memoryService.getCombinedRawContentByUser(userId);
 
+                    // Push memory prompt if memory exists
                     if (memory.length > 0) {
                         ollamaMessages.push(prompt.systemChatMemoryPrompt(memory));
                     }
                 }
 
-                // Get chat context for the model
-                const history = await chatService.findContext(chatId, 20);
-
+                // 2. Push chat history
                 if (history.length > 0) {
                     ollamaMessages.push(...history);
                 }
+
+                // 3. Push user message
+                ollamaMessages.push({ role: 'user', content: paramMessageContent });
 
                 // Request the streaming chat response
                 const stream = await ollama.chat({

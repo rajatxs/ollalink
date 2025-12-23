@@ -122,17 +122,17 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
                         });
                     });
                 } else if (chunkType === 'chunk') {
-                    const chunk = data as MessageStreamChunk;
+                    const _chunk = data as MessageStreamChunk;
 
-                    if (chunk.messageId === tempAssistantMessageId) {
+                    if (_chunk.messageId === tempAssistantMessageId) {
                         setMessages(function (previous) {
                             const updated = [...previous];
                             const lastIndex = updated.length - 1;
                             updated[lastIndex] = {
                                 ...updated[lastIndex],
-                                content: updated[lastIndex].content + chunk.content,
-                                status: chunk.isDone ? 'done' : 'processing',
-                                isDone: chunk.isDone,
+                                content: updated[lastIndex].content + _chunk.content,
+                                status: _chunk.isDone ? 'done' : 'processing',
+                                isDone: _chunk.isDone,
                             };
 
                             return updated;
@@ -145,7 +145,7 @@ export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
                     setIsProcessing(false);
 
                     // Update the assistant message with complete data
-                    setMessages((previous) => {
+                    setMessages(function (previous) {
                         const newState = previous.map(function (msg) {
                             if (msg.id === tempAssistantMessageId) {
                                 return assistantMessage;

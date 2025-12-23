@@ -76,21 +76,6 @@ export default {
     },
 
     /**
-     * Retrieves chat context (recent messages) for a chat from the database.
-     * @param {string} chatId
-     * @param {number} limit - Number of messages to retrieve (default: 20)
-     * @returns {Promise<Array<{role: string, content: string}>}
-     */
-    async findContext(chatId, limit = 20) {
-        const sql = `SELECT role, content FROM ollalink_messages WHERE chat_id = $1 ORDER BY created_at DESC, position DESC LIMIT $2;`;
-        const { rows } = await pg.ref().query(sql, [chatId, limit]);
-
-        return rows.reverse().map(function (row) {
-            return { role: row.role, content: row.content };
-        });
-    },
-
-    /**
      * Extracts a title from the first message of a chat.
      * @param {string} [message]
      * @returns {string} Extracted title

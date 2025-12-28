@@ -1,24 +1,3 @@
-import { createHash } from 'crypto';
-
-/**
- * Generate a SHA-256 hash of a value
- * @param {string} value
- * @returns {string}
- */
-export function generateSha256Hash(value) {
-    return createHash('sha256').update(value).digest('hex');
-}
-
-/**
- * Generate a username from a first name
- * @param {string} firstName
- * @returns {string}
- */
-export function generateUsername(firstName) {
-    const random = Math.floor(Math.random() * 10e4);
-    return `${firstName.trim().toLowerCase().replace(/\s+/g, '')}${random}`;
-}
-
 /**
  * Parse a value to a string
  * @param {any} val
@@ -67,7 +46,7 @@ export function parseBoolean(val, fallback = false) {
     } else if (typeof val === 'number') {
         return Boolean(val);
     } else if (typeof val === 'string') {
-        return val.length > 0;
+        return val.toLowerCase() === 'true';
     } else {
         return fallback;
     }

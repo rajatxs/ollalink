@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { withTransaction } from './setup.js';
 import modelService from '../services/model.service.js';
 
-describe('Model Service', () => {
-    it('should get enabled models within a transaction', async () => {
-        await withTransaction(async () => {
-            // Test code here
+describe('Model Service', function () {
+    it('should get enabled models within a transaction', async function () {
+        await withTransaction(async function () {
+            // Test fetching enabled models
             const models = await modelService.getEnabled();
             expect(Array.isArray(models)).toBe(true);
 
@@ -26,7 +26,7 @@ describe('Model Service', () => {
 
                 expect(first).toHaveProperty('name');
                 expect(first.name).toBeTypeOf('string');
-                
+
                 expect(first).toHaveProperty('size');
                 expect(first.size).toBeTypeOf('number');
 
@@ -39,11 +39,11 @@ describe('Model Service', () => {
         });
     });
 
-    it('should get model by id within a transaction', async () => {
-        await withTransaction(async () => {
+    it('should get model by id within a transaction', async function () {
+        await withTransaction(async function () {
             // Test getting a model that exists (if any)
             const models = await modelService.getEnabled();
-            
+
             if (models.length > 0) {
                 const [first] = models;
                 const model = await modelService.getById(first.id);
@@ -58,7 +58,7 @@ describe('Model Service', () => {
 
                 expect(model).toHaveProperty('name');
                 expect(model.name).toBeTypeOf('string');
-                
+
                 expect(model).toHaveProperty('size');
                 expect(model.size).toBeTypeOf('number');
 
@@ -71,8 +71,8 @@ describe('Model Service', () => {
         });
     });
 
-    it('should return null for non-existent model id', async () => {
-        await withTransaction(async () => {
+    it('should return null for non-existent model id', async function () {
+        await withTransaction(async function () {
             const model = await modelService.getById('non-existent-id');
             expect(model).toBeNull();
         });

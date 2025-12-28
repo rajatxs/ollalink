@@ -22,8 +22,8 @@ export function generateUsername(firstName) {
 /**
  * Parse a value to a string
  * @param {any} val
- * @param {string} fallback
- * @returns {string}
+ * @param {string|null} fallback
+ * @returns {string|null}
  */
 export function parseString(val, fallback = '') {
     if (typeof val === 'string') {
@@ -80,7 +80,27 @@ export function parseBoolean(val, fallback = false) {
  * @returns {object}
  */
 export function parseObject(val, fallback = {}) {
-    if (typeof val === 'object') {
+    if (typeof val === 'object' && val !== null) {
+        return val;
+    } else if (typeof val === 'string') {
+        try {
+            return JSON.parse(val);
+        } catch (error) {
+            return fallback;
+        }
+    } else {
+        return fallback;
+    }
+}
+
+/**
+ * Parse a value to an array
+ * @param {any} val
+ * @param {Array} fallback
+ * @returns {Array}
+ */
+export function parseArray(val, fallback = []) {
+    if (Array.isArray(val)) {
         return val;
     } else if (typeof val === 'string') {
         try {

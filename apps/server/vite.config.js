@@ -6,7 +6,6 @@ export default defineConfig({
         globals: false,
         pool: 'threads',
         testTimeout: 10000,
-        setupFiles: ['./tests/setup.js'],
         include: ['tests/**/*.test.js'],
         reporters: ['default'],
     },

@@ -15,7 +15,8 @@
         "dev:web": "env-cmd npm run dev --workspace=apps/web",
         "dev:server": "env-cmd npm run dev --workspace=apps/server",
         "dev": "concurrently \"npm run dev:web\" \"npm run dev:server\"",
-        "build:web": "npm run build --workspace=apps/web"
+        "build:web": "npm run build --workspace=apps/web",
+        "test:server": "env-cmd npm run test --workspace=apps/server"
     },
     "author": {
         "name": "Rajat Sharma",

@@ -1,3 +1,9 @@
+import { v4 as uuid } from 'uuid';
+import { streamText, convertToModelMessages, validateUIMessages } from 'ai';
+import { createOllama } from 'ai-sdk-ollama';
+import config from '../../../lib/config.js';
+import { Message } from '../../../models/Message.js';
+
 import chatService from '../../chat.service.js';
 import messageService from '../../message.service.js';
 import memoryService from '../../memory.service.js';
@@ -187,6 +193,126 @@ export default function chatApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'POST',
         url: '/:chatId/messages',
+        schema: {
+            body: {
+                type: 'object',
+                required: ['message'],
+                properties: {
+                    message: {
+                        type: 'object',
+                        required: ['id', 'parts'],
+                        properties: {
+                            id: { type: 'string', format: 'uuid' },
+                            role: { type: 'string', enum: ['user', 'system'], default: 'user' },
+                            parts: { type: 'array', minItems: 1, items: { type: 'object' } },
+                            metadata: {
+                                type: 'object',
+                                required: ['modelId'],
+                                properties: {
+                                    modelId: { type: 'string', minLength: 2, maxLength: 100 },
+                                    tokenCount: { type: 'number', default: 0 },
+                                    createdAt: { type: 'string', default: '' },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        preHandler: instance.authOptional,
+        async handler(request, reply) {
+            const chatId = request.params.chatId;
+            const message = request.body.message;
+            const userId = request.requestContext.get('userId');
+            let selectedModelId;
+
+            if (message && message.metadata) {
+                selectedModelId = message.metadata.modelId;
+            } else {
+                selectedModelId = 'gemma3:270m';
+            }
+
+            try {
+                const messages = [message];
+                const validatedMessages = await validateUIMessages({ messages });
+
+                messageService.create(message.id, {
+                    modelId: selectedModelId,
+                    replyOf: null,
+                    chatId,
+                    userId,
+                    role: message.role,
+                    content: Message.extractMessageContent(message, null),
+                    parts: message.parts,
+                    position: 0,
+                    tokenCount: message.metadata.tokenCount,
+                    finishReason: null,
+                    metadata: {},
+                });
+
+                const ollama = createOllama({
+                    baseURL: config.ollamaServerUrl,
+                });
+
+                const result = streamText({
+                    model: ollama(selectedModelId),
+                    messages: await convertToModelMessages(validatedMessages),
+                });
+
+                // Necessary headers for the Vercel AI Client to recognize the stream
+                reply.header('X-Vercel-AI-Data-Stream', 'v1');
+                reply.header('Content-Type', 'text/plain; charset=utf-8');
+
+                return reply.status(200).send(
+                    result.toUIMessageStreamResponse({
+                        generateMessageId() {
+                            const newId = uuid();
+                            return newId;
+                        },
+                        messageMetadata(options) {
+                            if (options.part.type === 'start') {
+                                return {
+                                    modelId: selectedModelId,
+                                    createdAt: new Date(),
+                                };
+                            } else if (options.part.type === 'finish') {
+                                return {
+                                    tokenCount: options.part.totalUsage.totalTokens,
+                                };
+                            }
+                        },
+                        originalMessages: messages,
+                        onFinish({ responseMessage, finishReason }) {
+                            messageService.create(responseMessage.id, {
+                                modelId: selectedModelId,
+                                replyOf: message.id,
+                                chatId,
+                                userId,
+                                role: responseMessage.role,
+                                content: Message.extractMessageContent(responseMessage, null),
+                                parts: responseMessage.parts,
+                                position: 1,
+                                tokenCount: responseMessage.metadata.tokenCount,
+                                finishReason: finishReason || null,
+                                metadata: {},
+                            });
+                        },
+                    }),
+                );
+            } catch (error) {
+                logger.log({
+                    level: 'error',
+                    label: 'chat:route',
+                    message: error.message,
+                });
+                reply.code(500).send({ error: 'An error occurred while chat streaming' });
+            }
+        },
+    });
+
+    instance.route({
+        method: 'POST',
+        url: '/_/:chatId/messages',
         preHandler: instance.authOptional,
         schema: {
             body: {

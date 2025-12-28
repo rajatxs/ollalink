@@ -204,7 +204,7 @@ export default {
      */
     async delete(id) {
         const sql = `DELETE FROM ollalink_chats WHERE id = $1;`;
-        const { rows } = await pg.ref().query(sql, [id]);
-        return rows.length > 0;
+        const { rowCount } = await pg.ref().query(sql, [id]);
+        return rowCount > 0;
     },
 };

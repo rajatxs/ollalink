@@ -9,7 +9,7 @@ describe('Model Service', function () {
             const models = await modelService.getEnabled();
             expect(Array.isArray(models)).toBe(true);
 
-            // Basic sanity check - should have at least one model if database is set up
+            // Should have at least one model if database is set up
             expect(models.length).toBeGreaterThanOrEqual(0);
 
             // Check that models have expected properties

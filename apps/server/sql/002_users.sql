@@ -16,4 +16,10 @@ BEGIN
 
     -- Indexes
     CREATE INDEX IF NOT EXISTS "ollalink_users_email_idx" ON "ollalink_users" ("email");
+
+    -- Trigger to update updated_at column
+    CREATE OR REPLACE TRIGGER update_ollalink_users_updated_at
+    BEFORE UPDATE ON "ollalink_users"
+    FOR EACH ROW
+    EXECUTE FUNCTION update_updated_at_column();
 END$$;

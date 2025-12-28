@@ -2,6 +2,23 @@ import pg from './pg.service.js';
 import { v4 as uuid } from 'uuid';
 import { Message } from '../models/Message.js';
 
+/**
+ * @typedef MessageCreatePayload
+ * @property {string} modelId
+ * @property {string|null} replyOf
+ * @property {string} chatId
+ * @property {string|null} userId
+ * @property {'system'|'user'|'assistant'|'tool'|'data'} role
+ * @property {string|null} content
+ * @property {Array} parts
+ * @property {number} position
+ * @property {string} errorMessage
+ * @property {number} tokenCount
+ * @property {string|null} finishReason
+ * @property {Record<string, any>} metadata
+ * @property {Date|null} completedAt
+ */
+
 export default {
     /**
      * Retrieves a message by its ID from the database.
@@ -42,19 +59,33 @@ export default {
     },
 
     /**
-     * Inserts a new message into the database.
-     * @param {Omit<Message, 'id'|'createdAt'>} data
+     * Inserts a new message into the database with a specific ID.
+     * @param {string} id - The ID of the message to create
+     * @param {MessageCreatePayload} data
      * @returns {Promise<Message | null>}
      */
-    async create(data) {
+    async create(id, data) {
         const sql = `
         INSERT INTO ollalink_messages 
-        (type, role, status, model_id, chat_id, user_id, reply_of, content, token_count) VALUES 
-        ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *;`;
+        (id, model_id, reply_of, chat_id, user_id, role, content, parts, position, token_count, finish_reason, metadata) VALUES 
+        ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *;`;
 
         const { rows } = await pg
             .ref()
-            .query(sql, [data.type, data.role, data.status, data.modelId, data.chatId, data.userId || null, data.replyOf || null, data.content, data.tokenCount]);
+            .query(sql, [
+                id,
+                data.modelId,
+                data.replyOf,
+                data.chatId,
+                data.userId,
+                data.role,
+                data.content,
+                JSON.stringify(data.parts),
+                data.position,
+                data.tokenCount,
+                data.finishReason,
+                JSON.stringify(data.metadata),
+            ]);
         const [first] = rows;
         return first ? Message.parseRow(first) : null;
     },

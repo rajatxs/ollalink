@@ -3,7 +3,8 @@ import type { UIMessage } from '@ai-sdk/react';
 export interface MessageMetadata {
     modelId: string;
     tokenCount: number;
-    createdAt: Date;
+    createdAt: Date | string;
 }
 
 export type Message = UIMessage<MessageMetadata>;
+export type IMessage = Message;

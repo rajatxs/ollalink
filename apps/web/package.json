@@ -36,6 +36,7 @@
         "@tailwindcss/vite": "^4.1.17",
         "@tanstack/react-query": "^5.90.11",
         "@uidotdev/usehooks": "^2.4.1",
+        "ai": "^6.0.3",
         "axios": "^1.13.2",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
@@ -49,8 +50,10 @@
         "react-syntax-highlighter": "^16.1.0",
         "remark-gfm": "^4.0.1",
         "sonner": "^2.0.7",
+        "streamdown": "^1.6.10",
         "tailwind-merge": "^3.4.0",
         "tailwindcss": "^4.1.17",
+        "use-stick-to-bottom": "^1.1.1",
         "zustand": "^5.0.9"
     },
     "devDependencies": {

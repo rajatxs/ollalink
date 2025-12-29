@@ -194,6 +194,13 @@ export default function chatApiRoutes_v1(instance, options, done) {
         method: 'POST',
         url: '/:chatId/messages',
         schema: {
+            params: {
+                type: 'object',
+                required: ['chatId'],
+                properties: {
+                    chatId: { type: 'string', format: 'uuid' },
+                },
+            },
             body: {
                 type: 'object',
                 required: ['message'],
@@ -223,8 +230,12 @@ export default function chatApiRoutes_v1(instance, options, done) {
         async handler(request, reply) {
             const chatId = request.params.chatId;
             const message = request.body.message;
-            const userId = request.requestContext.get('userId');
+            let userId = request.requestContext.get('userId');
             let selectedModelId;
+
+            if (userId.length === 0) {
+                userId = null;
+            }
 
             if (message && message.metadata) {
                 selectedModelId = message.metadata.modelId;

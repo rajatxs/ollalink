@@ -3,9 +3,9 @@ import { z } from 'zod';
 import { v4 as uuid } from 'uuid';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
+import { Conversation, ConversationContent, ConversationScrollButton } from '@/components/ai-elements/conversation';
 import { PreviewLayoutContainer } from '@/components/layout-container';
 import { PromptField } from '@/components/prompt-field';
-import { MessageList } from '@/features/message/MessageList';
 import { MessageBlock } from '@/features/message/MessageBlock';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
@@ -13,15 +13,14 @@ import { useCreateChat } from '@/hooks/chat';
 import config from '@/lib/config';
 import { getRandomGreetingMessage } from '@/lib/random';
 import { useChatStore } from '@/store/chat';
-import type { Message } from '@/features/message/types';
+import type { Message as IMessage } from '@/features/message/types';
 
 export default function PreviewPage() {
     const chatStore = useChatStore();
     const refChatId = useRef<string>('');
     const createChat = useCreateChat();
     const refGreetingMessage = useRef<string>(getRandomGreetingMessage());
-    const { messages, sendMessage } = useChat({
-        id: 'chat:000-001',
+    const { messages, sendMessage, status, stop } = useChat({
         messages: [],
         generateId() {
             return uuid();
@@ -34,20 +33,16 @@ export default function PreviewPage() {
 
         transport: new DefaultChatTransport({
             // only send the last message to the server:
-            prepareSendMessagesRequest({ id, messages }) {
+            prepareSendMessagesRequest({ messages }) {
                 const lastMessage = messages[messages.length - 1];
-                console.log('lastMessage:', JSON.stringify(lastMessage, null, 3));
                 return {
                     api: `${config.serverUrl}/api/v1/chat/${refChatId.current}/messages`,
-                    headers: { 'X-Request-Id': 'req:000-001' },
-                    body: {
-                        message: lastMessage,
-                    },
+                    body: { message: lastMessage },
                 };
             },
         }),
     });
-    let messageView;
+    let contentView;
 
     /** Sends a message to the assistant */
     async function handleSendMessage(model: string, prompt: string) {
@@ -77,15 +72,19 @@ export default function PreviewPage() {
     }
 
     if (messages.length > 0) {
-        messageView = (
-            <MessageList loading={false}>
-                {messages.map(function (message) {
-                    return <MessageBlock key={message.id} loading={false} message={message as Message} />;
-                })}
-            </MessageList>
+        contentView = (
+            <Conversation className="grow overflow-y-auto w-full">
+                <ConversationContent className="m-0 w-full max-w-2xl mx-auto">
+                    {messages.map(function (message, messageIndex) {
+                        const isLastMessage = messageIndex === messages.length - 1;
+                        return <MessageBlock key={message.id} loading={isLastMessage && status === 'streaming'} message={message as IMessage} />;
+                    })}
+                </ConversationContent>
+                <ConversationScrollButton />
+            </Conversation>
         );
     } else {
-        messageView = (
+        contentView = (
             <div className="flex flex-col justify-center w-full h-full">
                 <Empty>
                     <EmptyHeader className="flex flex-col items-center text-center">
@@ -102,11 +101,11 @@ export default function PreviewPage() {
 
     return (
         <PreviewLayoutContainer>
-            <main className="grow overflow-y-auto w-full p-4">{messageView}</main>
+            {contentView}
 
             <footer className="shrink-0 p-4 border-t bg-transparent">
                 <div className="max-w-2xl mx-auto">
-                    <PromptField processing={false} onSend={handleSendMessage} />
+                    <PromptField processing={status === 'streaming'} onSend={handleSendMessage} onStop={stop} />
                 </div>
             </footer>
         </PreviewLayoutContainer>

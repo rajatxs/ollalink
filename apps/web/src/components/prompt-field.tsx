@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpIcon } from 'lucide-react';
+import { ArrowUpIcon, Pause } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@/components/ui/input-group';
@@ -11,6 +11,7 @@ interface IPromptFieldProps {
     disabled?: boolean;
     processing?: boolean;
     onSend(model: string, prompt: string): void;
+    onStop(): void;
 }
 
 export function PromptField(props: IPromptFieldProps): React.ReactNode {
@@ -47,8 +48,8 @@ export function PromptField(props: IPromptFieldProps): React.ReactNode {
 
     if (props.processing) {
         actionButtonView = (
-            <InputGroupButton variant="default" className="ml-auto" size="icon-sm" disabled={true}>
-                <Spinner className="stroke-white dark:stroke-black" />
+            <InputGroupButton variant="default" className="ml-auto" size="icon-sm" onClick={props.onStop}>
+                <Pause className="stroke-white dark:stroke-black" />
             </InputGroupButton>
         );
     } else {

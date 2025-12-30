@@ -4,11 +4,12 @@ import { useCopyToClipboard } from '@uidotdev/usehooks';
 import { Copy, Download, Check, Volume2, Pause } from 'lucide-react';
 import { Button } from '@/components/ui/button.jsx';
 import { Spinner } from '@/components/ui/spinner';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useModel } from '@/hooks/models';
 import { AssistantMessageAvatar, UserMessageAvatar } from '@/components/message-avatar';
 import { Message, MessageAction, MessageActions, MessageContent, MessageResponse, MessageToolbar } from '@/components/ai-elements/message';
-import type { Message as IMessage } from './types';
+import type { IMessage, IMessageRole } from './types';
 
 interface IMessageBlockProps {
     loading: boolean;
@@ -28,7 +29,7 @@ export function MessageBlock(props: IMessageBlockProps) {
 
         if (part.type === 'text') {
             return (
-                <Message key={itemKey} from={role} className="">
+                <Message key={itemKey} from={role}>
                     <MessageContent className="text-base">
                         <MessageResponse>{part.text}</MessageResponse>
                     </MessageContent>
@@ -131,6 +132,27 @@ export function MessageBlock(props: IMessageBlockProps) {
                             </MessageAction>
                         </MessageActions>
                     </MessageToolbar>
+                </div>
+            </div>
+        );
+    }
+}
+
+export function MessageBlockSkeleton(props: { role: IMessageRole }) {
+    if (props.role === 'user') {
+        return (
+            <div>
+                <div className="flex flex-row gap-2 w-full justify-end">
+                    <Skeleton className={clsx('w-sm', 'h-8', 'dark:bg-neutral-900')} />
+                </div>
+            </div>
+        );
+    } else {
+        return (
+            <div>
+                <div className="flex flex-row gap-2 w-full">
+                    <Skeleton className="size-10 rounded-full dark:bg-neutral-900" />
+                    <Skeleton className={clsx('w-full', 'h-20', 'dark:bg-neutral-900')} />
                 </div>
             </div>
         );

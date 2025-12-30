@@ -6,5 +6,6 @@ export interface MessageMetadata {
     createdAt: Date | string;
 }
 
+export type IMessageRole = 'system' | 'user' | 'assistant';
 export type Message = UIMessage<MessageMetadata>;
 export type IMessage = Message;

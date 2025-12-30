@@ -1,14 +1,14 @@
 import { Fragment } from 'react';
-import { useParams } from 'react-router';
+import { useParams, useNavigate } from 'react-router';
 import { MessageCircleX } from 'lucide-react';
 import { SignedIn, SignedOut } from '@clerk/clerk-react';
 import { LayoutContainer, PreviewLayoutContainer } from '@/components/layout-container';
-import { MessageList } from '@/components/message-list';
+import { useSharedChat } from '@/hooks/chat';
+import { MessageList } from '@/features/message/MessageList';
+import { MessageBlock, MessageBlockSkeleton } from '@/features/message/MessageBlock';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia } from '@/components/ui/empty';
-import { useSharedChat } from '@/hooks/chat';
 import { Button } from '@/components/ui/button';
-import { useNavigate } from 'react-router';
 
 export default function SharedPage() {
     const navigate = useNavigate();
@@ -21,7 +21,14 @@ export default function SharedPage() {
         contentView = (
             <Fragment>
                 <main className="flex flex-col grow justify-center items-center overflow-y-auto w-full p-4">
-                    <MessageList loading={true} messages={[]} />
+                    <MessageList>
+                        <MessageBlockSkeleton role="user" />
+                        <MessageBlockSkeleton role="assistant" />
+                        <MessageBlockSkeleton role="user" />
+                        <MessageBlockSkeleton role="assistant" />
+                        <MessageBlockSkeleton role="user" />
+                        <MessageBlockSkeleton role="assistant" />
+                    </MessageList>
                 </main>
                 <footer className="shrink-0 p-4 border-t bg-transparent">
                     <div className="max-w-2xl mx-auto">
@@ -35,9 +42,11 @@ export default function SharedPage() {
     } else if (chat) {
         contentView = (
             <Fragment>
-                <main className="flex flex-col grow justify-center items-center overflow-y-auto w-full p-4">
-                    <MessageList loading={false} messages={messages} />
-                </main>
+                <MessageList>
+                    {messages.map(function (message) {
+                        return <MessageBlock key={message.id} loading={false} message={message} />;
+                    })}
+                </MessageList>
                 <footer className="shrink-0 p-4 border-t bg-transparent">
                     <div className="max-w-2xl mx-auto">
                         <Alert variant="default" className="text-center">

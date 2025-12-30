@@ -3,8 +3,8 @@ import { ArrowUpIcon, Pause } from 'lucide-react';
 import { Spinner } from '@/components/ui/spinner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from '@/components/ui/input-group';
-import { useModels } from '@/hooks/models';
-import { useChatStore } from '@/store/chat';
+import { useModels } from '@/features/global/hooks';
+import { useChatStore } from '@/features/chat/store';
 import { AssistantMessageAvatar } from './message-avatar';
 
 interface IPromptFieldProps {

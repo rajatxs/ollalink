@@ -5,7 +5,7 @@ import { InputGroup, InputGroupAddon, InputGroupText, InputGroupTextarea } from 
 import { Button } from '@/components/ui/button';
 import { Item, ItemContent, ItemDescription, ItemTitle } from '@/components/ui/item';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useAddMemory } from '@/hooks/memory';
+import { useAddMemory } from '@/features/memory/hooks';
 
 type AddMemoryDialogProps = {
     open: boolean;

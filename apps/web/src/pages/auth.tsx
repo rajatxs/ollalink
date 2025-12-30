@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { useAuth } from '@clerk/clerk-react';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Button } from '@/components/ui/button';
-import { useSyncUser } from '@/hooks/user';
+import { useSyncUser } from '@/features/user/hooks';
 import { CenterAlignedLayoutContainer } from '@/components/layout-container';
 import { ActivitySpinner } from '@/components/activity-spinner';
 

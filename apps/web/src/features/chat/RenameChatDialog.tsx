@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useUpdateChat } from '@/hooks/chat';
+import { useUpdateChat } from '@/features/chat/hooks';
 
 type RenameChatDialogProps = {
     id: string;

@@ -5,9 +5,9 @@ import { MessageBlock } from '@/features/message/MessageBlock';
 import { MessageList } from '@/features/message/MessageList';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
-import { useAnonymousChatActivity } from '@/hooks/chat';
-import { getRandomGreetingMessage } from '@/lib/random';
-import { useChatStore } from '@/store/chat';
+import { useAnonymousChatActivity } from '@/features/chat/hooks';
+import { getRandomGreetingMessage } from '@/features/message/utils';
+import { useChatStore } from '@/features/chat/store';
 import type { Message as IMessage } from '@/features/message/types';
 
 export default function PreviewPage() {

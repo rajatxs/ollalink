@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LayoutContainer } from '@/components/layout-container';
-import { useMemories, useDeleteMemory } from '@/hooks/memory';
+import { useMemories, useDeleteMemory } from '@/features/memory/hooks';
 import { AddMemoryDialog, ShowExampleDialog } from '@/features/memory/components';
 
 export default function MemoryPage() {

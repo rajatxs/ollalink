@@ -4,9 +4,9 @@ import { LayoutContainer } from '@/components/layout-container';
 import { PromptField } from '@/components/prompt-field';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
-import { getRandomGreetingMessage } from '@/lib/random';
-import { useChatStore } from '@/store/chat';
-import { useCreateChat } from '@/hooks/chat';
+import { getRandomGreetingMessage } from '@/features/message/utils';
+import { useChatStore } from '@/features/chat/store';
+import { useCreateChat } from '@/features/chat/hooks';
 
 export default function Home() {
     const navigate = useNavigate();

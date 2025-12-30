@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { axios } from '@/lib/axios';
 import { useAuth } from '@clerk/clerk-react';
-import type { IUser } from '@/types/user';
+import type { IUser } from './types';
 
 /** Syncs the user with the database */
 export function useSyncUser() {

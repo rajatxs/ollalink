@@ -6,7 +6,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGr
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Field, FieldDescription, FieldGroup, FieldContent, FieldTitle, FieldLabel, FieldSet } from '@/components/ui/field';
-import { useUpdateChatScope } from '@/hooks/chat';
+import { useUpdateChatScope } from '@/features/chat/hooks';
 
 type ShareChatDialogProps = {
     id: string;

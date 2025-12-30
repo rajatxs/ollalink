@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { InputGroup, InputGroupAddon, InputGroupText, InputGroupTextarea } from '@/components/ui/input-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useReportChat } from '@/hooks/chat';
+import { useReportChat } from '@/features/chat/hooks';
 
 type ReportChatDialogProps = {
     id: string;

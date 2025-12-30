@@ -1,4 +1,4 @@
-import type { IMessage } from '@/features/message/types';
+import type { IMessage } from '../message/types';
 
 export interface IChat {
     id: string;

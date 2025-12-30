@@ -4,7 +4,7 @@ import { useCopyToClipboard } from '@uidotdev/usehooks';
 import { Copy, Download, Check, Volume2, Pause } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { useModel } from '@/hooks/models';
+import { useModel } from '@/features/global/hooks';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
 import { Message, MessageAction, MessageActions, MessageToolbar } from '@/components/ai-elements/message';
 import { TextMessageContent } from './MessageContent';

@@ -6,7 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupButton } from '@/components/ui/input-group';
 import { LayoutContainer } from '@/components/layout-container';
-import { useChatSearch } from '@/hooks/chat';
+import { useChatSearch } from '@/features/chat/hooks';
 
 export default function Chats() {
     const [limit, setLimit] = useState<number>(20);

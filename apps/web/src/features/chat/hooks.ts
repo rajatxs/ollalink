@@ -6,17 +6,9 @@ import { z } from 'zod';
 import { v4 as uuid } from 'uuid';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
-import { useMessagesByChatId } from './message';
-import type { IChat, SharedChat, ChatReportResponse, ChatReportPayload } from '@/types/chat';
+import { useMessagesByChatId } from '@/features/message/hooks';
+import type { IChat, SharedChat, ChatReportResponse, ChatReportPayload } from '@/features/chat/types';
 import type { IMessage } from '@/features/message/types';
-
-/** Payload for streaming a chat */
-interface IStreamChatPayload {
-    chatId: string;
-    model: string;
-    content: string;
-    onChunk(chunk: Record<string, any>): void;
-}
 
 /**
  * Fetches a chat by ID
@@ -220,7 +212,6 @@ export function useChatActivity(chatId: string, isNewChat: boolean = true) {
         },
     });
 
-    
     /**
      * Pushes a new message to the chat history
      * @param newMessage The new message to add
@@ -249,48 +240,6 @@ export function useChatActivity(chatId: string, isNewChat: boolean = true) {
         sendMessage,
         stop,
     };
-}
-
-/**
- * Streams a chat by ID
- * @returns React Query mutation for streaming chat messages
- */
-export function useStreamChat() {
-    return useMutation({
-        async mutationFn(data: IStreamChatPayload) {
-            const url = `${config.serverUrl}/api/v1/chat/${data.chatId}/messages`;
-            const res = await fetch(url, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ modelId: data.model, content: data.content }),
-            });
-
-            if (res.body) {
-                // Read the response body
-                const reader = res.body.getReader();
-                const decoder = new TextDecoder();
-                let buffer = '';
-
-                while (true) {
-                    const { done, value } = await reader.read();
-                    if (done) break;
-
-                    // Append to buffer
-                    buffer += decoder.decode(value, { stream: true });
-                    const parts = buffer.split('\n\n');
-                    buffer = parts.pop() || '';
-
-                    // Process each chunk
-                    for (const part of parts) {
-                        if (!part.startsWith('data:')) continue;
-                        const json = JSON.parse(part.replace('data:', '').trim());
-                        data.onChunk(json); // push chunk to React state
-                    }
-                }
-            }
-        },
-    });
 }
 
 /**

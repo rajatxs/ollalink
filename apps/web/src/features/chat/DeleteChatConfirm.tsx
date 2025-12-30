@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-import { useDeleteChat } from '@/hooks/chat';
+import { useDeleteChat } from '@/features/chat/hooks';
 
 type DeleteChatConfirmDialogProps = {
     id: string;

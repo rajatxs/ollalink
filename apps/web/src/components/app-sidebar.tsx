@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/sidebar';
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 import { ReferenceIcon } from '@/components/icons/reference';
-import { useChats } from '@/hooks/chat';
+import { useChats } from '@/features/chat/hooks';
 
 type NavItem = {
     key: string;

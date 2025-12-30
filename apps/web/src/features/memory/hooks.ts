@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { axios } from '@/lib/axios';
-import type { Memory, MemoryCreateParams, MemoryDeleteResponse } from '@/types/memory';
+import type { Memory, MemoryCreateParams, MemoryDeleteResponse } from './types';
 
 /** Hook to manage memory data fetching and caching */
 export function useMemories() {

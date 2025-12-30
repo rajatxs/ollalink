@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router';
 import { MessageCircleX } from 'lucide-react';
 import { SignedIn, SignedOut } from '@clerk/clerk-react';
 import { LayoutContainer, PreviewLayoutContainer } from '@/components/layout-container';
-import { useSharedChat } from '@/hooks/chat';
+import { useSharedChat } from '@/features/chat/hooks';
 import { MessageList } from '@/features/message/MessageList';
 import { MessageBlock, MessageBlockSkeleton } from '@/features/message/MessageBlock';
 import { Alert, AlertTitle } from '@/components/ui/alert';

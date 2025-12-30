@@ -1,22 +1,16 @@
-import { useEffect, useState, useMemo, Fragment } from 'react';
+import { useEffect, useState, Fragment } from 'react';
 import { useParams, useNavigate, NavLink } from 'react-router';
-import { z } from 'zod';
-import { v4 as uuid } from 'uuid';
-import { useChat } from '@ai-sdk/react';
-import { DefaultChatTransport } from 'ai';
 import { Ellipsis, SquarePen, Pencil, MessageCircleOff, Share, Earth, Flag, Trash } from 'lucide-react';
 import { PromptField } from '@/components/prompt-field';
 import { LayoutContainer } from '@/components/layout-container';
 import { Button } from '@/components/ui/button';
-import config from '@/lib/config';
 import { MessageBlock, MessageBlockSkeleton } from '@/features/message/MessageBlock';
 import { MessageList } from '@/features/message/MessageList';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia } from '@/components/ui/empty';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useChatStore } from '@/store/chat';
-import { useChatInfo } from '@/hooks/chat';
-import { useMessagesByChatId } from '@/hooks/message';
+import { useChatActivity } from '@/hooks/chat';
 import { ShareChatDialog } from '@/features/chat/ShareChatDialog';
 import { RenameChatDialog } from '@/features/chat/RenameChatDialog';
 import { ReportChatDialog } from '@/features/chat/ReportChatDialog';
@@ -32,39 +26,10 @@ export default function Chat() {
     const [isRenameDialogOpen, setIsRenameDialogOpen] = useState<boolean>(false);
     const [isReportDialogOpen, setIsReportDialogOpen] = useState<boolean>(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
-    const { data: chatInfo, isLoading: isChatInfoLoading } = useChatInfo(chatId, !isNewChat);
-    const { data: messageHistory, isLoading: isMessageHistoryLoading } = useMessagesByChatId(chatId, !isNewChat);
-    const { messages, setMessages, sendMessage, status, stop } = useChat({
-        messages: messageHistory,
-        generateId() {
-            return uuid();
-        },
-        messageMetadataSchema: z.object({
-            modelId: z.string().default(chatStore.selectedModelId),
-            tokenCount: z.number().default(0),
-            createdAt: z.string().default(new Date().toISOString()),
-        }),
-
-        transport: new DefaultChatTransport({
-            // only send the last message to the server:
-            prepareSendMessagesRequest({ messages }) {
-                const lastMessage = messages[messages.length - 1];
-                return {
-                    api: `${config.serverUrl}/api/v1/chat/${chatId}/messages`,
-                    body: { message: lastMessage },
-                };
-            },
-        }),
-    });
+    const { isLoading, info, messages, sendMessage, status, stop } = useChatActivity(chatId, isNewChat);
+    const isPublic = info ? info.isPublic : false;
     let contentView: React.ReactNode;
     let chatTitle: string;
-
-    const isChatPublic = useMemo(
-        function () {
-            return chatInfo ? chatInfo.isPublic : false;
-        },
-        [chatInfo],
-    );
 
     async function handleSendMessage(model: string, prompt: string) {
         await sendMessage({
@@ -81,6 +46,26 @@ export default function Chat() {
         navigate('/', { replace: true });
     }
 
+    useEffect(
+        function () {
+            if (chatStore.initialPrompt.length > 0) {
+                setIsNewChat(true);
+                sendMessage({
+                    text: chatStore.initialPrompt,
+                    metadata: {
+                        modelId: chatStore.selectedModelId,
+                        tokenCount: 0,
+                        createdAt: new Date(),
+                    },
+                });
+                chatStore.setInitialPrompt('');
+            } else {
+                setIsNewChat(false);
+            }
+        },
+        [chatId],
+    );
+
     const toolbarView = (
         <Fragment>
             <Tooltip>
@@ -96,14 +81,14 @@ export default function Chat() {
                 </TooltipContent>
             </Tooltip>
 
-            <Button variant={isChatPublic ? 'default' : 'outline'} disabled={isChatInfoLoading} className="hidden md:flex" onClick={() => setIsShareDialogOpen(true)}>
-                {isChatPublic ? <Earth /> : <Share />}
-                <span>{isChatPublic ? 'Public' : 'Share'}</span>
+            <Button variant={isPublic ? 'default' : 'outline'} disabled={isLoading} className="hidden md:flex" onClick={() => setIsShareDialogOpen(true)}>
+                {isPublic ? <Earth /> : <Share />}
+                <span>{isPublic ? 'Public' : 'Share'}</span>
             </Button>
 
             <DropdownMenu>
                 <Tooltip>
-                    <TooltipTrigger asChild disabled={isChatInfoLoading || isChatInfoLoading}>
+                    <TooltipTrigger asChild disabled={isLoading || isLoading}>
                         <DropdownMenuTrigger asChild>
                             <Button variant="outline">
                                 <Ellipsis />
@@ -143,7 +128,7 @@ export default function Chat() {
         </Fragment>
     );
 
-    if (isChatInfoLoading) {
+    if (isLoading) {
         chatTitle = 'Chat';
         contentView = (
             <MessageList>
@@ -155,8 +140,8 @@ export default function Chat() {
                 <MessageBlockSkeleton role="assistant" />
             </MessageList>
         );
-    } else if (chatInfo) {
-        chatTitle = chatInfo.name;
+    } else if (info) {
+        chatTitle = info.name;
         contentView = (
             <Fragment>
                 <MessageList>
@@ -185,40 +170,11 @@ export default function Chat() {
         );
     }
 
-    useEffect(
-        function () {
-            if (chatStore.initialPrompt.length > 0) {
-                setIsNewChat(true);
-                sendMessage({
-                    text: chatStore.initialPrompt,
-                    metadata: {
-                        modelId: chatStore.selectedModelId,
-                        tokenCount: 0,
-                        createdAt: new Date(),
-                    },
-                });
-                chatStore.setInitialPrompt('');
-            } else {
-                setIsNewChat(false);
-            }
-        },
-        [chatId],
-    );
-
-    useEffect(
-        function () {
-            if (Array.isArray(messageHistory)) {
-                setMessages(messageHistory as IMessage[]);
-            }
-        },
-        [messageHistory],
-    );
-
     return (
-        <LayoutContainer title={chatTitle} toolbar={chatInfo && toolbarView}>
+        <LayoutContainer title={chatTitle} toolbar={info && toolbarView}>
             {/* Dialogs */}
-            <ShareChatDialog open={isShareDialogOpen} id={chatId} isPublic={chatInfo ? chatInfo.isPublic : false} onOpenChange={setIsShareDialogOpen} />
-            <RenameChatDialog open={isRenameDialogOpen} id={chatId} initialName={chatInfo ? chatInfo.name : ''} onOpenChange={setIsRenameDialogOpen} />
+            <ShareChatDialog open={isShareDialogOpen} id={chatId} isPublic={info ? info.isPublic : false} onOpenChange={setIsShareDialogOpen} />
+            <RenameChatDialog open={isRenameDialogOpen} id={chatId} initialName={info ? info.name : ''} onOpenChange={setIsRenameDialogOpen} />
             <ReportChatDialog open={isReportDialogOpen} id={chatId} onOpenChange={setIsReportDialogOpen} />
             <DeleteChatConfirmDialog open={isDeleteDialogOpen} id={chatId} onOpenChange={setIsDeleteDialogOpen} onDelete={handleDelete} />
 
@@ -227,7 +183,7 @@ export default function Chat() {
 
             <footer className="shrink-0 p-4 border-t bg-transparent">
                 <div className="max-w-2xl mx-auto">
-                    <PromptField disabled={!chatInfo} processing={status === 'streaming'} onSend={handleSendMessage} onStop={stop} />
+                    <PromptField disabled={!info} processing={status === 'streaming'} onSend={handleSendMessage} onStop={stop} />
                 </div>
             </footer>
         </LayoutContainer>

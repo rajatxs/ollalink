@@ -1,7 +1,14 @@
+import { useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { axios } from '@/lib/axios';
 import config from '@/lib/config';
+import { z } from 'zod';
+import { v4 as uuid } from 'uuid';
+import { useChat } from '@ai-sdk/react';
+import { DefaultChatTransport } from 'ai';
+import { useMessagesByChatId } from './message';
 import type { IChat, SharedChat, ChatReportResponse, ChatReportPayload } from '@/types/chat';
+import type { IMessage } from '@/features/message/types';
 
 /** Payload for streaming a chat */
 interface IStreamChatPayload {
@@ -84,6 +91,64 @@ export function useCreateChat() {
             return chat;
         },
     });
+}
+
+export function useChatActivity(chatId: string, isNewChat: boolean = true) {
+    const queryClient = useQueryClient();
+    const { data: info, isLoading: isInfoLoading } = useChatInfo(chatId, true);
+    const { data: history, isLoading: isHistoryLoading } = useMessagesByChatId(chatId, !isNewChat);
+
+    const { messages, setMessages, sendMessage, status, stop } = useChat({
+        messages: history,
+        generateId() {
+            return uuid();
+        },
+        messageMetadataSchema: z.object({
+            modelId: z.string().default(''),
+            tokenCount: z.number().default(0),
+            createdAt: z.string().default(new Date().toISOString()),
+        }),
+
+        transport: new DefaultChatTransport({
+            // only send the last message to the server:
+            prepareSendMessagesRequest({ messages }) {
+                const lastMessage = messages[messages.length - 1];
+                pushNewMessage(lastMessage as IMessage);
+                return {
+                    api: `${config.serverUrl}/api/v1/chat/${chatId}/messages`,
+                    body: { message: lastMessage },
+                };
+            },
+        }),
+
+        onFinish({ message }) {
+            pushNewMessage(message);
+        },
+    });
+
+    function pushNewMessage(newMessage: IMessage) {
+        queryClient.setQueryData([chatId, 'messages'], function (old: IMessage[] | undefined) {
+            return Array.isArray(old) ? [...old, newMessage] : old;
+        });
+    }
+
+    useEffect(
+        function () {
+            if (Array.isArray(history)) {
+                setMessages(history);
+            }
+        },
+        [history],
+    );
+
+    return {
+        info,
+        isLoading: isInfoLoading || isHistoryLoading,
+        messages,
+        status,
+        sendMessage,
+        stop,
+    };
 }
 
 /** Streams a chat by ID */

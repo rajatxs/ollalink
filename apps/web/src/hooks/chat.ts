@@ -12,7 +12,7 @@ interface IStreamChatPayload {
 }
 
 /** Fetches a chat by ID */
-export function useChat(id: string, enabled: boolean = true) {
+export function useChatInfo(id: string, enabled: boolean = true) {
     return useQuery({
         enabled,
         queryKey: ['chat', id],

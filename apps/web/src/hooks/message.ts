@@ -4,8 +4,9 @@ import { useAuth } from '@clerk/clerk-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { axios } from '@/lib/axios';
 import config from '@/lib/config';
-import mockMessages from '@/data/messages';
-import type { IMessage, MessageStreamEvent, MessageStreamChunk } from '@/types/message';
+import mockMessages from '@/data/messages_1';
+import type { MessageStreamEvent, MessageStreamChunk } from '@/types/message';
+import type { IMessage } from '@/features/message/types';
 
 /** Payload for streaming a message */
 export interface IStreamMessagePayload {
@@ -50,7 +51,7 @@ export function useMessagesByChatId(chatId: string, enabled: boolean = true) {
 export function useMessageActivity(chatId: string, isNewChat: boolean = false) {
     const streamMessage = useStreamMessage();
     const queryClient = useQueryClient();
-    const [messages, setMessages] = useState<IMessage[]>([]);
+    const [messages, setMessages] = useState<any[]>([]);
     // const [messages, setMessages] = useState<IMessage[]>(mockMessages as any);
     const [isProcessing, setIsProcessing] = useState(false);
     const { userId = '' } = useAuth();

@@ -3,10 +3,10 @@ import { z } from 'zod';
 import { v4 as uuid } from 'uuid';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
-import { Conversation, ConversationContent, ConversationScrollButton } from '@/components/ai-elements/conversation';
 import { PreviewLayoutContainer } from '@/components/layout-container';
 import { PromptField } from '@/components/prompt-field';
 import { MessageBlock } from '@/features/message/MessageBlock';
+import { MessageList } from '@/features/message/MessageList';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
 import { useCreateChat } from '@/hooks/chat';
@@ -73,15 +73,12 @@ export default function PreviewPage() {
 
     if (messages.length > 0) {
         contentView = (
-            <Conversation className="grow overflow-y-auto w-full">
-                <ConversationContent className="m-0 w-full max-w-2xl mx-auto">
-                    {messages.map(function (message, messageIndex) {
-                        const isLastMessage = messageIndex === messages.length - 1;
-                        return <MessageBlock key={message.id} loading={isLastMessage && status === 'streaming'} message={message as IMessage} />;
-                    })}
-                </ConversationContent>
-                <ConversationScrollButton />
-            </Conversation>
+            <MessageList loading={false}>
+                {messages.map(function (message, messageIndex) {
+                    const isLastMessage = messageIndex === messages.length - 1;
+                    return <MessageBlock key={message.id} loading={isLastMessage && status === 'streaming'} message={message as IMessage} />;
+                })}
+            </MessageList>
         );
     } else {
         contentView = (

@@ -14,7 +14,7 @@ export default function Home() {
     const createChat = useCreateChat();
     const refGreetingMessage = useRef<string>(getRandomGreetingMessage());
 
-    async function handleSendMessage(model: string, prompt: string) {
+    async function handleSendMessage(_: string, prompt: string) {
         try {
             chatStore.setInitialPrompt(prompt);
             const chat = await createChat.mutateAsync({ prompt });
@@ -39,7 +39,7 @@ export default function Home() {
             </main>
             <footer className="shrink-0 p-4 border-t bg-transparent">
                 <div className="max-w-2xl mx-auto">
-                    <PromptField disabled={createChat.isPending} processing={createChat.isPending} onSend={handleSendMessage} />
+                    <PromptField disabled={createChat.isPending} processing={createChat.isPending} onSend={handleSendMessage} onStop={function() {}} />
                 </div>
             </footer>
         </LayoutContainer>

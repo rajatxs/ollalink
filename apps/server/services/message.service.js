@@ -33,13 +33,48 @@ export default {
     },
 
     /**
+     * Retrieves a message by its ID from the database.
+     * @param {string} userId
+     * @param {string} chatId
+     * @param {string} id
+     * @returns {Promise<Message | null>}
+     */
+    async findById(userId, chatId, id) {
+        const sql = `SELECT * FROM ollalink_messages WHERE user_id = $1 AND chat_id = $2 AND id = $3;`;
+        const { rows } = await pg.ref().query(sql, [userId, chatId, id]);
+        const [first] = rows;
+        return first ? Message.parseRow(first) : null;
+    },
+
+    /**
      * Retrieves all messages for a chat from the database.
+     * @param {string} userId
      * @param {string} chatId
      * @param {number} limit - Number of messages to retrieve (default: 20)
      * @returns {Promise<Message[]>}
      */
-    async findByChatId(chatId, limit = 20) {
-        const sql = `SELECT * FROM ollalink_messages WHERE chat_id = $1 ORDER BY created_at DESC, position DESC LIMIT $2;`;
+    async findByChatId(userId, chatId, limit = 20) {
+        const sql = `
+        SELECT * FROM ollalink_messages 
+        WHERE user_id = $1 AND chat_id = $2 
+        ORDER BY created_at DESC, position DESC 
+        LIMIT $3;`;
+        const { rows } = await pg.ref().query(sql, [userId, chatId, limit]);
+        return rows.map(Message.parseRow);
+    },
+
+    /**
+     * Retrieves all public messages for a chat from the database.
+     * @param {string} chatId
+     * @param {number} limit - Number of messages to retrieve (default: 20)
+     * @returns {Promise<Message[]>}
+     */
+    async findPublicByChatId(chatId, limit = 20) {
+        const sql = `
+        SELECT * FROM ollalink_messages 
+        WHERE chat_id = $1 
+        ORDER BY created_at DESC, position DESC 
+        LIMIT $2;`;
         const { rows } = await pg.ref().query(sql, [chatId, limit]);
         return rows.map(Message.parseRow);
     },

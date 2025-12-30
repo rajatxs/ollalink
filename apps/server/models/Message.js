@@ -1,9 +1,108 @@
 import { parseString, parseDate, parseNumber, parseObject, parseArray } from '../lib/common.js';
 
 /**
- * Message model representing a chat message
+ * @typedef MessageMetadata
+ * @property {string} modelId - ID of the model used for this message
+ * @property {number} tokenCount - Number of tokens in this message
+ * @property {Date} createdAt - When this message was created
  */
+
 export class Message {
+    /**
+     * UUID of the message - maps to "id" column in ollalink_messages table
+     * @type {string}
+     */
+    id = '';
+
+    /**
+     * Role of the message sender - maps to "role" column in ollalink_messages table
+     * @type {'system'|'user'|'assistant'|'tool'|'data'}
+     */
+    role = 'user';
+
+    /**
+     * Metadata for the message
+     * @type {MessageMetadata}
+     */
+    metadata = {
+        // Model ID - maps to "model_id" column in ollalink_messages table
+        modelId: '',
+
+        // Token count - maps to "token_count" column in ollalink_messages table
+        tokenCount: 0,
+
+        // Created at - maps to "created_at" column in ollalink_messages table
+        createdAt: new Date(),
+    };
+
+    /**
+     * Message parts - maps to "parts" column in ollalink_messages table
+     * @type {Array<Record<string, any>>}
+     */
+    parts = [];
+
+    /**
+     * Parse a database row into a Message object
+     * @param {Object} row - Database row object
+     * @returns {Message} Parsed message object
+     */
+    static parseRow(row) {
+        const message = new Message();
+
+        message.id = parseString(row.id);
+        message.role = parseString(row.role, 'user');
+        message.metadata.modelId = parseString(row.model_id, '');
+        message.metadata.tokenCount = parseNumber(row.token_count, 0);
+        message.metadata.createdAt = parseDate(row.created_at, new Date());
+        message.parts = parseArray(row.parts, []);
+        return message;
+    }
+
+    /**
+     * Parse a UI message object into a Message object
+     * @param {Object} data - UI message object
+     * @returns {Message} Parsed message object
+     */
+    static parseUIMessage(data) {
+        const message = new Message();
+        message.id = parseString(data.id);
+        message.role = parseString(data.role, 'user');
+
+        if (data.metadata) {
+            message.metadata.modelId = parseString(data.metadata.modelId, '');
+            message.metadata.tokenCount = parseNumber(data.metadata.tokenCount, 0);
+            message.metadata.createdAt = parseDate(data.metadata.createdAt, new Date());
+        }
+        message.parts = parseArray(data.parts, []);
+        return message;
+    }
+
+    /**
+     * Convert the message to a plain object
+     * @returns {Object} Plain object representation
+     */
+    toObject() {
+        return {
+            id: this.id,
+            role: this.role,
+            metadata: this.metadata,
+            parts: this.parts,
+        };
+    }
+
+    /**
+     * Convert the message to JSON
+     * @returns {Object} JSON representation
+     */
+    toJSON() {
+        return this.toObject();
+    }
+}
+
+/**
+ * MessageDetail model representing a full chat message
+ */
+export class MessageDetail {
     /**
      * UUID of the message - maps to "id" column in ollalink_messages table
      * @type {string}
@@ -88,10 +187,10 @@ export class Message {
     /**
      * Parse a database row to a message
      * @param {object} row
-     * @returns {Message}
+     * @returns {MessageDetail}
      */
     static parseRow(row) {
-        const message = new Message();
+        const message = new MessageDetail();
 
         message.id = parseString(row.id);
         message.modelId = parseString(row.model_id);
@@ -113,7 +212,7 @@ export class Message {
 
     /**
      * Extract text content from user or assistant message
-     * @param {Message} instance
+     * @param {MessageDetail} instance
      * @param {string|null} fallback
      * @returns {string}
      */

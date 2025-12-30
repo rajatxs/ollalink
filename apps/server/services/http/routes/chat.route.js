@@ -66,14 +66,10 @@ export default function chatApiRoutes_v1(instance, options, done) {
             try {
                 const userId = request.requestContext.get('userId');
                 const chatId = String(request.params.chatId);
-                const chat = await chatService.get(chatId);
+                const chat = await chatService.findById(userId, chatId);
 
                 if (chat) {
-                    if (chat.userId === userId) {
-                        return reply.status(200).send(chat);
-                    } else {
-                        return reply.status(403).send({ error: 'You do not have permission to access this chat' });
-                    }
+                    return reply.status(200).send(chat);
                 } else {
                     return reply.status(404).send({ error: 'Chat not found' });
                 }

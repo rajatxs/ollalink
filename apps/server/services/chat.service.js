@@ -15,6 +15,19 @@ export default {
     },
 
     /**
+     * Retrieves a chat by userId and ID from the database.
+     * @param {string} userId
+     * @param {string} id
+     * @returns {Promise<Chat | null>}
+     */
+    async findById(userId, id) {
+        const sql = `SELECT * FROM ollalink_chats WHERE user_id = $1 AND id = $2;`;
+        const { rows } = await pg.ref().query(sql, [userId, id]);
+        const [first] = rows;
+        return first ? Chat.parseRow(first) : null;
+    },
+
+    /**
      * Retrieves a public chat by its ID from the database.
      * @param {string} id
      * @returns {Promise<Chat | null>}

@@ -3,7 +3,6 @@ import { streamText, convertToModelMessages, validateUIMessages } from 'ai';
 import { createOllama } from 'ai-sdk-ollama';
 import config from '../../../lib/config.js';
 import { extractMessageContent } from '../../../lib/message.js';
-import { Message } from '../../../models/Message.js';
 
 import chatService from '../../chat.service.js';
 import messageService from '../../message.service.js';
@@ -143,7 +142,7 @@ export default function messageApiRoutes_v1(instance, options, done) {
                 const messages = [message];
                 const validatedMessages = await validateUIMessages({ messages });
 
-                messageService.create(message.id, {
+                const userMessagePromise = messageService.create(message.id, {
                     modelId: selectedModelId,
                     replyOf: null,
                     chatId,
@@ -193,18 +192,20 @@ export default function messageApiRoutes_v1(instance, options, done) {
                         },
                         originalMessages: messages,
                         onFinish({ responseMessage, finishReason }) {
-                            messageService.create(responseMessage.id, {
-                                modelId: selectedModelId,
-                                replyOf: message.id,
-                                chatId,
-                                userId,
-                                role: responseMessage.role,
-                                content: extractMessageContent(responseMessage, null),
-                                parts: responseMessage.parts,
-                                position: 1,
-                                tokenCount: responseMessage.metadata.tokenCount,
-                                finishReason: finishReason || null,
-                                metadata: {},
+                            userMessagePromise.then(function () {
+                                messageService.create(responseMessage.id, {
+                                    modelId: selectedModelId,
+                                    replyOf: message.id,
+                                    chatId,
+                                    userId,
+                                    role: responseMessage.role,
+                                    content: extractMessageContent(responseMessage, null),
+                                    parts: responseMessage.parts,
+                                    position: 1,
+                                    tokenCount: responseMessage.metadata.tokenCount,
+                                    finishReason: finishReason || null,
+                                    metadata: {},
+                                });
                             });
                         },
                     }),

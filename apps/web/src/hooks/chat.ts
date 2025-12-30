@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { axios } from '@/lib/axios';
 import config from '@/lib/config';
@@ -18,7 +18,12 @@ interface IStreamChatPayload {
     onChunk(chunk: Record<string, any>): void;
 }
 
-/** Fetches a chat by ID */
+/**
+ * Fetches a chat by ID
+ * @param id The chat ID
+ * @param enabled Whether the query should be enabled
+ * @returns React Query hook for fetching chat info
+ */
 export function useChatInfo(id: string, enabled: boolean = true) {
     return useQuery({
         enabled,
@@ -33,7 +38,11 @@ export function useChatInfo(id: string, enabled: boolean = true) {
     });
 }
 
-/** Fetches a shared chat by ID */
+/**
+ * Fetches a shared chat by ID
+ * @param id The shared chat ID
+ * @returns React Query hook for fetching shared chat info
+ */
 export function useSharedChat(id: string) {
     return useQuery({
         queryKey: ['shared_chat', id],
@@ -52,6 +61,12 @@ export function useSharedChat(id: string) {
     });
 }
 
+/**
+ * Fetches a list of chats
+ * @param limit Number of chats to fetch
+ * @param page Page number for pagination
+ * @returns React Query hook for fetching chats
+ */
 export function useChats(limit: number = 20, page: number = 1) {
     return useQuery({
         queryKey: ['chats'],
@@ -64,6 +79,13 @@ export function useChats(limit: number = 20, page: number = 1) {
     });
 }
 
+/**
+ * Searches for chats by text
+ * @param search Search text
+ * @param limit Number of chats to fetch
+ * @param page Page number for pagination
+ * @returns React Query hook for searching chats
+ */
 export function useChatSearch(search: string = '', limit: number = 20, page: number = 1) {
     return useQuery({
         queryKey: ['chats_search'],
@@ -93,6 +115,78 @@ export function useCreateChat() {
     });
 }
 
+/**
+ * Provides anonymous chat functionality using AI SDK
+ * @returns Chat hooks including messages, status, and control functions
+ */
+export function useAnonymousChatActivity() {
+    const createChat = useCreateChat();
+    const refChatId = useRef<string>('');
+
+    const { messages, sendMessage, status, stop } = useChat({
+        messages: [],
+        generateId() {
+            return uuid();
+        },
+        messageMetadataSchema: z.object({
+            modelId: z.string().default(''),
+            tokenCount: z.number().default(0),
+            createdAt: z.string().default(new Date().toISOString()),
+        }),
+
+        transport: new DefaultChatTransport({
+            // only send the last message to the server:
+            prepareSendMessagesRequest({ messages }) {
+                const lastMessage = messages[messages.length - 1];
+                return {
+                    api: `${config.serverUrl}/api/v1/chat/${refChatId.current}/messages`,
+                    body: { message: lastMessage },
+                };
+            },
+        }),
+    });
+
+    /** Sends a message to the assistant */
+    async function handleSendMessage(model: string, prompt: string) {
+        try {
+            if (refChatId.current.length === 0) {
+                // Create a new chat
+                const newChat = await createChat.mutateAsync({ prompt });
+
+                if (newChat && newChat.id) {
+                    refChatId.current = newChat.id;
+                } else {
+                    refChatId.current = '';
+                }
+            }
+
+            await sendMessage({
+                text: prompt,
+                metadata: {
+                    modelId: model,
+                    tokenCount: 0,
+                    createdAt: new Date(),
+                },
+            });
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    return {
+        messages,
+        status,
+        sendMessage: handleSendMessage,
+        stop,
+    };
+}
+
+/**
+ * Provides chat activity functionality for authenticated users
+ * @param chatId The chat ID
+ * @param isNewChat Whether this is a new chat
+ * @returns Chat hooks including messages, status, and control functions
+ */
 export function useChatActivity(chatId: string, isNewChat: boolean = true) {
     const queryClient = useQueryClient();
     const { data: info, isLoading: isInfoLoading } = useChatInfo(chatId, true);
@@ -126,12 +220,18 @@ export function useChatActivity(chatId: string, isNewChat: boolean = true) {
         },
     });
 
+    
+    /**
+     * Pushes a new message to the chat history
+     * @param newMessage The new message to add
+     */
     function pushNewMessage(newMessage: IMessage) {
         queryClient.setQueryData([chatId, 'messages'], function (old: IMessage[] | undefined) {
             return Array.isArray(old) ? [...old, newMessage] : old;
         });
     }
 
+    /** Updates the message list when history changes */
     useEffect(
         function () {
             if (Array.isArray(history)) {
@@ -151,7 +251,10 @@ export function useChatActivity(chatId: string, isNewChat: boolean = true) {
     };
 }
 
-/** Streams a chat by ID */
+/**
+ * Streams a chat by ID
+ * @returns React Query mutation for streaming chat messages
+ */
 export function useStreamChat() {
     return useMutation({
         async mutationFn(data: IStreamChatPayload) {
@@ -190,7 +293,11 @@ export function useStreamChat() {
     });
 }
 
-/** Updates a chat by ID */
+/**
+ * Updates a chat by ID
+ * @param id The chat ID
+ * @returns React Query mutation for updating a chat
+ */
 export function useUpdateChat(id: string) {
     const queryClient = useQueryClient();
     return useMutation({
@@ -208,7 +315,11 @@ export function useUpdateChat(id: string) {
     });
 }
 
-/** Reports a chat by ID */
+/**
+ * Reports a chat by ID
+ * @param id The chat ID
+ * @returns React Query mutation for reporting a chat
+ */
 export function useReportChat(id: string) {
     return useMutation({
         async mutationFn(data: ChatReportPayload) {
@@ -223,6 +334,11 @@ export function useReportChat(id: string) {
     });
 }
 
+/**
+ * Updates the scope (public/private) of a chat
+ * @param id The chat ID
+ * @returns React Query mutation for updating chat scope
+ */
 export function useUpdateChatScope(id: string) {
     const queryClient = useQueryClient();
     return useMutation({
@@ -240,7 +356,11 @@ export function useUpdateChatScope(id: string) {
     });
 }
 
-/** Deletes a chat by ID */
+/**
+ * Deletes a chat by ID
+ * @param id The chat ID
+ * @returns React Query mutation for deleting a chat
+ */
 export function useDeleteChat(id: string) {
     const queryClient = useQueryClient();
 

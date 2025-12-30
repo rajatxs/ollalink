@@ -19,6 +19,7 @@ export interface IStreamMessagePayload {
 /**
  * Fetches messages for a specific chat by ID
  * @param chatId - The ID of the chat
+ * @param enabled - Whether the query should be enabled
  * @returns A query object containing the messages
  */
 export function useMessagesByChatId(chatId: string, enabled: boolean = true) {

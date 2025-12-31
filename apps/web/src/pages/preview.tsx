@@ -1,11 +1,11 @@
 import { useRef } from 'react';
 import { PreviewLayoutContainer } from '@/components/layout-container';
-import { PromptField } from '@/components/prompt-field';
 import { MessageBlock } from '@/features/message/MessageBlock';
 import { MessageList } from '@/features/message/MessageList';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
 import { useAnonymousChatActivity } from '@/features/chat/hooks';
+import { ChatInput } from '@/features/chat/ChatPrompt';
 import { getRandomGreetingMessage } from '@/features/message/utils';
 import { useChatStore } from '@/features/chat/store';
 import type { Message as IMessage } from '@/features/message/types';
@@ -46,8 +46,8 @@ export default function PreviewPage() {
             {contentView}
 
             <footer className="shrink-0 p-4 border-t bg-transparent">
-                <div className="max-w-2xl mx-auto">
-                    <PromptField processing={status === 'streaming'} onSend={sendMessage} onStop={stop} />
+                <div className="max-w-2xl px-3 mx-auto">
+                    <ChatInput status={status} onSubmit={sendMessage} onStop={stop} />
                 </div>
             </footer>
         </PreviewLayoutContainer>

@@ -1,11 +1,14 @@
-import { parseString, parseBoolean, parseNumber, parseDate } from '../lib/common.js';
+import { parseString, parseBoolean, parseNumber, parseDate, parseArray, parseObject } from '../lib/common.js';
 
 export class Model {
     id = '';
     isEnabled = true;
     name = '';
     family = '';
+    provider = '';
     size = NaN;
+    features = [];
+    settings = {};
     createdAt = new Date();
 
     /**
@@ -20,7 +23,10 @@ export class Model {
         model.isEnabled = parseBoolean(row.is_enabled);
         model.name = parseString(row.name);
         model.family = parseString(row.family);
+        model.provider = parseString(row.provider);
         model.size = parseNumber(row.size);
+        model.features = parseArray(row.features);
+        model.settings = parseObject(row.settings);
         model.createdAt = parseDate(row.created_at);
         return model;
     }

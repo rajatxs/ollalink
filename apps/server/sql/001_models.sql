@@ -8,9 +8,13 @@ BEGIN
         "is_enabled" BOOLEAN DEFAULT TRUE,
         "name" VARCHAR(30),
         "family" VARCHAR(30),
+        "provider" VARCHAR(30),
 
         -- Model parameter size in billions
         "size" NUMERIC(5, 2),
+
+        "features" JSONB DEFAULT '[]'::JSONB,
+        "settings" JSONB DEFAULT '{}'::JSOB,
 
         -- Timestamps
         "created_at" TIMESTAMP DEFAULT NOW()

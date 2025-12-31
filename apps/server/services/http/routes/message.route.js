@@ -126,6 +126,14 @@ export default function messageApiRoutes_v1(instance, options, done) {
             const chatId = request.params.chatId;
             const message = request.body.message;
             let userId = request.requestContext.get('userId');
+
+            /** @type {import('ai').SystemModelMessage[]} */
+            let systemMessages = [prompt.systemChatPrompt()];
+
+            /** @type {import('ai').UIMessage[]} */
+            let messages = [];
+
+            /** @type {string} */
             let selectedModelId;
 
             if (userId.length === 0) {
@@ -139,9 +147,28 @@ export default function messageApiRoutes_v1(instance, options, done) {
             }
 
             try {
-                const messages = [message];
-                const validatedMessages = await validateUIMessages({ messages });
+                // Fetch existing chat history
+                const history = await messageService.findPublicByChatId(chatId);
 
+                if (history.length > 0) {
+                    messages.push(...history.reverse());
+                }
+
+                // Add the new message
+                messages.push(message);
+
+                // Push system memory prompt if user is authenticated
+                if (userId) {
+                    // Load user's memory content
+                    const memory = await memoryService.getCombinedRawContentByUser(userId);
+
+                    // Push memory prompt if memory exists
+                    if (memory.length > 0) {
+                        systemMessages.push(prompt.systemChatMemoryPrompt(memory));
+                    }
+                }
+
+                const validatedMessages = await validateUIMessages({ messages });
                 const userMessagePromise = messageService.create(message.id, {
                     modelId: selectedModelId,
                     replyOf: null,
@@ -165,6 +192,7 @@ export default function messageApiRoutes_v1(instance, options, done) {
 
                 const result = streamText({
                     model: ollama(selectedModelId),
+                    system: systemMessages,
                     messages: await convertToModelMessages(validatedMessages),
                 });
 
@@ -207,6 +235,8 @@ export default function messageApiRoutes_v1(instance, options, done) {
                                     metadata: {},
                                 });
                             });
+
+                            messages = [];
                         },
                     }),
                 );

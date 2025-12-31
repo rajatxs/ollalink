@@ -9,6 +9,12 @@ export interface IChat {
     createdAt: Date;
 }
 
+export interface IChatSubmitData {
+    modelId: string;
+    text: string;
+    isThinking: boolean;
+}
+
 export interface SharedChat extends Omit<IChat, 'isPinned' | 'isPublic'> {
     messages: IMessage[];
 }

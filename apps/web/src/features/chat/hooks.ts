@@ -7,7 +7,7 @@ import { v4 as uuid } from 'uuid';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport } from 'ai';
 import { useMessagesByChatId } from '@/features/message/hooks';
-import type { IChat, SharedChat, ChatReportResponse, ChatReportPayload } from '@/features/chat/types';
+import type { IChat, IChatSubmitData, SharedChat, ChatReportResponse, ChatReportPayload } from '@/features/chat/types';
 import type { IMessage } from '@/features/message/types';
 
 /**
@@ -139,11 +139,11 @@ export function useAnonymousChatActivity() {
     });
 
     /** Sends a message to the assistant */
-    async function handleSendMessage(model: string, prompt: string) {
+    async function handleSendMessage(data: IChatSubmitData) {
         try {
             if (refChatId.current.length === 0) {
                 // Create a new chat
-                const newChat = await createChat.mutateAsync({ prompt });
+                const newChat = await createChat.mutateAsync({ prompt: data.text });
 
                 if (newChat && newChat.id) {
                     refChatId.current = newChat.id;
@@ -153,9 +153,9 @@ export function useAnonymousChatActivity() {
             }
 
             await sendMessage({
-                text: prompt,
+                text: data.text,
                 metadata: {
-                    modelId: model,
+                    modelId: data.modelId,
                     tokenCount: 0,
                     createdAt: new Date(),
                 },

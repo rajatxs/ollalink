@@ -30,7 +30,7 @@ export default {
      * @type {string}
      */
     get ollamaServerUrl() {
-        return process.env.OL_OLLAMA_SERVER_URL || 'http://127.0.0.1:11434';
+        return process.env.OL_OLLAMA_SERVER_URL || 'http://127.0.0.1:11434/api';
     },
 
     /**

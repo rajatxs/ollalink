@@ -111,6 +111,7 @@ export default function messageApiRoutes_v1(instance, options, done) {
                                 type: 'object',
                                 required: ['modelId'],
                                 properties: {
+                                    thinking: { type: 'boolean', default: false },
                                     modelId: { type: 'string', minLength: 2, maxLength: 100 },
                                     tokenCount: { type: 'number', default: 0 },
                                     createdAt: { type: 'string', default: '' },
@@ -126,6 +127,9 @@ export default function messageApiRoutes_v1(instance, options, done) {
             const chatId = request.params.chatId;
             const message = request.body.message;
             let userId = request.requestContext.get('userId');
+
+            /** @type {boolean} */
+            const isThinking = message.metadata.thinking;
 
             /** @type {import('ai').SystemModelMessage[]} */
             let systemMessages = [prompt.systemChatPrompt()];
@@ -180,7 +184,9 @@ export default function messageApiRoutes_v1(instance, options, done) {
                     position: 0,
                     tokenCount: message.metadata.tokenCount,
                     finishReason: null,
-                    metadata: {},
+                    metadata: {
+                        thinking: isThinking,
+                    },
                 });
 
                 // Update the chat's last message timestamp
@@ -196,7 +202,7 @@ export default function messageApiRoutes_v1(instance, options, done) {
                     messages: await convertToModelMessages(validatedMessages),
                     providerOptions: {
                         ollama: {
-                            think: false,
+                            think: isThinking,
                         },
                     },
                 });
@@ -238,7 +244,9 @@ export default function messageApiRoutes_v1(instance, options, done) {
                                     position: 1,
                                     tokenCount: responseMessage.metadata.tokenCount,
                                     finishReason: finishReason || null,
-                                    metadata: {},
+                                    metadata: {
+                                        thinking: isThinking,
+                                    },
                                 });
                             });
 

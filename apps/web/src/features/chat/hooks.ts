@@ -121,6 +121,7 @@ export function useAnonymousChatActivity() {
             return uuid();
         },
         messageMetadataSchema: z.object({
+            thinking: z.boolean().default(false),
             modelId: z.string().default(''),
             tokenCount: z.number().default(0),
             createdAt: z.string().default(new Date().toISOString()),
@@ -155,6 +156,7 @@ export function useAnonymousChatActivity() {
             await sendMessage({
                 text: data.text,
                 metadata: {
+                    thinking: data.isThinking,
                     modelId: data.modelId,
                     tokenCount: 0,
                     createdAt: new Date(),
@@ -191,6 +193,7 @@ export function useChatActivity(chatId: string, isNewChat: boolean = true) {
             return uuid();
         },
         messageMetadataSchema: z.object({
+            thinking: z.boolean().default(false),
             modelId: z.string().default(''),
             tokenCount: z.number().default(0),
             createdAt: z.string().default(new Date().toISOString()),

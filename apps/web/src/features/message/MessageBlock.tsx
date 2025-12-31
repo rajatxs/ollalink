@@ -7,7 +7,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useModel } from '@/features/global/hooks';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
 import { Message, MessageAction, MessageActions, MessageToolbar } from '@/components/ai-elements/message';
-import { TextMessageContent } from './MessageContent';
+import { MessageContent as UIMessageContent, MessageResponse } from '@/components/ai-elements/message';
+import { Reasoning, ReasoningContent, ReasoningTrigger } from '@/components/ai-elements/reasoning';
 import type { IMessage, IMessageRole } from './types';
 
 interface IMessageBlockProps {
@@ -27,10 +28,13 @@ export function MessageBlock(props: IMessageBlockProps) {
         const itemKey = `${props.message.id}:${part.type}:${index}`;
 
         if (part.type === 'text') {
+            return <MessageResponse key={itemKey}>{part.text}</MessageResponse>;
+        } else if (part.type === 'reasoning') {
             return (
-                <Message key={itemKey} from={role}>
-                    <TextMessageContent content={part.text} />
-                </Message>
+                <Reasoning key={itemKey} defaultOpen={props.loading} isStreaming={props.loading} className="w-full">
+                    <ReasoningTrigger />
+                    <ReasoningContent>{part.text}</ReasoningContent>
+                </Reasoning>
             );
         } else {
             return null;
@@ -103,32 +107,38 @@ export function MessageBlock(props: IMessageBlockProps) {
     );
 
     if (role === 'user') {
-        return itemsView;
+        return (
+            <Message from={props.message.role}>
+                <UIMessageContent className="text-base">{itemsView}</UIMessageContent>
+            </Message>
+        );
     } else {
         return (
             <div className="relative">
                 <Tooltip>
-                    <TooltipTrigger className="float-start -mt-2">
+                    <TooltipTrigger className="float-start">
                         <AssistantMessageAvatar model={modelId} loading={props.loading} className="shrink-0 size-10" iconClassName="size-5" />
                     </TooltipTrigger>
                     <MessageModelTooltipContent modelId={modelId} />
                 </Tooltip>
 
                 <div className="ml-12">
-                    {itemsView}
-                    <MessageToolbar className={clsx(props.loading ? 'hidden' : 'flex')}>
-                        <MessageActions className="gap-2">
-                            <MessageAction variant="outline" label="Copy" tooltip="Copy" disabled={isCopied} onClick={handleCopy}>
-                                {isCopied ? <Check /> : <Copy />}
-                            </MessageAction>
-                            <MessageAction variant="outline" label="Download" tooltip="Download" disabled={isDownloading} onClick={handleDownload}>
-                                <Download />
-                            </MessageAction>
-                            <MessageAction variant={isSpeaking ? 'destructive' : 'outline'} label="Listen" tooltip={isSpeaking ? 'Stop' : 'Listen'} onClick={handleListen}>
-                                {isSpeaking ? <Pause /> : <Volume2 />}
-                            </MessageAction>
-                        </MessageActions>
-                    </MessageToolbar>
+                    <Message from={props.message.role}>
+                        <UIMessageContent className="text-base">{itemsView}</UIMessageContent>
+                        <MessageToolbar className={clsx(props.loading ? 'hidden' : 'flex')}>
+                            <MessageActions className="gap-2">
+                                <MessageAction variant="outline" label="Copy" tooltip="Copy" disabled={isCopied} onClick={handleCopy}>
+                                    {isCopied ? <Check /> : <Copy />}
+                                </MessageAction>
+                                <MessageAction variant="outline" label="Download" tooltip="Download" disabled={isDownloading} onClick={handleDownload}>
+                                    <Download />
+                                </MessageAction>
+                                <MessageAction variant={isSpeaking ? 'destructive' : 'outline'} label="Listen" tooltip={isSpeaking ? 'Stop' : 'Listen'} onClick={handleListen}>
+                                    {isSpeaking ? <Pause /> : <Volume2 />}
+                                </MessageAction>
+                            </MessageActions>
+                        </MessageToolbar>
+                    </Message>
                 </div>
             </div>
         );

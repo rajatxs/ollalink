@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router';
-import { Search, MessageCircle, SquarePen, Brain, Earth } from 'lucide-react';
+import { Search, MessageCircle, SquarePen, Brain, Earth, Menu } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -42,7 +42,7 @@ const navItems: NavItem[] = [
         key: 'memory',
         label: 'Memory',
         path: '/memory',
-        icon: Brain,
+        icon: Menu,
     },
 ];
 

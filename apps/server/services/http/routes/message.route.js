@@ -1,6 +1,6 @@
 import { v4 as uuid } from 'uuid';
 import { streamText, convertToModelMessages, validateUIMessages } from 'ai';
-import { createOllama } from 'ai-sdk-ollama';
+import { createOllama } from 'ollama-ai-provider-v2';
 import config from '../../../lib/config.js';
 import { extractMessageContent } from '../../../lib/message.js';
 
@@ -194,6 +194,11 @@ export default function messageApiRoutes_v1(instance, options, done) {
                     model: ollama(selectedModelId),
                     system: systemMessages,
                     messages: await convertToModelMessages(validatedMessages),
+                    providerOptions: {
+                        ollama: {
+                            think: false,
+                        },
+                    },
                 });
 
                 // Necessary headers for the Vercel AI Client to recognize the stream
@@ -202,6 +207,7 @@ export default function messageApiRoutes_v1(instance, options, done) {
 
                 return reply.status(201).send(
                     result.toUIMessageStreamResponse({
+                        sendReasoning: true,
                         generateMessageId() {
                             const newId = uuid();
                             return newId;

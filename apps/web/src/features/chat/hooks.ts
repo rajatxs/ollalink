@@ -185,6 +185,7 @@ export function useChatActivity(chatId: string, isNewChat: boolean = true) {
     const { data: history, isLoading: isHistoryLoading } = useMessagesByChatId(chatId, !isNewChat);
 
     const { messages, setMessages, sendMessage, status, stop } = useChat({
+        id: chatId,
         messages: history,
         generateId() {
             return uuid();
@@ -197,11 +198,12 @@ export function useChatActivity(chatId: string, isNewChat: boolean = true) {
 
         transport: new DefaultChatTransport({
             // only send the last message to the server:
-            prepareSendMessagesRequest({ messages }) {
+            prepareSendMessagesRequest({ id, messages }) {
                 const lastMessage = messages[messages.length - 1];
                 pushNewMessage(lastMessage as IMessage);
+                updateChatOrder();
                 return {
-                    api: `${config.serverUrl}/api/v1/chat/${chatId}/messages`,
+                    api: `${config.serverUrl}/api/v1/chat/${id}/messages`,
                     body: { message: lastMessage },
                 };
             },
@@ -212,10 +214,19 @@ export function useChatActivity(chatId: string, isNewChat: boolean = true) {
         },
     });
 
-    /**
-     * Pushes a new message to the chat history
-     * @param newMessage The new message to add
-     */
+    /** Updates the order of chats to move the current chat to the top */
+    function updateChatOrder() {
+        queryClient.setQueryData(['chats'], function (old: IChat[] | undefined) {
+            if (Array.isArray(old)) {
+                const chat = old.find((_chat) => _chat.id === chatId);
+                return chat ? [chat, ...old.filter((_chat) => _chat.id !== chatId)] : old;
+            } else {
+                return old;
+            }
+        });
+    }
+
+    /** Pushes a new message to the chat history */
     function pushNewMessage(newMessage: IMessage) {
         queryClient.setQueryData([chatId, 'messages'], function (old: IMessage[] | undefined) {
             return Array.isArray(old) ? [...old, newMessage] : old;

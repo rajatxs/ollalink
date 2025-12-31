@@ -116,7 +116,7 @@ export function MessageBlock(props: IMessageBlockProps) {
         return (
             <div className="relative">
                 <Tooltip>
-                    <TooltipTrigger className="float-start">
+                    <TooltipTrigger className="float-start -mt-2">
                         <AssistantMessageAvatar model={modelId} loading={props.loading} className="shrink-0 size-10" iconClassName="size-5" />
                     </TooltipTrigger>
                     <MessageModelTooltipContent modelId={modelId} />

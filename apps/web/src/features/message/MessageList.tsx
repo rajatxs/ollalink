@@ -7,7 +7,7 @@ interface IMessageListProps {
 export function MessageList(props: IMessageListProps): React.ReactNode {
     return (
         <Conversation className="grow overflow-y-auto w-full">
-            <ConversationContent className="m-0 w-full max-w-2xl mx-auto">{props.children}</ConversationContent>
+            <ConversationContent className="m-0 w-full gap-5 max-w-2xl mx-auto">{props.children}</ConversationContent>
             <ConversationScrollButton />
         </Conversation>
     );

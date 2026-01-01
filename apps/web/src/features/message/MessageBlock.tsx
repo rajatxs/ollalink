@@ -5,7 +5,7 @@ import { Copy, Download, Check, Volume2, Pause } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useModel } from '@/features/global/hooks';
-import { AssistantMessageAvatar } from '@/components/message-avatar';
+import { AssistantMessageAvatar, UserMessageAvatar } from '@/components/message-avatar';
 import { Message, MessageAction, MessageActions, MessageToolbar } from '@/components/ai-elements/message';
 import { MessageContent as UIMessageContent, MessageResponse } from '@/components/ai-elements/message';
 import { Reasoning, ReasoningContent, ReasoningTrigger } from '@/components/ai-elements/reasoning';
@@ -28,10 +28,14 @@ export function MessageBlock(props: IMessageBlockProps) {
         const itemKey = `${props.message.id}:${part.type}:${index}`;
 
         if (part.type === 'text') {
-            return <MessageResponse key={itemKey}>{part.text}</MessageResponse>;
+            return (
+                <MessageResponse key={itemKey} className="app-message-response">
+                    {part.text}
+                </MessageResponse>
+            );
         } else if (part.type === 'reasoning') {
             return (
-                <Reasoning key={itemKey} defaultOpen={props.loading} isStreaming={props.loading} className="w-full">
+                <Reasoning key={itemKey} defaultOpen={false} isStreaming={props.loading} className="w-full mb-2">
                     <ReasoningTrigger />
                     <ReasoningContent>{part.text}</ReasoningContent>
                 </Reasoning>
@@ -41,6 +45,7 @@ export function MessageBlock(props: IMessageBlockProps) {
         }
     });
 
+    /** Returns the text content of the message */
     function getTextContent(): string {
         return props.message.parts
             .filter((part) => part.type === 'text')
@@ -48,11 +53,13 @@ export function MessageBlock(props: IMessageBlockProps) {
             .join('');
     }
 
+    /** Copies the text content of the message to the clipboard */
     function handleCopy() {
         copyToClipboard(getTextContent());
         setIsCopied(true);
     }
 
+    /** Downloads the text content of the message */
     function handleDownload() {
         try {
             setIsDownloading(true);
@@ -69,6 +76,7 @@ export function MessageBlock(props: IMessageBlockProps) {
         }
     }
 
+    /** Speaks the text content of the message */
     function handleListen() {
         let utterance: SpeechSynthesisUtterance | null;
 
@@ -95,6 +103,7 @@ export function MessageBlock(props: IMessageBlockProps) {
         }
     }
 
+    /** Sets the copied state to false after 10 seconds */
     useEffect(
         function () {
             if (isCopied) {
@@ -108,13 +117,21 @@ export function MessageBlock(props: IMessageBlockProps) {
 
     if (role === 'user') {
         return (
-            <Message from={props.message.role}>
-                <UIMessageContent className="text-base">{itemsView}</UIMessageContent>
-            </Message>
+            <div className="relative">
+                <div className="float-start">
+                    <UserMessageAvatar />
+                </div>
+
+                <div className="ml-12">
+                    <Message from={props.message.role}>
+                        <UIMessageContent className="text-base">{itemsView}</UIMessageContent>
+                    </Message>
+                </div>
+            </div>
         );
     } else {
         return (
-            <div className="relative">
+            <div className="relative mb-5">
                 <Tooltip>
                     <TooltipTrigger className="float-start -mt-2">
                         <AssistantMessageAvatar model={modelId} loading={props.loading} className="shrink-0 size-10" iconClassName="size-5" />
@@ -125,7 +142,7 @@ export function MessageBlock(props: IMessageBlockProps) {
                 <div className="ml-12">
                     <Message from={props.message.role}>
                         <UIMessageContent className="text-base">{itemsView}</UIMessageContent>
-                        <MessageToolbar className={clsx(props.loading ? 'hidden' : 'flex')}>
+                        <MessageToolbar className={clsx(props.loading ? 'hidden' : 'flex', 'mt-0')}>
                             <MessageActions className="gap-2">
                                 <MessageAction variant="outline" label="Copy" tooltip="Copy" disabled={isCopied} onClick={handleCopy}>
                                     {isCopied ? <Check /> : <Copy />}

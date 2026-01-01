@@ -1,12 +1,13 @@
 import { useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { LayoutContainer } from '@/components/layout-container';
-import { PromptField } from '@/components/prompt-field';
+import { ChatInput } from '@/features/chat/ChatPrompt';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
 import { getRandomGreetingMessage } from '@/features/message/utils';
 import { useChatStore } from '@/features/chat/store';
 import { useCreateChat } from '@/features/chat/hooks';
+import type { IChatSubmitData } from '@/features/chat/types';
 
 export default function Home() {
     const navigate = useNavigate();
@@ -14,10 +15,10 @@ export default function Home() {
     const createChat = useCreateChat();
     const refGreetingMessage = useRef<string>(getRandomGreetingMessage());
 
-    async function handleSendMessage(_: string, prompt: string) {
+    async function handleSendMessage(data: IChatSubmitData) {
         try {
-            chatStore.setInitialPrompt(prompt);
-            const chat = await createChat.mutateAsync({ prompt });
+            chatStore.setInitialChatSubmitData(data);
+            const chat = await createChat.mutateAsync({ prompt: data.text });
             navigate(`/chat/${chat.id}`);
         } catch (error) {
             console.error(error);
@@ -39,7 +40,7 @@ export default function Home() {
             </main>
             <footer className="shrink-0 p-4 border-t bg-transparent">
                 <div className="max-w-2xl mx-auto">
-                    <PromptField disabled={createChat.isPending} processing={createChat.isPending} onSend={handleSendMessage} onStop={function() {}} />
+                    <ChatInput status={'ready'} onSubmit={handleSendMessage} onStop={function () {}} />
                 </div>
             </footer>
         </LayoutContainer>

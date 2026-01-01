@@ -1,10 +1,10 @@
 import { useEffect, useState, Fragment } from 'react';
 import { useParams, useNavigate, NavLink } from 'react-router';
 import { Ellipsis, SquarePen, Pencil, MessageCircleOff, Share, Earth, Flag, Trash } from 'lucide-react';
-import { PromptField } from '@/components/prompt-field';
 import { LayoutContainer } from '@/components/layout-container';
 import { Button } from '@/components/ui/button';
 import { MessageBlock, MessageBlockSkeleton } from '@/features/message/MessageBlock';
+import { ChatInput } from '@/features/chat/ChatPrompt';
 import { MessageList } from '@/features/message/MessageList';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia } from '@/components/ui/empty';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
@@ -16,12 +16,15 @@ import { RenameChatDialog } from '@/features/chat/RenameChatDialog';
 import { ReportChatDialog } from '@/features/chat/ReportChatDialog';
 import { DeleteChatConfirmDialog } from '@/features/chat/DeleteChatConfirm';
 import type { IMessage } from '@/features/message/types';
+import type { IChatSubmitData } from '@/features/chat/types';
 
 export default function Chat() {
     const chatStore = useChatStore();
     const navigate = useNavigate();
     const { chatId = '' } = useParams();
-    const [isNewChat, setIsNewChat] = useState<boolean>(chatStore.initialPrompt.length > 0);
+    const initialSubmitData = chatStore.initialChatSubmitData;
+
+    const [isNewChat, setIsNewChat] = useState<boolean>(Boolean(initialSubmitData));
     const [isShareDialogOpen, setIsShareDialogOpen] = useState<boolean>(false);
     const [isRenameDialogOpen, setIsRenameDialogOpen] = useState<boolean>(false);
     const [isReportDialogOpen, setIsReportDialogOpen] = useState<boolean>(false);
@@ -31,11 +34,12 @@ export default function Chat() {
     let contentView: React.ReactNode;
     let chatTitle: string;
 
-    async function handleSendMessage(model: string, prompt: string) {
+    async function handleSendMessage(data: IChatSubmitData) {
         await sendMessage({
-            text: prompt,
+            text: data.text,
             metadata: {
-                modelId: model,
+                thinking: data.isThinking,
+                modelId: data.modelId,
                 tokenCount: 0,
                 createdAt: new Date(),
             },
@@ -48,17 +52,18 @@ export default function Chat() {
 
     useEffect(
         function () {
-            if (chatStore.initialPrompt.length > 0) {
+            if (initialSubmitData) {
                 setIsNewChat(true);
                 sendMessage({
-                    text: chatStore.initialPrompt,
+                    text: initialSubmitData.text,
                     metadata: {
-                        modelId: chatStore.selectedModelId,
+                        thinking: initialSubmitData.isThinking,
+                        modelId: initialSubmitData.modelId,
                         tokenCount: 0,
                         createdAt: new Date(),
                     },
                 });
-                chatStore.setInitialPrompt('');
+                chatStore.setInitialChatSubmitData(null);
             } else {
                 setIsNewChat(false);
             }
@@ -183,7 +188,7 @@ export default function Chat() {
 
             <footer className="shrink-0 p-4 border-t bg-transparent">
                 <div className="max-w-2xl mx-auto">
-                    <PromptField disabled={!info} processing={status === 'streaming'} onSend={handleSendMessage} onStop={stop} />
+                    <ChatInput status={status} onSubmit={handleSendMessage} onStop={stop} />
                 </div>
             </footer>
         </LayoutContainer>

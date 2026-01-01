@@ -76,7 +76,7 @@ export default function Chats() {
                             </InputGroupAddon>
                         </InputGroup>
                     </div>
-                    <div className="flex flex-col gap-0 mt-5 divide-y">{contentView}</div>
+                    <div className="flex flex-col gap-0 mt-5 divide-y border rounded-md overflow-hidden">{contentView}</div>
 
                     <div className="flex mt-5 justify-center">
                         <Button variant="secondary" disabled={(chats || []).length < limit} onClick={handleLoadMore}>

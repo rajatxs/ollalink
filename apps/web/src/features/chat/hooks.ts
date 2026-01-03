@@ -10,6 +10,17 @@ import { useMessagesByChatId } from '@/features/message/hooks';
 import type { IChat, IChatSubmitData, SharedChat, ChatReportResponse, ChatReportPayload } from '@/features/chat/types';
 import type { IMessage } from '@/features/message/types';
 
+const messageMetadataSchemaV1 = z.object({
+    thinking: z.boolean().default(false),
+    websearch: z.boolean().default(false),
+    modelId: z.string().default(''),
+    sources: z.array(z.object()).default([]),
+    tokenCount: z.number().default(0),
+    createdAt: z.string().default(function () {
+        return new Date().toISOString();
+    }),
+});
+
 /**
  * Fetches a chat by ID
  * @param id The chat ID
@@ -120,13 +131,7 @@ export function useAnonymousChatActivity() {
         generateId() {
             return uuid();
         },
-        messageMetadataSchema: z.object({
-            thinking: z.boolean().default(false),
-            modelId: z.string().default(''),
-            tokenCount: z.number().default(0),
-            createdAt: z.string().default(new Date().toISOString()),
-        }),
-
+        messageMetadataSchema: messageMetadataSchemaV1,
         transport: new DefaultChatTransport({
             // only send the last message to the server:
             prepareSendMessagesRequest({ messages }) {
@@ -157,9 +162,10 @@ export function useAnonymousChatActivity() {
                 text: data.text,
                 metadata: {
                     thinking: data.isThinking,
+                    websearch: data.enableWebSearch,
                     modelId: data.modelId,
                     tokenCount: 0,
-                    createdAt: new Date(),
+                    createdAt: new Date().toISOString(),
                 },
             });
         } catch (error) {
@@ -192,12 +198,7 @@ export function useChatActivity(chatId: string, isNewChat: boolean = true) {
         generateId() {
             return uuid();
         },
-        messageMetadataSchema: z.object({
-            thinking: z.boolean().default(false),
-            modelId: z.string().default(''),
-            tokenCount: z.number().default(0),
-            createdAt: z.string().default(new Date().toISOString()),
-        }),
+        messageMetadataSchema: messageMetadataSchemaV1,
 
         transport: new DefaultChatTransport({
             // only send the last message to the server:

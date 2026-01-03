@@ -13,6 +13,7 @@ export interface IChatSubmitData {
     modelId: string;
     text: string;
     isThinking: boolean;
+    enableWebSearch: boolean;
 }
 
 export interface SharedChat extends Omit<IChat, 'isPinned' | 'isPublic'> {

@@ -39,6 +39,7 @@ export default function Chat() {
             text: data.text,
             metadata: {
                 thinking: data.isThinking,
+                websearch: data.enableWebSearch,
                 modelId: data.modelId,
                 tokenCount: 0,
                 createdAt: new Date(),
@@ -58,6 +59,7 @@ export default function Chat() {
                     text: initialSubmitData.text,
                     metadata: {
                         thinking: initialSubmitData.isThinking,
+                        websearch: initialSubmitData.enableWebSearch,
                         modelId: initialSubmitData.modelId,
                         tokenCount: 0,
                         createdAt: new Date(),

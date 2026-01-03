@@ -64,4 +64,12 @@ export default {
     get clerkSecretKey() {
         return process.env.CLERK_SECRET_KEY || '';
     },
+
+    /**
+     * Tavily API key
+     * @type {string}
+     */
+    get tavilyApiKey() {
+        return process.env.TAVILY_API_KEY || '';
+    },
 };

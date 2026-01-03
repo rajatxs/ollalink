@@ -27,13 +27,13 @@ export function MessageBlock(props: IMessageBlockProps) {
     let itemsView = props.message.parts.map(function (part, index) {
         const itemKey = `${props.message.id}:${part.type}:${index}`;
 
-        if (part.type === 'text') {
+        if (part.type === 'text' && part.text.length > 0) {
             return (
                 <MessageResponse key={itemKey} className="app-message-response">
                     {part.text}
                 </MessageResponse>
             );
-        } else if (part.type === 'reasoning') {
+        } else if (part.type === 'reasoning' && part.text.length > 0) {
             return (
                 <Reasoning key={itemKey} defaultOpen={false} isStreaming={props.loading} className="w-full mb-2">
                     <ReasoningTrigger />

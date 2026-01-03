@@ -1,11 +1,8 @@
-import { useState, useRef, useMemo, useEffect } from 'react';
-import { Brain } from 'lucide-react';
+import { useState, useRef, useMemo } from 'react';
+import { Lightbulb, Earth } from 'lucide-react';
 import { useModels } from '@/features/global/hooks';
 import { useChatStore } from '@/features/chat/store';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
-import type { ChatStatus } from 'ai';
-import type { IChatSubmitData } from './types';
-
 import {
     PromptInput,
     PromptInputBody,
@@ -22,6 +19,8 @@ import {
     PromptInputTools,
     PromptInputSpeechButton,
 } from '@/components/ai-elements/prompt-input';
+import type { ChatStatus } from 'ai';
+import type { IChatSubmitData } from './types';
 
 export type ChatInputProps = {
     status: ChatStatus;
@@ -33,9 +32,9 @@ export function ChatInput(props: ChatInputProps) {
     const chatStore = useChatStore();
     const { data: models, isLoading: isModelsLoading } = useModels();
     const [text, setText] = useState<string>('');
-    const [isThinking, setIsThinking] = useState<boolean>(false);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     let modelItemView: React.ReactNode;
+    let featureOptionView: React.ReactNode[] = [];
 
     const modelFeatures = useMemo(
         function () {
@@ -62,6 +61,12 @@ export function ChatInput(props: ChatInputProps) {
         });
     }
 
+    function handleModelChange(modelId: string) {
+        chatStore.selectModelId(modelId);
+        chatStore.setReasoning(false);
+        chatStore.setWebSearch(false);
+    }
+
     function handleSubmit(message: PromptInputMessage) {
         if (props.status === 'streaming' && typeof props.onStop === 'function') {
             props.onStop();
@@ -76,19 +81,31 @@ export function ChatInput(props: ChatInputProps) {
             props.onSubmit({
                 modelId: chatStore.selectedModelId,
                 text: message.text,
-                isThinking,
+                isThinking: chatStore.enableReasoning,
+                enableWebSearch: chatStore.enableWebSearch,
             });
         }
 
         setText('');
     }
 
-    useEffect(
-        function () {
-            setIsThinking(false);
-        },
-        [chatStore.selectedModelId],
-    );
+    if (modelFeatures.includes('thinking')) {
+        featureOptionView.push(
+            <PromptInputButton type="button" variant={chatStore.enableReasoning ? 'default' : 'outline'} onClick={chatStore.toggleReasoning}>
+                <Lightbulb size={16} />
+                <span className="hidden sm:inline">Reasoning</span>
+            </PromptInputButton>,
+        );
+    }
+
+    if (modelFeatures.includes('web_search')) {
+        featureOptionView.push(
+            <PromptInputButton type="button" variant={chatStore.enableWebSearch ? 'default' : 'outline'} onClick={chatStore.toggleWebSearch}>
+                <Earth size={16} />
+                <span className="hidden sm:inline">Web Search</span>
+            </PromptInputButton>,
+        );
+    }
 
     return (
         <PromptInput onSubmit={handleSubmit}>
@@ -98,17 +115,14 @@ export function ChatInput(props: ChatInputProps) {
 
             <PromptInputFooter className="border-t bg-neutral-50 dark:bg-neutral-900">
                 <PromptInputTools className="gap-2">
-                    <PromptInputSelect value={chatStore.selectedModelId} onValueChange={chatStore.selectModelId}>
+                    <PromptInputSelect value={chatStore.selectedModelId} onValueChange={handleModelChange}>
                         <PromptInputSelectTrigger className="bg-white">
                             <PromptInputSelectValue />
                         </PromptInputSelectTrigger>
                         <PromptInputSelectContent>{modelItemView}</PromptInputSelectContent>
                     </PromptInputSelect>
 
-                    <PromptInputButton hidden={!modelFeatures.includes('thinking')} variant={isThinking ? 'default' : 'outline'} onClick={() => setIsThinking((prev) => !prev)}>
-                        <Brain size={16} />
-                        <span className="hidden sm:inline">Thinking</span>
-                    </PromptInputButton>
+                    {featureOptionView}
                 </PromptInputTools>
 
                 <PromptInputTools className="gap-2">

@@ -47,4 +47,23 @@ ${memory}
 `,
         };
     },
+
+    /**
+     * @param {string} results 
+     * @returns {Object}
+     */
+    systemWebSearchPrompt(results) {
+        return {
+            role: 'system',
+            content: `
+Rules:
+- You are given VERIFIED web search results.
+- Use them to answer naturally.
+- DO NOT invent facts.
+- Do not mention “search results”.
+
+${results}
+`,
+        }
+    },
 };

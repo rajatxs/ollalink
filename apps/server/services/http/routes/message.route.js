@@ -1,6 +1,8 @@
 import { v4 as uuid } from 'uuid';
 import { streamText, convertToModelMessages, validateUIMessages } from 'ai';
 import { createOllama } from 'ollama-ai-provider-v2';
+import { webSearchTool } from '../../generative/tools.js';
+import { fetchSearchResults } from '../../generative/utils.js';
 import config from '../../../lib/config.js';
 import { extractMessageContent } from '../../../lib/message.js';
 
@@ -112,6 +114,7 @@ export default function messageApiRoutes_v1(instance, options, done) {
                                 required: ['modelId'],
                                 properties: {
                                     thinking: { type: 'boolean', default: false },
+                                    websearch: { type: 'boolean', default: false },
                                     modelId: { type: 'string', minLength: 2, maxLength: 100 },
                                     tokenCount: { type: 'number', default: 0 },
                                     createdAt: { type: 'string', default: '' },
@@ -131,11 +134,17 @@ export default function messageApiRoutes_v1(instance, options, done) {
             /** @type {boolean} */
             const isThinking = message.metadata.thinking;
 
+            /** @type {boolean} */
+            const useWebSearch = message.metadata.websearch;
+
             /** @type {import('ai').SystemModelMessage[]} */
             let systemMessages = [prompt.systemChatPrompt()];
 
             /** @type {import('ai').UIMessage[]} */
             let messages = [];
+
+            /** @type {Array<Object>} */
+            let resultSources = [];
 
             /** @type {string} */
             let selectedModelId;
@@ -156,6 +165,12 @@ export default function messageApiRoutes_v1(instance, options, done) {
 
                 if (history.length > 0) {
                     messages.push(...history.reverse());
+                }
+
+                if (useWebSearch) {
+                    const searchResults = await fetchSearchResults(extractMessageContent(message, ''));
+                    resultSources = searchResults.sources;
+                    systemMessages.push(prompt.systemWebSearchPrompt(searchResults.content));
                 }
 
                 // Add the new message
@@ -222,6 +237,7 @@ export default function messageApiRoutes_v1(instance, options, done) {
                             if (options.part.type === 'start') {
                                 return {
                                     modelId: selectedModelId,
+                                    sources: resultSources,
                                     createdAt: new Date(),
                                 };
                             } else if (options.part.type === 'finish') {

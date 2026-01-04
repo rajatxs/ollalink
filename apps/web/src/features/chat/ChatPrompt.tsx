@@ -91,7 +91,7 @@ export function ChatInput(props: ChatInputProps) {
 
     if (modelFeatures.includes('thinking')) {
         featureOptionView.push(
-            <PromptInputButton type="button" variant={chatStore.enableReasoning ? 'default' : 'outline'} onClick={chatStore.toggleReasoning}>
+            <PromptInputButton key={1} type="button" variant={chatStore.enableReasoning ? 'default' : 'outline'} onClick={chatStore.toggleReasoning}>
                 <Lightbulb size={16} />
                 <span className="hidden sm:inline">Reasoning</span>
             </PromptInputButton>,
@@ -100,7 +100,7 @@ export function ChatInput(props: ChatInputProps) {
 
     if (modelFeatures.includes('web_search')) {
         featureOptionView.push(
-            <PromptInputButton type="button" variant={chatStore.enableWebSearch ? 'default' : 'outline'} onClick={chatStore.toggleWebSearch}>
+            <PromptInputButton key={2} type="button" variant={chatStore.enableWebSearch ? 'default' : 'outline'} onClick={chatStore.toggleWebSearch}>
                 <Earth size={16} />
                 <span className="hidden sm:inline">Web Search</span>
             </PromptInputButton>,

@@ -11,6 +11,8 @@ const messages: IMessage[] = [
         role: 'user',
         metadata: {
             modelId: 'gemma3:270m',
+            thinking: false,
+            websearch: false,
             tokenCount: 0,
             createdAt: '2025-12-29T11:18:58.597Z',
         },
@@ -19,6 +21,8 @@ const messages: IMessage[] = [
         id: '3b6406d1-1007-4ba3-b3b6-5266ea80996e',
         metadata: {
             modelId: 'gemma3:270m',
+            thinking: false,
+            websearch: false,
             tokenCount: 0,
             createdAt: '2025-12-29T11:18:58.630Z',
         },
@@ -45,6 +49,8 @@ const messages: IMessage[] = [
         role: 'user',
         metadata: {
             modelId: 'gemma3:270m',
+            thinking: false,
+            websearch: false,
             tokenCount: 0,
             createdAt: '2025-12-29T11:19:04.219Z',
         },
@@ -53,6 +59,8 @@ const messages: IMessage[] = [
         id: '84e0516a-a38a-464e-a64a-eb463118e44e',
         metadata: {
             modelId: 'gemma3:270m',
+            thinking: false,
+            websearch: false,
             createdAt: '2025-12-29T11:19:04.258Z',
             tokenCount: 39,
         },
@@ -79,6 +87,8 @@ const messages: IMessage[] = [
         role: 'user',
         metadata: {
             modelId: 'gemma3:270m',
+            thinking: false,
+            websearch: false,
             tokenCount: 0,
             createdAt: '2025-12-29T11:19:11.065Z',
         },
@@ -87,6 +97,8 @@ const messages: IMessage[] = [
         id: '6cf4c807-0f29-47f1-9bd8-1b6689f6d8f2',
         metadata: {
             modelId: 'gemma3:270m',
+            thinking: false,
+            websearch: false,
             createdAt: '2025-12-29T11:19:11.095Z',
             tokenCount: 81,
         },
@@ -113,6 +125,8 @@ const messages: IMessage[] = [
         role: 'user',
         metadata: {
             modelId: 'gemma3:270m',
+            thinking: false,
+            websearch: false,
             tokenCount: 0,
             createdAt: '2025-12-29T11:19:17.778Z',
         },
@@ -121,6 +135,8 @@ const messages: IMessage[] = [
         id: '634d86c4-7e22-462e-a366-887bbaa57b39',
         metadata: {
             modelId: 'gemma3:270m',
+            thinking: false,
+            websearch: false,
             tokenCount: 0,
             createdAt: '2025-12-29T11:19:17.816Z',
         },
@@ -147,6 +163,8 @@ const messages: IMessage[] = [
         role: 'user',
         metadata: {
             modelId: 'gemma3:270m',
+            thinking: false,
+            websearch: false,
             tokenCount: 0,
             createdAt: '2025-12-29T11:19:22.161Z',
         },
@@ -155,6 +173,8 @@ const messages: IMessage[] = [
         id: '73984edf-896f-465e-9c84-198dee19ddb3',
         metadata: {
             modelId: 'gemma3:270m',
+            thinking: false,
+            websearch: false,
             createdAt: '2025-12-29T11:19:22.183Z',
             tokenCount: 668,
         },
@@ -181,6 +201,8 @@ const messages: IMessage[] = [
         role: 'user',
         metadata: {
             modelId: 'gemma3:270m',
+            thinking: false,
+            websearch: false,
             tokenCount: 0,
             createdAt: '2025-12-29T11:35:37.427Z',
         },
@@ -189,6 +211,8 @@ const messages: IMessage[] = [
         id: '3cd64e7c-40cb-4dc7-8643-d62cb85ce030',
         metadata: {
             modelId: 'gemma3:270m',
+            thinking: false,
+            websearch: false,
             createdAt: '2025-12-29T11:35:37.502Z',
             tokenCount: 525,
         },

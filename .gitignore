@@ -28,7 +28,10 @@ server/node_modules
 server/temp
 server/web
 
-apps/web/temp
+web/temp
+web/node_modules
+web/dist
+web/build
 
 .env
 .env.local

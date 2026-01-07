@@ -7,15 +7,15 @@
     "preferGlobal": false,
     "type": "module",
     "workspaces": [
-        "apps/web",
+        "web",
         "server"
     ],
     "scripts": {
         "start": "npm run start --workspace=server",
-        "dev:web": "npm run dev --workspace=apps/web",
+        "dev:web": "npm run dev --workspace=web",
         "dev:server": "npm run dev --workspace=server",
         "dev": "concurrently \"npm run dev:web\" \"npm run dev:server\"",
-        "build:web": "npm run build --workspace=apps/web",
+        "build:web": "npm run build --workspace=web",
         "test:server": "npm run test --workspace=server"
     },
     "author": {
@@ -29,10 +29,5 @@
     ],
     "devDependencies": {
         "concurrently": "9.2.1"
-    },
-    "dependencies": {
-        "ai": "^6.0.3",
-        "uuid": "^13.0.0",
-        "zod": "^4.2.1"
     }
 }

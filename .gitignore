@@ -24,8 +24,10 @@ dist-ssr
 *.sln
 *.sw?
 
-apps/server/temp
-apps/server/web
+server/node_modules
+server/temp
+server/web
+
 apps/web/temp
 
 .env

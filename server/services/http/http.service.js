@@ -6,7 +6,6 @@ import { clerkPlugin, getAuth } from '@clerk/fastify';
 import config from '../../lib/config.js';
 import logger from '../../lib/logger.js';
 import modelsApiRoutes_v1 from './routes/models.route.js';
-import generateApiRoutes_v1 from './routes/generate.route.js';
 import chatApiRoutes_v1 from './routes/chat.route.js';
 import userApiRoutes_v1 from './routes/user.route.js';
 import memoryApiRoutes_v1 from './routes/memory.route.js';
@@ -115,7 +114,6 @@ export default {
         });
 
         instance.register(modelsApiRoutes_v1, { prefix: '/api/v1/models' });
-        instance.register(generateApiRoutes_v1, { prefix: '/api/v1/generate' });
         instance.register(chatApiRoutes_v1, { prefix: '/api/v1/chat' });
         instance.register(userApiRoutes_v1, { prefix: '/api/v1/user' });
         instance.register(memoryApiRoutes_v1, { prefix: '/api/v1/memory' });

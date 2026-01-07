@@ -3,7 +3,7 @@ import { ClerkProvider } from '@clerk/clerk-react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import config from '@/lib/config';
 import './index.css';
-import App from './App.jsx';
+import App from './App.js';
 
 const queryClient = new QueryClient();
 

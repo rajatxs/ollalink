@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router';
-import { Search, MessageCircle, SquarePen, Brain, Earth, Menu } from 'lucide-react';
+import { Search, SquarePen, Menu } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -56,7 +56,6 @@ export function AppSidebar() {
             .map(function (val, index) {
                 return (
                     <SidebarMenuButton key={index} disabled>
-                        <MessageCircle className="stroke-neutral-200 dark:stroke-neutral-700" />
                         <Skeleton key={index} className="w-full h-3 bg-neutral-200 dark:bg-neutral-800" />
                     </SidebarMenuButton>
                 );
@@ -69,7 +68,6 @@ export function AppSidebar() {
                     {function (navProps) {
                         return (
                             <SidebarMenuButton isActive={navProps.isActive}>
-                                {chat.isPublic ? <Earth /> : <MessageCircle />}
                                 <span>{chat.name}</span>
                             </SidebarMenuButton>
                         );

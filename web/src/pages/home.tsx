@@ -1,7 +1,9 @@
 import { useRef } from 'react';
 import { useNavigate } from 'react-router';
+import { Sparkles, Telescope, Code, BookOpenText } from 'lucide-react';
 import { LayoutContainer } from '@/components/layout-container';
 import { ChatInput } from '@/features/chat/ChatPrompt';
+import { Button } from '@/components/ui/button';
 import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
 import { getRandomGreetingMessage } from '@/features/message/utils';
@@ -35,6 +37,26 @@ export default function Home() {
                         </EmptyMedia>
                         <EmptyTitle className="text-xl font-semibold">{refGreetingMessage.current}</EmptyTitle>
                         <EmptyDescription>Send a message to start a conversation with the assistant.</EmptyDescription>
+
+                        {/* TODO: Enable suggestions later */}
+                        <div className="hidden flex-row gap-3 mt-3">
+                            <Button variant="outline">
+                                <Sparkles />
+                                <span>Create</span>
+                            </Button>
+                            <Button variant="outline">
+                                <Telescope />
+                                <span>Explore</span>
+                            </Button>
+                            <Button variant="outline">
+                                <Code />
+                                <span>Code</span>
+                            </Button>
+                            <Button variant="outline">
+                                <BookOpenText />
+                                <span>Learn</span>
+                            </Button>
+                        </div>
                     </EmptyHeader>
                 </Empty>
             </main>

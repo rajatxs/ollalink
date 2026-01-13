@@ -14,7 +14,7 @@ BEGIN
         "size" NUMERIC(5, 2),
 
         "features" JSONB DEFAULT '[]'::JSONB,
-        "settings" JSONB DEFAULT '{}'::JSOB,
+        "settings" JSONB DEFAULT '{}'::JSONB,
 
         -- Timestamps
         "created_at" TIMESTAMP DEFAULT NOW()

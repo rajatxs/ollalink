@@ -33,5 +33,6 @@ web/node_modules
 web/dist
 web/build
 
+fly.toml
 .env
 .env.local

@@ -209,6 +209,9 @@ export default function messageApiRoutes_v1(instance, options, done) {
 
                 const ollama = createOllama({
                     baseURL: config.ollamaServerUrl,
+                    headers: {
+                        Authorization: `Bearer ${config.ollamaServerApiKey}`,
+                    },
                 });
 
                 const result = streamText({

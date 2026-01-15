@@ -34,6 +34,14 @@ export default {
     },
 
     /**
+     * Ollama server API key
+     * @type {string}
+     */
+    get ollamaServerApiKey() {
+        return process.env.OL_OLLAMA_API_KEY || '';
+    },
+
+    /**
      * Server public directory
      * @type {string}
      */

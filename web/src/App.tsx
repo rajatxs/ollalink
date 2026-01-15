@@ -5,7 +5,6 @@ import { useSystemScheme } from '@/features/global/hooks';
 import { Toaster } from '@/components/ui/sonner';
 import { PreviewLayout, MainLayout } from '@/components/layouts';
 import { AppLoading } from '@/components/app-loading';
-import { PWAHandler } from '@/components/pwa-loader';
 import HomePage from './pages/home';
 import PreviewPage from './pages/preview';
 import AuthPage from './pages/auth';
@@ -63,7 +62,6 @@ export default function App() {
                 </SignedOut>
             </ClerkLoaded>
             <Toaster position="top-center" />
-            <PWAHandler />
         </Fragment>
     );
 }

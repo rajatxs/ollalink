@@ -14,6 +14,12 @@ export default defineConfig({
         react(),
         tailwindcss(),
         VitePWA({
+            // TODO: Enable PWA later
+            disable: true,
+            injectRegister: null,
+            workbox: {
+                runtimeCaching: [],
+            },
             mode: process.env.NODE_ENV === 'production' ? 'production' : 'development',
             registerType: 'autoUpdate',
             base: '/',

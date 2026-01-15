@@ -13,10 +13,10 @@
     "scripts": {
         "start": "npm run start --workspace=server",
         "dev:web": "npm run dev --workspace=web",
-        "dev:server": "npm run dev --workspace=server",
+        "dev:server": "env-cmd npm run dev --workspace=server",
         "dev": "concurrently \"npm run dev:web\" \"npm run dev:server\"",
         "build:web": "npm run build --workspace=web",
-        "test:server": "npm run test --workspace=server"
+        "test:server": "env-cmd npm run test --workspace=server"
     },
     "author": {
         "name": "Rajat Sharma",
@@ -28,6 +28,7 @@
         "ollalink"
     ],
     "devDependencies": {
-        "concurrently": "9.2.1"
+        "concurrently": "9.2.1",
+        "env-cmd": "^11.0.0"
     }
 }

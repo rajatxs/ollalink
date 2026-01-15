@@ -7,8 +7,8 @@
     "type": "module",
     "scripts": {
         "start": "node scripts/start.js",
-        "dev": "env-cmd nodemon scripts/start.js",
-        "test": "env-cmd vitest run"
+        "dev": "nodemon scripts/start.js",
+        "test": "vitest run"
     },
     "keywords": [
         "ollama",
@@ -30,7 +30,6 @@
         "zod": "^4.3.5"
     },
     "devDependencies": {
-        "env-cmd": "^11.0.0",
         "nodemon": "^3.1.11",
         "vitest": "^4.0.16"
     }

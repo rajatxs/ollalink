@@ -4,6 +4,9 @@ import storage from '@/lib/storage';
 import type { IChatSubmitData } from '@/features/chat/types';
 
 export interface IChatStore {
+    /** Current text in the chat input */
+    text: string;
+
     /** Currently selected model ID */
     selectedModelId: string;
 
@@ -15,6 +18,9 @@ export interface IChatStore {
 
     /** Initial chat submit data */
     initialChatSubmitData: IChatSubmitData | null;
+
+    /** Set the text in the chat input */
+    setText(text: string): void;
 
     /** Set the selected model ID */
     selectModelId(modelId: string): void;
@@ -43,10 +49,15 @@ export interface IChatStore {
 
 export const useChatStore = create<IChatStore>(function (set) {
     return {
+        text: '',
         selectedModelId: storage.getString('app:model_id', config.defaultModelId),
         enableReasoning: storage.getBoolean('app:reasoning'),
         enableWebSearch: storage.getBoolean('app:web_search'),
         initialChatSubmitData: null,
+
+        setText(text) {
+            set({ text });
+        },
 
         selectModelId(modelId) {
             storage.set('app:model_id', modelId);

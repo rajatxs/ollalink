@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo } from 'react';
+import { useRef, useMemo } from 'react';
 import { Lightbulb, Earth } from 'lucide-react';
 import { useModels } from '@/features/global/hooks';
 import { useChatStore } from '@/features/chat/store';
@@ -31,7 +31,6 @@ export type ChatInputProps = {
 export function ChatInput(props: ChatInputProps) {
     const chatStore = useChatStore();
     const { data: models, isLoading: isModelsLoading } = useModels();
-    const [text, setText] = useState<string>('');
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     let modelItemView: React.ReactNode;
     let featureOptionView: React.ReactNode[] = [];
@@ -86,7 +85,7 @@ export function ChatInput(props: ChatInputProps) {
             });
         }
 
-        setText('');
+        chatStore.setText('');
     }
 
     if (modelFeatures.includes('thinking')) {
@@ -110,7 +109,7 @@ export function ChatInput(props: ChatInputProps) {
     return (
         <PromptInput onSubmit={handleSubmit}>
             <PromptInputBody enterKeyHint="send">
-                <PromptInputTextarea id="chatPromptTextField" ref={textareaRef} value={text} onChange={(e) => setText(e.target.value)} />
+                <PromptInputTextarea id="chatPromptTextField" ref={textareaRef} value={chatStore.text} onChange={(e) => chatStore.setText(e.target.value)} />
             </PromptInputBody>
 
             <PromptInputFooter className="border-t bg-neutral-50 dark:bg-neutral-900">
@@ -126,7 +125,7 @@ export function ChatInput(props: ChatInputProps) {
                 </PromptInputTools>
 
                 <PromptInputTools className="gap-2">
-                    <PromptInputSpeechButton textareaRef={textareaRef} onTranscriptionChange={setText} />
+                    <PromptInputSpeechButton textareaRef={textareaRef} onTranscriptionChange={chatStore.setText} />
                     <PromptInputSubmit status={props.status} />
                 </PromptInputTools>
             </PromptInputFooter>

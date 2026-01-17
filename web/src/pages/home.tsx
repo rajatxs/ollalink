@@ -1,9 +1,7 @@
 import { useRef } from 'react';
 import { useNavigate } from 'react-router';
-import { Sparkles, Telescope, Code, BookOpenText } from 'lucide-react';
 import { LayoutContainer } from '@/components/layout-container';
 import { ChatInput } from '@/features/chat/ChatPrompt';
-import { Button } from '@/components/ui/button';
 import { Empty, EmptyHeader, EmptyTitle, EmptyContent, EmptyDescription, EmptyMedia } from '@/components/ui/empty';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
 import { PromptSuggestionsCategory } from '@/features/chat/PromptSuggestions';
@@ -17,14 +15,6 @@ export default function Home() {
     const chatStore = useChatStore();
     const createChat = useCreateChat();
     const refGreetingMessage = useRef<string>(getRandomGreetingMessage());
-
-    function handleSuggestion(prompt: string): void {
-        const textarea = document.getElementById('chatPromptTextField') as HTMLTextAreaElement;
-        if (textarea) {
-            textarea.value = prompt;
-            textarea.focus();
-        }
-    }
 
     async function handleSendMessage(data: IChatSubmitData) {
         try {
@@ -48,7 +38,7 @@ export default function Home() {
                         <EmptyDescription>Send a message to start a conversation with the assistant.</EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>
-                        <PromptSuggestionsCategory className="mt-1" onSuggestion={handleSuggestion} />
+                        <PromptSuggestionsCategory className="mt-1" />
                     </EmptyContent>
                 </Empty>
             </main>

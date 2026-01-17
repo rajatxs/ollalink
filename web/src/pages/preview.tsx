@@ -17,14 +17,6 @@ export default function PreviewPage() {
     const { messages, status, sendMessage, stop } = useAnonymousChatActivity();
     let contentView;
 
-    function handleSuggestion(prompt: string): void {
-        const textarea = document.getElementById('chatPromptTextField') as HTMLTextAreaElement;
-        if (textarea) {
-            textarea.value = prompt;
-            textarea.focus();
-        }
-    }
-
     if (messages.length > 0) {
         contentView = (
             <MessageList>
@@ -46,7 +38,7 @@ export default function PreviewPage() {
                         <EmptyDescription>Send a message to start a conversation with the assistant.</EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>
-                        <PromptSuggestionsCategory className="mt-1" onSuggestion={handleSuggestion} />
+                        <PromptSuggestionsCategory className="mt-1" />
                     </EmptyContent>
                 </Empty>
             </div>

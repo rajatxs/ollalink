@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { Sparkles, Telescope, Code, BookOpenText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useChatStore } from './store';
 import { promptTemplates } from '@/data/prompts';
 
 interface IPromptCategory {
@@ -11,7 +12,7 @@ interface IPromptCategory {
 
 interface IPromptSuggestionsCategoryProps {
     className?: string;
-    onSuggestion(prompt: string): void;
+    onSuggestion?(prompt: string): void;
 }
 
 const categories: IPromptCategory[] = [
@@ -38,6 +39,8 @@ const categories: IPromptCategory[] = [
 ];
 
 export function PromptSuggestionsCategory(props: IPromptSuggestionsCategoryProps) {
+    const chatStore = useChatStore();
+
     function getRandomPrompt(category: string): string {
         const prompts = promptTemplates[category];
         if (!prompts || prompts.length === 0) {
@@ -47,9 +50,16 @@ export function PromptSuggestionsCategory(props: IPromptSuggestionsCategoryProps
         return prompts[randomIndex];
     }
 
+    function handleSuggestion(prompt: string) {
+        chatStore.setText(prompt);
+        if (typeof props.onSuggestion === 'function') {
+            props.onSuggestion(prompt);
+        }
+    }
+
     const itemsView = categories.map(function (category) {
         return (
-            <Button key={category.id} variant="outline" onClick={() => props.onSuggestion(getRandomPrompt(category.id))}>
+            <Button key={category.id} variant="outline" onClick={() => handleSuggestion(getRandomPrompt(category.id))}>
                 {category.icon}
                 <span>{category.label}</span>
             </Button>

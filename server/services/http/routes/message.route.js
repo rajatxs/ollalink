@@ -138,7 +138,7 @@ export default function messageApiRoutes_v1(instance, options, done) {
             const useWebSearch = message.metadata.websearch;
 
             /** @type {import('ai').SystemModelMessage[]} */
-            let systemMessages = [prompt.systemChatPrompt()];
+            let systemMessages = [];
 
             /** @type {import('ai').UIMessage[]} */
             let messages = [];
@@ -185,6 +185,8 @@ export default function messageApiRoutes_v1(instance, options, done) {
                     if (memory.length > 0) {
                         systemMessages.push(prompt.systemChatMemoryPrompt(memory));
                     }
+                } else {
+                    systemMessages.push(prompt.systemChatPrompt());
                 }
 
                 const validatedMessages = await validateUIMessages({ messages });

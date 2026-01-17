@@ -110,7 +110,7 @@ export function ChatInput(props: ChatInputProps) {
     return (
         <PromptInput onSubmit={handleSubmit}>
             <PromptInputBody enterKeyHint="send">
-                <PromptInputTextarea ref={textareaRef} value={text} onChange={(e) => setText(e.target.value)} />
+                <PromptInputTextarea id="chatPromptTextField" ref={textareaRef} value={text} onChange={(e) => setText(e.target.value)} />
             </PromptInputBody>
 
             <PromptInputFooter className="border-t bg-neutral-50 dark:bg-neutral-900">

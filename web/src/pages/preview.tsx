@@ -50,7 +50,7 @@ export default function PreviewPage() {
             {contentView}
 
             <footer className="shrink-0 p-4 border-t bg-transparent">
-                <div className="max-w-2xl px-3 mx-auto">
+                <div className="max-w-2xl mx-auto">
                     <ChatInput status={status} onSubmit={sendMessage} onStop={stop} />
                 </div>
             </footer>

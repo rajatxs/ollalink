@@ -65,5 +65,5 @@ export function PromptSuggestionsCategory(props: IPromptSuggestionsCategoryProps
             </Button>
         );
     });
-    return <div className={clsx(props.className, 'flex flex-row gap-3')}>{itemsView}</div>;
+    return <div className={clsx(props.className, 'grid grid-cols-2 w-full sm:flex sm:flex-row sm:w-auto gap-3')}>{itemsView}</div>;
 }

@@ -3,9 +3,6 @@ import { clsx } from 'clsx';
 import { useCopyToClipboard } from '@uidotdev/usehooks';
 import { Copy, Download, Check, Volume2, Pause } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { useModel } from '@/features/global/hooks';
-import { AssistantMessageAvatar, UserMessageAvatar } from '@/components/message-avatar';
 import { ModelIndicator } from './ModelIndicator';
 import { Message, MessageAction, MessageActions, MessageToolbar } from '@/components/ai-elements/message';
 import { MessageContent as UIMessageContent, MessageResponse } from '@/components/ai-elements/message';
@@ -119,7 +116,7 @@ export function MessageBlock(props: IMessageBlockProps) {
     if (role === 'user') {
         return (
             <div className="relative">
-                <Message from={'user'}>
+                <Message from="user">
                     <UIMessageContent className="text-base">{itemsView}</UIMessageContent>
                 </Message>
             </div>
@@ -170,22 +167,6 @@ export function MessageBlockSkeleton(props: { role: IMessageRole }) {
                     <Skeleton className={clsx('w-full', 'h-20', 'dark:bg-neutral-900')} />
                 </div>
             </div>
-        );
-    }
-}
-
-function MessageModelTooltipContent({ modelId }: { modelId: string }) {
-    const { data, isLoading } = useModel(modelId);
-
-    if (isLoading) {
-        return <TooltipContent side="right">...</TooltipContent>;
-    } else if (data) {
-        return (
-            <TooltipContent side="right">
-                <p>
-                    {data.name} ({data.size}B parameters)
-                </p>
-            </TooltipContent>
         );
     }
 }

@@ -32,7 +32,7 @@ export default function PreviewPage() {
                 <Empty>
                     <EmptyHeader className="flex flex-col items-center text-center">
                         <EmptyMedia variant="icon">
-                            <AssistantMessageAvatar model={chatStore.selectedModelId} className="size-16" iconClassName="size-10" />
+                            <AssistantMessageAvatar model={chatStore.selectedModelId} className="size-16 bg-muted" iconClassName="size-10" />
                         </EmptyMedia>
                         <EmptyTitle className="mt-3 text-xl font-semibold">{refGreetingMessage.current}</EmptyTitle>
                         <EmptyDescription>Send a message to start a conversation with the assistant.</EmptyDescription>

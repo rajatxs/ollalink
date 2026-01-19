@@ -1,24 +1,20 @@
-import { useRef, useMemo } from 'react';
+import { useRef, useMemo, useEffect } from 'react';
 import { Lightbulb, Earth } from 'lucide-react';
 import { useModels } from '@/features/global/hooks';
 import { useChatStore } from '@/features/chat/store';
-import { AssistantMessageAvatar } from '@/components/message-avatar';
 import {
     PromptInput,
     PromptInputBody,
     PromptInputButton,
     type PromptInputMessage,
-    PromptInputSelect,
-    PromptInputSelectContent,
-    PromptInputSelectItem,
-    PromptInputSelectTrigger,
-    PromptInputSelectValue,
     PromptInputSubmit,
     PromptInputTextarea,
     PromptInputFooter,
     PromptInputTools,
     PromptInputSpeechButton,
 } from '@/components/ai-elements/prompt-input';
+import { ChatModelSelector } from './ChatModelSelector';
+
 import type { ChatStatus } from 'ai';
 import type { IChatSubmitData } from './types';
 
@@ -30,9 +26,8 @@ export type ChatInputProps = {
 
 export function ChatInput(props: ChatInputProps) {
     const chatStore = useChatStore();
-    const { data: models, isLoading: isModelsLoading } = useModels();
+    const { data: models = [] } = useModels();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
-    let modelItemView: React.ReactNode;
     let featureOptionView: React.ReactNode[] = [];
 
     const modelFeatures = useMemo(
@@ -46,25 +41,6 @@ export function ChatInput(props: ChatInputProps) {
         },
         [chatStore.selectedModelId, models],
     );
-
-    if (Array.isArray(models) && models.length > 0) {
-        modelItemView = models.map(function (model) {
-            return (
-                <PromptInputSelectItem key={model.id} value={model.id}>
-                    <div className="flex flex-row items-center gap-2">
-                        <AssistantMessageAvatar model={model.id} className="size-6 bg-transparent" />
-                        <span>{model.name}</span>
-                    </div>
-                </PromptInputSelectItem>
-            );
-        });
-    }
-
-    function handleModelChange(modelId: string) {
-        chatStore.selectModelId(modelId);
-        chatStore.setReasoning(false);
-        chatStore.setWebSearch(false);
-    }
 
     function handleSubmit(message: PromptInputMessage) {
         if (props.status === 'streaming' && typeof props.onStop === 'function') {
@@ -106,6 +82,14 @@ export function ChatInput(props: ChatInputProps) {
         );
     }
 
+    useEffect(
+        function () {
+            chatStore.setReasoning(false);
+            chatStore.setWebSearch(false);
+        },
+        [chatStore.selectedModelId],
+    );
+
     return (
         <PromptInput onSubmit={handleSubmit}>
             <PromptInputBody enterKeyHint="send">
@@ -114,13 +98,7 @@ export function ChatInput(props: ChatInputProps) {
 
             <PromptInputFooter className="border-t bg-neutral-50 dark:bg-neutral-900">
                 <PromptInputTools className="gap-2">
-                    <PromptInputSelect value={chatStore.selectedModelId} onValueChange={handleModelChange}>
-                        <PromptInputSelectTrigger className="bg-white">
-                            <PromptInputSelectValue />
-                        </PromptInputSelectTrigger>
-                        <PromptInputSelectContent>{modelItemView}</PromptInputSelectContent>
-                    </PromptInputSelect>
-
+                    <ChatModelSelector />
                     {featureOptionView}
                 </PromptInputTools>
 

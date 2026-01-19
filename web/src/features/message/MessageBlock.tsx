@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useModel } from '@/features/global/hooks';
 import { AssistantMessageAvatar, UserMessageAvatar } from '@/components/message-avatar';
+import { ModelIndicator } from './ModelIndicator';
 import { Message, MessageAction, MessageActions, MessageToolbar } from '@/components/ai-elements/message';
 import { MessageContent as UIMessageContent, MessageResponse } from '@/components/ai-elements/message';
 import { Reasoning, ReasoningContent, ReasoningTrigger } from '@/components/ai-elements/reasoning';
@@ -118,28 +119,17 @@ export function MessageBlock(props: IMessageBlockProps) {
     if (role === 'user') {
         return (
             <div className="relative">
-                <div className="float-start">
-                    <UserMessageAvatar />
-                </div>
-
-                <div className="ml-12">
-                    <Message from={props.message.role}>
-                        <UIMessageContent className="text-base">{itemsView}</UIMessageContent>
-                    </Message>
-                </div>
+                <Message from={'user'}>
+                    <UIMessageContent className="text-base">{itemsView}</UIMessageContent>
+                </Message>
             </div>
         );
     } else {
         return (
-            <div className="relative mb-5">
-                <Tooltip>
-                    <TooltipTrigger className="float-start -mt-2">
-                        <AssistantMessageAvatar model={modelId} loading={props.loading} className="shrink-0 size-10" iconClassName="size-5" />
-                    </TooltipTrigger>
-                    <MessageModelTooltipContent modelId={modelId} />
-                </Tooltip>
+            <div className="flex flex-col relative mb-5">
+                <ModelIndicator modelId={modelId} />
 
-                <div className="ml-12">
+                <div className="mt-2">
                     <Message from={props.message.role}>
                         <UIMessageContent className="text-base">{itemsView}</UIMessageContent>
                         <MessageToolbar className={clsx(props.loading ? 'hidden' : 'flex', 'mt-0')}>

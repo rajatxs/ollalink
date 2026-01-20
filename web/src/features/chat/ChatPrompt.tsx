@@ -1,5 +1,6 @@
 import { useRef, useMemo, useEffect } from 'react';
 import { Lightbulb, Earth } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useModels } from '@/features/global/hooks';
 import { useChatStore } from '@/features/chat/store';
 import {
@@ -66,19 +67,27 @@ export function ChatInput(props: ChatInputProps) {
 
     if (modelFeatures.includes('thinking')) {
         featureOptionView.push(
-            <PromptInputButton key={1} type="button" variant={chatStore.enableReasoning ? 'default' : 'outline'} onClick={chatStore.toggleReasoning}>
-                <Lightbulb size={16} />
-                <span className="hidden sm:inline">Reasoning</span>
-            </PromptInputButton>,
+            <Tooltip>
+                <TooltipTrigger className="flex flex-row w-fit items-center gap-2">
+                    <PromptInputButton key={1} type="button" variant={chatStore.enableReasoning ? 'default' : 'outline'} onClick={chatStore.toggleReasoning}>
+                        <Lightbulb size={16} />
+                    </PromptInputButton>
+                </TooltipTrigger>
+                <TooltipContent>Reasoning</TooltipContent>
+            </Tooltip>,
         );
     }
 
     if (modelFeatures.includes('web_search')) {
         featureOptionView.push(
-            <PromptInputButton key={2} type="button" variant={chatStore.enableWebSearch ? 'default' : 'outline'} onClick={chatStore.toggleWebSearch}>
-                <Earth size={16} />
-                <span className="hidden sm:inline">Web Search</span>
-            </PromptInputButton>,
+            <Tooltip>
+                <TooltipTrigger className="flex flex-row w-fit items-center gap-2">
+                    <PromptInputButton key={2} type="button" variant={chatStore.enableWebSearch ? 'default' : 'outline'} onClick={chatStore.toggleWebSearch}>
+                        <Earth size={16} />
+                    </PromptInputButton>
+                </TooltipTrigger>
+                <TooltipContent>Web search</TooltipContent>
+            </Tooltip>,
         );
     }
 

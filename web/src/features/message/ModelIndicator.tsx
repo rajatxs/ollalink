@@ -4,6 +4,7 @@ import { useModel } from '@/features/global/hooks';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
 
 export interface IModelIndicatorProps {
+    loading: boolean;
     modelId: string;
 }
 
@@ -36,7 +37,7 @@ export function ModelIndicator(props: IModelIndicatorProps) {
     return (
         <Tooltip>
             <TooltipTrigger className="flex flex-row w-fit items-center gap-2">
-                <AssistantMessageAvatar model={props.modelId} loading={false} className="shrink-0 size-8" iconClassName="size-5" />
+                <AssistantMessageAvatar model={props.modelId} loading={props.loading} className="shrink-0 size-8 bg-muted" iconClassName="size-5" />
                 {labelContentView}
             </TooltipTrigger>
             {tooltipContentView}

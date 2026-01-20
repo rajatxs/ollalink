@@ -124,7 +124,7 @@ export function MessageBlock(props: IMessageBlockProps) {
     } else {
         return (
             <div className="flex flex-col relative mb-5">
-                <ModelIndicator modelId={modelId} />
+                <ModelIndicator modelId={modelId} loading={props.loading} />
 
                 <div className="mt-2">
                     <Message from={props.message.role}>

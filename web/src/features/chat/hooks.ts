@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { toast } from 'sonner';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { axios } from '@/lib/axios';
 import config from '@/lib/config';
@@ -215,6 +216,9 @@ export function useChatActivity(chatId: string, isNewChat: boolean = true) {
 
         onFinish({ message }) {
             pushNewMessage(message);
+        },
+        onError() {
+            toast.error('Unable to get chat response', { duration: 5000 });
         },
     });
 

@@ -152,20 +152,18 @@ export function MessageBlock(props: IMessageBlockProps) {
 export function MessageBlockSkeleton(props: { role: IMessageRole }) {
     if (props.role === 'user') {
         return (
-            <div>
-                <div className="flex flex-row gap-2 w-full">
-                    <Skeleton className="size-10 rounded-full dark:bg-neutral-900" />
-                    <Skeleton className={clsx('w-sm', 'h-10', 'dark:bg-neutral-900')} />
-                </div>
+            <div className="flex flex-row gap-2 w-full justify-end">
+                <Skeleton className={clsx('w-sm', 'h-10', 'dark:bg-neutral-900')} />
             </div>
         );
     } else {
         return (
-            <div>
-                <div className="flex flex-row gap-2 w-full">
-                    <Skeleton className="size-10 rounded-full dark:bg-neutral-900" />
-                    <Skeleton className={clsx('w-full', 'h-20', 'dark:bg-neutral-900')} />
+            <div className="flex flex-col gap-2 w-full mb-8">
+                <div className="flex flex-row items-center gap-2">
+                    <Skeleton className="size-8 rounded-full dark:bg-neutral-900" />
+                    <Skeleton className="w-24 h-5 dark:bg-neutral-900" />
                 </div>
+                <Skeleton className={clsx('w-full', 'h-20', 'dark:bg-neutral-900')} />
             </div>
         );
     }

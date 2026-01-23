@@ -21,7 +21,7 @@ export default function SharedPage() {
         contentView = (
             <Fragment>
                 <main className="flex flex-col grow justify-center items-center overflow-y-auto w-full p-4">
-                    <MessageList>
+                    <MessageList streaming={false}>
                         <MessageBlockSkeleton role="user" />
                         <MessageBlockSkeleton role="assistant" />
                         <MessageBlockSkeleton role="user" />
@@ -42,7 +42,7 @@ export default function SharedPage() {
     } else if (chat) {
         contentView = (
             <Fragment>
-                <MessageList>
+                <MessageList streaming={false}>
                     {messages.map(function (message) {
                         return <MessageBlock key={message.id} loading={false} message={message} />;
                     })}

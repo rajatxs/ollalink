@@ -138,7 +138,7 @@ export default function Chat() {
     if (isLoading) {
         chatTitle = 'Chat';
         contentView = (
-            <MessageList>
+            <MessageList streaming={false}>
                 <MessageBlockSkeleton role="user" />
                 <MessageBlockSkeleton role="assistant" />
                 <MessageBlockSkeleton role="user" />
@@ -151,7 +151,7 @@ export default function Chat() {
         chatTitle = info.name;
         contentView = (
             <Fragment>
-                <MessageList>
+                <MessageList streaming={status === 'streaming'}>
                     {messages.map(function (message, messageIndex) {
                         const isLastMessage = messageIndex === messages.length - 1;
                         return <MessageBlock key={message.id} loading={isLastMessage && status === 'streaming'} message={message as IMessage} />;

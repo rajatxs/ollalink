@@ -19,7 +19,7 @@ export default function PreviewPage() {
 
     if (messages.length > 0) {
         contentView = (
-            <MessageList>
+            <MessageList streaming={status === 'streaming'}>
                 {messages.map(function (message, messageIndex) {
                     const isLastMessage = messageIndex === messages.length - 1;
                     return <MessageBlock key={message.id} loading={isLastMessage && status === 'streaming'} message={message as IMessage} />;

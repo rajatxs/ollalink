@@ -113,7 +113,7 @@ export function ChatInput(props: ChatInputProps) {
 
                 <PromptInputTools className="gap-2">
                     <PromptInputSpeechButton textareaRef={textareaRef} onTranscriptionChange={chatStore.setText} />
-                    <PromptInputSubmit status={props.status} />
+                    <PromptInputSubmit status={props.status} disabled={chatStore.selectedModelId.length === 0} />
                 </PromptInputTools>
             </PromptInputFooter>
         </PromptInput>

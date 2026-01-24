@@ -1,5 +1,5 @@
 import { clsx } from 'clsx';
-import { Bot, User } from 'lucide-react';
+import { Bot, User, Code } from 'lucide-react';
 import { useUser } from '@clerk/clerk-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Spinner } from '@/components/ui/spinner';
@@ -35,6 +35,8 @@ export function AssistantMessageAvatar(props: IAssistantMessageAvatarProps) {
         icon = <GPTIcon className={clsx(props.iconClassName, 'fill-black dark:fill-white')} />;
     } else if (props.model.startsWith('phi')) {
         icon = <MicrosoftIcon className={clsx(props.iconClassName, 'scale-75')} />;
+    } else if (props.model.startsWith('opencoder')) {
+        icon = <Code className={clsx(props.iconClassName, 'stroke-black dark:stroke-white')} />;
     } else {
         icon = <Bot className={clsx(props.iconClassName, 'stroke-neutral-500 dark:stroke-neutral-400')} />;
     }

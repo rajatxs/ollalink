@@ -1,10 +1,12 @@
 import Fastify from 'fastify';
 import FastifyStatic from '@fastify/static';
 import FastifyCORS from '@fastify/cors';
+import FastifyAuth from '@fastify/auth';
 import FastifyRequestContext from '@fastify/request-context';
-import { clerkPlugin, getAuth } from '@clerk/fastify';
+import { clerkPlugin } from '@clerk/fastify';
 import config from '../../lib/config.js';
 import logger from '../../lib/logger.js';
+import authMiddlewares from './middlewares/auth.middleware.js';
 import modelsApiRoutes_v1 from './routes/models.route.js';
 import chatApiRoutes_v1 from './routes/chat.route.js';
 import userApiRoutes_v1 from './routes/user.route.js';
@@ -48,6 +50,7 @@ export default {
             allowedHeaders: ['Accept', 'Content-Type', 'Authorization', 'X-Api-Key', 'X-User-Id', 'X-Request-Id'],
         });
 
+        instance.register(FastifyAuth, { defaultRelation: 'and' });
         instance.register(FastifyRequestContext, {
             hook: 'preValidation',
             defaultStoreValues: {
@@ -59,36 +62,32 @@ export default {
         });
 
         // Decorate request with user authentication
-        instance.decorate('auth', function (request, _, done) {
-            const { isAuthenticated, userId } = getAuth(request);
-
-            if (isAuthenticated) {
-                request.requestContext.set('userId', userId || '');
-                done();
-            } else if (config.isDev && request.headers['x-user-id']) {
-                // Development override for testing
-                const headerUserId = String(request.headers['x-user-id'] || '');
-                request.requestContext.set('userId', headerUserId);
-                done();
-            } else {
-                done(new Error('Unauthorized'));
-            }
-        });
+        instance.decorate('verifyAuth', authMiddlewares.verifyAuth);
 
         // Decorate request with optional user authentication
-        instance.decorate('authOptional', function (request, _, done) {
-            const { isAuthenticated, userId } = getAuth(request);
+        instance.decorate('verifyOptionalAuth', authMiddlewares.verifyOptionalAuth);
 
-            if (isAuthenticated) {
-                request.requestContext.set('userId', userId || '');
-                done();
-            } else if (config.isDev && request.headers['x-user-id']) {
-                // Development override for testing - set user ID from header
-                const headerUserId = String(request.headers['x-user-id'] || '');
-                request.requestContext.set('userId', headerUserId);
-                done();
-            } else {
-                done();
+        // TODO: Move chatOwner middleware to chat.middleware.js file
+        // Decorate request with chat ownership
+        instance.decorate('chatOwner', async function (request, _, done) {
+            const chatId = String(request.params.chatId);
+            const userId = String(request.requestContext.get('userId'));
+
+            try {
+                const isOwner = await chatService.checkOwnership(chatId, userId);
+
+                if (isOwner) {
+                    done();
+                } else {
+                    done(new Error('Unauthorized'));
+                }
+            } catch (error) {
+                logger.log({
+                    level: 'error',
+                    label: 'chat:route',
+                    message: error.message,
+                });
+                done(new Error('Unauthorized'));
             }
         });
 

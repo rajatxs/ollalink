@@ -159,7 +159,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'PUT',
         url: '/:chatId',
-        preHandler: instance.auth([instance['verifyAuth'], instance['chatOwner']]),
+        preHandler: instance.auth([instance['verifyAuth'], instance['verifyChatOwner']]),
         schema: {
             params: {
                 type: 'object',
@@ -201,7 +201,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'PUT',
         url: '/:chatId/pin',
-        preHandler: instance.auth([instance['verifyAuth'], instance['chatOwner']]),
+        preHandler: instance.auth([instance['verifyAuth'], instance['verifyChatOwner']]),
         schema: {
             params: {
                 type: 'object',
@@ -243,7 +243,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'PUT',
         url: '/:chatId/scope',
-        preHandler: instance.auth([instance['verifyAuth'], instance['chatOwner']]),
+        preHandler: instance.auth([instance['verifyAuth'], instance['verifyChatOwner']]),
         schema: {
             body: {
                 type: 'object',
@@ -278,7 +278,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'DELETE',
         url: '/:chatId',
-        preHandler: instance.auth([instance['verifyAuth'], instance['chatOwner']]),
+        preHandler: instance.auth([instance['verifyAuth'], instance['verifyChatOwner']]),
         async handler(request, reply) {
             const chatId = String(request.params.chatId);
 

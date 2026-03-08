@@ -75,7 +75,7 @@ export default {
         instance.decorate('verifyOptionalAuth', authMiddlewares.verifyOptionalAuth);
 
         // Decorate request with chat ownership
-        instance.decorate('chatOwner', chatMiddlewares.chatOwner);
+        instance.decorate('verifyChatOwner', chatMiddlewares.verifyChatOwner);
 
         // Add ping route
         instance.route({

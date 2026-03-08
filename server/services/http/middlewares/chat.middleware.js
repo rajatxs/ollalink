@@ -10,7 +10,7 @@ export default {
      * @param {import('fastify').FastifyReply} reply
      * @param {import('fastify').FastifyDoneFunction} done
      */
-    async chatOwner(request, reply, done) {
+    async verifyChatOwner(request, reply, done) {
         const chatId = String(request.params.chatId);
         const userId = String(request.requestContext.get('userId'));
 

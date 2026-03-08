@@ -1,3 +1,11 @@
+/**
+ * Custom hooks and utilities for managing chat-related state and data fetching.
+ * Provides functionality for retrieving chat information, handling message streams,
+ * and managing chat metadata.
+ * @author Rajat Sharma
+ * @version 1.0.0
+ */
+
 import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -11,6 +19,7 @@ import { useMessagesByChatId } from '@/features/message/hooks';
 import type { IChat, IChatSubmitData, SharedChat, ChatReportResponse, ChatReportPayload } from '@/features/chat/types';
 import type { IMessage } from '@/features/message/types';
 
+// Message metadata schema (version 1)
 const messageMetadataSchemaV1 = z.object({
     thinking: z.boolean().default(false),
     websearch: z.boolean().default(false),
@@ -222,15 +231,19 @@ export function useChatActivity(chatId: string, isNewChat: boolean = true) {
         },
     });
 
-    /** Updates the order of chats to move the current chat to the top */
+    /** Updates the order of chats by stamping lastMessageAt to now and re-sorting by that field */
     function updateChatOrder() {
         queryClient.setQueryData(['chats'], function (old: IChat[] | undefined) {
-            if (Array.isArray(old)) {
-                const chat = old.find((_chat) => _chat.id === chatId);
-                return chat ? [chat, ...old.filter((_chat) => _chat.id !== chatId)] : old;
-            } else {
-                return old;
-            }
+            if (!Array.isArray(old)) return old;
+
+            const now = new Date().toISOString();
+            const updated = old.map(function (_chat) {
+                return _chat.id === chatId ? { ..._chat, lastMessageAt: now } : _chat;
+            });
+
+            return updated.sort(function (a, b) {
+                return new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime();
+            });
         });
     }
 
@@ -298,6 +311,28 @@ export function useReportChat(id: string) {
                 refId: id,
             });
             return response.data;
+        },
+    });
+}
+
+/**
+ * Pins or unpins a chat by ID
+ * @param id The chat ID
+ * @returns React Query mutation for pinning/unpinning a chat
+ */
+export function usePinChat(id: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        async mutationFn(data: { isPinned: boolean }) {
+            const response = await axios().put<IChat>(`/api/v1/chat/${id}/pin`, { isPinned: data.isPinned });
+            return response.data;
+        },
+        onSuccess(data) {
+            queryClient.setQueryData(['chat', id], data);
+            queryClient.setQueryData(['chats'], function (oldData: IChat[]) {
+                if (!oldData) return;
+                return oldData.map((chat) => (chat.id === id ? data : chat));
+            });
         },
     });
 }

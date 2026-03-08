@@ -1,3 +1,9 @@
+/**
+ * AppSidebar component that provides the main navigation and chat history sidebar.
+ * @author Rajat Sharma
+ * @version 1.0.0
+ */
+
 import { useMemo } from 'react';
 import { NavLink } from 'react-router';
 import { Search, SquarePen, Menu, Pin } from 'lucide-react';
@@ -20,6 +26,7 @@ import { ReferenceIcon } from '@/components/icons/reference';
 import { useChats } from '@/features/chat/hooks';
 import type { IChat } from '@/features/chat/types';
 
+// Navigation item type
 type NavItem = {
     key: string;
     label: string;
@@ -27,6 +34,7 @@ type NavItem = {
     icon: React.ForwardRefExoticComponent<any>;
 };
 
+// Navigation items
 const navItems: NavItem[] = [
     {
         key: 'new_chat',
@@ -48,6 +56,7 @@ const navItems: NavItem[] = [
     },
 ];
 
+// Chat menu item component
 function ChatMenuItem({ chat }: { chat: IChat }) {
     return (
         <SidebarMenuItem key={chat.id} title={chat.name}>
@@ -65,28 +74,43 @@ function ChatMenuItem({ chat }: { chat: IChat }) {
     );
 }
 
+// AppSidebar component
 export function AppSidebar() {
     const { data: chats, isLoading } = useChats();
     let pinnedChatsView: React.ReactNode;
     let recentChatsView: React.ReactNode;
 
+    // Separate pinned and recent chats
     const { recentChats, pinnedChats } = useMemo(
         function () {
+            const pinned: IChat[] = [];
+            const recent: IChat[] = [];
+
             if (Array.isArray(chats) && chats.length > 0) {
-                return {
-                    pinnedChats: chats.filter((chat) => chat.isPinned),
-                    recentChats: chats.filter((chat) => !chat.isPinned),
-                };
-            } else {
-                return {
-                    pinnedChats: [],
-                    recentChats: [],
-                };
+                // Sort chats by last message at timestamp
+                chats.sort(function (a, b) {
+                    return new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime();
+                });
+
+                // Separate pinned and recent chats
+                for (const chat of chats) {
+                    if (chat.isPinned) {
+                        pinned.push(chat);
+                    } else {
+                        recent.push(chat);
+                    }
+                }
             }
+
+            return {
+                pinnedChats: pinned,
+                recentChats: recent,
+            };
         },
         [chats],
     );
 
+    // Render loading state
     if (isLoading) {
         const list = Array(10)
             .fill(0)
@@ -99,6 +123,7 @@ export function AppSidebar() {
             });
         recentChatsView = <div className="flex flex-col gap-2">{list}</div>;
     } else if (Array.isArray(chats) && chats.length > 0) {
+        // Render pinned chats if any
         if (pinnedChats.length > 0) {
             const listView = pinnedChats.map((_chat) => <ChatMenuItem chat={_chat} />);
 
@@ -162,6 +187,7 @@ export function AppSidebar() {
             <SidebarContent>
                 {pinnedChatsView}
 
+                {/* Recent chats */}
                 <SidebarGroup>
                     <SidebarGroupLabel>Recent chats</SidebarGroupLabel>
                     <SidebarGroupContent>

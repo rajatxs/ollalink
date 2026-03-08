@@ -23,7 +23,7 @@ export default function messageApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'GET',
         url: '/',
-        preHandler: instance.auth,
+        preHandler: instance.auth([instance['verifyAuth']]),
         schema: {
             querystring: {
                 type: 'object',
@@ -53,7 +53,7 @@ export default function messageApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'GET',
         url: '/:messageId',
-        preHandler: instance.auth,
+        preHandler: instance.auth([instance['verifyAuth']]),
         schema: {
             params: {
                 type: 'object',
@@ -125,7 +125,7 @@ export default function messageApiRoutes_v1(instance, options, done) {
                 },
             },
         },
-        preHandler: instance.authOptional,
+        preHandler: instance.auth([instance['verifyOptionalAuth']]),
         async handler(request, reply) {
             const chatId = request.params.chatId;
             const message = request.body.message;
@@ -289,7 +289,7 @@ export default function messageApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'POST',
         url: '/_/:chatId/messages',
-        preHandler: instance.authOptional,
+        preHandler: instance.auth([instance['verifyOptionalAuth']]),
         schema: {
             body: {
                 type: 'object',

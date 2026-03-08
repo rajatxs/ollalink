@@ -1,10 +1,13 @@
 import Fastify from 'fastify';
 import FastifyStatic from '@fastify/static';
 import FastifyCORS from '@fastify/cors';
+import FastifyAuth from '@fastify/auth';
 import FastifyRequestContext from '@fastify/request-context';
-import { clerkPlugin, getAuth } from '@clerk/fastify';
+import { clerkPlugin } from '@clerk/fastify';
 import config from '../../lib/config.js';
 import logger from '../../lib/logger.js';
+import authMiddlewares from './middlewares/auth.middleware.js';
+import chatMiddlewares from './middlewares/chat.middleware.js';
 import modelsApiRoutes_v1 from './routes/models.route.js';
 import chatApiRoutes_v1 from './routes/chat.route.js';
 import userApiRoutes_v1 from './routes/user.route.js';
@@ -31,23 +34,30 @@ export default {
             logger: false,
         });
 
+        // Register static files
         instance.register(FastifyStatic, {
             root: config.publicDir,
             prefix: '/',
             wildcard: false,
         });
 
+        // Register clerk plugin
         instance.register(clerkPlugin, {
             secretKey: config.clerkSecretKey,
             publishableKey: config.clerkPublishableKey,
         });
 
+        // Register CORS
         instance.register(FastifyCORS, {
             origin: ['*'],
             methods: ['GET', 'POST', 'PUT', 'PATCH', 'HEAD', 'OPTIONS', 'DELETE'],
             allowedHeaders: ['Accept', 'Content-Type', 'Authorization', 'X-Api-Key', 'X-User-Id', 'X-Request-Id'],
         });
 
+        // Register auth
+        instance.register(FastifyAuth, { defaultRelation: 'and' });
+
+        // Register request context
         instance.register(FastifyRequestContext, {
             hook: 'preValidation',
             defaultStoreValues: {
@@ -59,39 +69,15 @@ export default {
         });
 
         // Decorate request with user authentication
-        instance.decorate('auth', function (request, _, done) {
-            const { isAuthenticated, userId } = getAuth(request);
-
-            if (isAuthenticated) {
-                request.requestContext.set('userId', userId || '');
-                done();
-            } else if (config.isDev && request.headers['x-user-id']) {
-                // Development override for testing
-                const headerUserId = String(request.headers['x-user-id'] || '');
-                request.requestContext.set('userId', headerUserId);
-                done();
-            } else {
-                done(new Error('Unauthorized'));
-            }
-        });
+        instance.decorate('verifyAuth', authMiddlewares.verifyAuth);
 
         // Decorate request with optional user authentication
-        instance.decorate('authOptional', function (request, _, done) {
-            const { isAuthenticated, userId } = getAuth(request);
+        instance.decorate('verifyOptionalAuth', authMiddlewares.verifyOptionalAuth);
 
-            if (isAuthenticated) {
-                request.requestContext.set('userId', userId || '');
-                done();
-            } else if (config.isDev && request.headers['x-user-id']) {
-                // Development override for testing - set user ID from header
-                const headerUserId = String(request.headers['x-user-id'] || '');
-                request.requestContext.set('userId', headerUserId);
-                done();
-            } else {
-                done();
-            }
-        });
+        // Decorate request with chat ownership
+        instance.decorate('verifyChatOwner', chatMiddlewares.verifyChatOwner);
 
+        // Add ping route
         instance.route({
             method: 'GET',
             url: '/api/v1/ping',
@@ -102,6 +88,7 @@ export default {
             },
         });
 
+        // Add preHandler hook to set pagination
         instance.addHook('preHandler', function (request, _, done) {
             const page = Number(request.query.page) || 1;
             const limit = Number(request.query.limit) || 20;
@@ -113,12 +100,14 @@ export default {
             done();
         });
 
+        // Register API routes
         instance.register(modelsApiRoutes_v1, { prefix: '/api/v1/models' });
         instance.register(chatApiRoutes_v1, { prefix: '/api/v1/chat' });
         instance.register(userApiRoutes_v1, { prefix: '/api/v1/user' });
         instance.register(memoryApiRoutes_v1, { prefix: '/api/v1/memory' });
         instance.register(userReportApiRoutes_v1, { prefix: '/api/v1/user-report' });
 
+        // Set not found handler
         instance.setNotFoundHandler(function (request, reply) {
             if (request.raw.url.startsWith('/api')) {
                 reply.code(404).send({ error: 'Not Found' });

@@ -12,6 +12,7 @@ import messageRoutes from './message.route.js';
 export default function chatApiRoutes_v1(instance, options, done) {
     instance.register(messageRoutes, { prefix: '/:chatId/messages' });
 
+    /** Get all chats for a user */
     instance.route({
         method: 'GET',
         url: '/',
@@ -49,6 +50,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
         },
     });
 
+    /** Get chat information */
     instance.route({
         method: 'GET',
         url: '/:chatId',
@@ -84,6 +86,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
         },
     });
 
+    /** Get public chat information */
     instance.route({
         method: 'GET',
         url: '/public/:chatId',
@@ -122,6 +125,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
         },
     });
 
+    /** Create new chat */
     instance.route({
         method: 'POST',
         url: '/',
@@ -151,6 +155,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
         },
     });
 
+    /** Update chat name */
     instance.route({
         method: 'PUT',
         url: '/:chatId',
@@ -199,6 +204,56 @@ export default function chatApiRoutes_v1(instance, options, done) {
         },
     });
 
+    /** Update pinned status of a chat */
+    instance.route({
+        method: 'PUT',
+        url: '/:chatId/pin',
+        preHandler: instance.auth,
+        schema: {
+            params: {
+                type: 'object',
+                required: ['chatId'],
+                properties: {
+                    chatId: { type: 'string', format: 'uuid' },
+                },
+            },
+            body: {
+                type: 'object',
+                required: ['isPinned'],
+                properties: {
+                    isPinned: {
+                        type: 'boolean',
+                        default: false,
+                    },
+                },
+            },
+        },
+        async handler(request, reply) {
+            const chatId = String(request.params.chatId);
+            const userId = String(request.requestContext.get('userId'));
+            const isPinned = Boolean(request.body.isPinned);
+
+            try {
+                const isOwner = await chatService.checkOwnership(chatId, userId);
+
+                if (isOwner) {
+                    const updatedChat = await chatService.updatePinned(chatId, isPinned);
+                    reply.status(200).send(updatedChat);
+                } else {
+                    return reply.code(403).send({ error: 'You are not authorized to update this chat' });
+                }
+            } catch (error) {
+                logger.log({
+                    level: 'error',
+                    label: 'chat:route',
+                    message: error.message,
+                });
+                reply.code(500).send({ error: 'An error occurred while updating the chat pin status' });
+            }
+        },
+    });
+
+    /** Update scope of a chat */
     instance.route({
         method: 'PUT',
         url: '/:chatId/scope',
@@ -240,6 +295,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
         },
     });
 
+    /** Delete a chat */
     instance.route({
         method: 'DELETE',
         url: '/:chatId',

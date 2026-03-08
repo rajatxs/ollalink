@@ -12,7 +12,7 @@ export default function userApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'GET',
         url: '/:id',
-        preHandler: instance.auth,
+        preHandler: instance.auth([instance['verifyAuth']]),
         async handler(req, reply) {
             const userId = req.params.id;
 
@@ -42,7 +42,7 @@ export default function userApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'POST',
         url: '/sync',
-        preHandler: instance.auth,
+        preHandler: instance.auth([instance['verifyAuth']]),
         async handler(req, reply) {
             const userId = req.requestContext.get('userId');
 

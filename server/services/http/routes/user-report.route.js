@@ -11,7 +11,7 @@ export default function userReportApiRoutes_v1(instance, _, done) {
     instance.route({
         method: 'POST',
         url: '/',
-        preHandler: instance.auth,
+        preHandler: instance.auth([instance['verifyAuth']]),
         schema: {
             body: {
                 type: 'object',

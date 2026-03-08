@@ -5,7 +5,7 @@ export default function memoryApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'GET',
         url: '/',
-        preHandler: instance.auth,
+        preHandler: instance.auth([instance['verifyAuth']]),
         async handler(request, reply) {
             try {
                 const userId = request.requestContext.get('userId');
@@ -25,7 +25,7 @@ export default function memoryApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'POST',
         url: '/',
-        preHandler: instance.auth,
+        preHandler: instance.auth([instance['verifyAuth']]),
         schema: {
             body: {
                 type: 'object',
@@ -57,7 +57,7 @@ export default function memoryApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'DELETE',
         url: '/:id',
-        preHandler: instance.auth,
+        preHandler: instance.auth([instance['verifyAuth']]),
         async handler(request, reply) {
             try {
                 const userId = request.requestContext.get('userId');

@@ -1,5 +1,6 @@
+import { useMemo } from 'react';
 import { NavLink } from 'react-router';
-import { Search, SquarePen, Menu } from 'lucide-react';
+import { Search, SquarePen, Menu, Pin } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -17,6 +18,7 @@ import {
 import { Empty, EmptyHeader, EmptyDescription } from '@/components/ui/empty';
 import { ReferenceIcon } from '@/components/icons/reference';
 import { useChats } from '@/features/chat/hooks';
+import type { IChat } from '@/features/chat/types';
 
 type NavItem = {
     key: string;
@@ -46,9 +48,44 @@ const navItems: NavItem[] = [
     },
 ];
 
+function ChatMenuItem({ chat }: { chat: IChat }) {
+    return (
+        <SidebarMenuItem key={chat.id} title={chat.name}>
+            <NavLink to={`/chat/${chat.id}`}>
+                {function (navProps) {
+                    return (
+                        <SidebarMenuButton isActive={navProps.isActive}>
+                            {chat.isPinned ? <Pin /> : null}
+                            <span>{chat.name}</span>
+                        </SidebarMenuButton>
+                    );
+                }}
+            </NavLink>
+        </SidebarMenuItem>
+    );
+}
+
 export function AppSidebar() {
     const { data: chats, isLoading } = useChats();
-    let contentView: React.ReactNode;
+    let pinnedChatsView: React.ReactNode;
+    let recentChatsView: React.ReactNode;
+
+    const { recentChats, pinnedChats } = useMemo(
+        function () {
+            if (Array.isArray(chats) && chats.length > 0) {
+                return {
+                    pinnedChats: chats.filter((chat) => chat.isPinned),
+                    recentChats: chats.filter((chat) => !chat.isPinned),
+                };
+            } else {
+                return {
+                    pinnedChats: [],
+                    recentChats: [],
+                };
+            }
+        },
+        [chats],
+    );
 
     if (isLoading) {
         const list = Array(10)
@@ -60,23 +97,24 @@ export function AppSidebar() {
                     </SidebarMenuButton>
                 );
             });
-        contentView = <div className="flex flex-col gap-2">{list}</div>;
+        recentChatsView = <div className="flex flex-col gap-2">{list}</div>;
     } else if (Array.isArray(chats) && chats.length > 0) {
-        contentView = chats.map((chat) => (
-            <SidebarMenuItem key={chat.id} title={chat.name}>
-                <NavLink to={`/chat/${chat.id}`}>
-                    {function (navProps) {
-                        return (
-                            <SidebarMenuButton isActive={navProps.isActive}>
-                                <span>{chat.name}</span>
-                            </SidebarMenuButton>
-                        );
-                    }}
-                </NavLink>
-            </SidebarMenuItem>
-        ));
+        if (pinnedChats.length > 0) {
+            const listView = pinnedChats.map((_chat) => <ChatMenuItem chat={_chat} />);
+
+            pinnedChatsView = (
+                <SidebarGroup>
+                    <SidebarGroupLabel>Pinned chats</SidebarGroupLabel>
+                    <SidebarGroupContent>
+                        <SidebarMenu>{listView}</SidebarMenu>
+                    </SidebarGroupContent>
+                </SidebarGroup>
+            );
+        }
+
+        recentChatsView = recentChats.map((_chat) => <ChatMenuItem chat={_chat} />);
     } else {
-        contentView = (
+        recentChatsView = (
             <Empty>
                 <EmptyHeader>
                     <EmptyDescription>No chats</EmptyDescription>
@@ -122,10 +160,12 @@ export function AppSidebar() {
 
             {/* Chat list */}
             <SidebarContent>
+                {pinnedChatsView}
+
                 <SidebarGroup>
-                    <SidebarGroupLabel>Chats</SidebarGroupLabel>
+                    <SidebarGroupLabel>Recent chats</SidebarGroupLabel>
                     <SidebarGroupContent>
-                        <SidebarMenu>{contentView}</SidebarMenu>
+                        <SidebarMenu>{recentChatsView}</SidebarMenu>
                     </SidebarGroupContent>
                 </SidebarGroup>
             </SidebarContent>

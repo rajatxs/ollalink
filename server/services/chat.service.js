@@ -81,7 +81,7 @@ export default {
             sql = `SELECT * FROM ollalink_chats WHERE user_id = $1 AND name ILIKE $2 ORDER BY last_message_at DESC LIMIT $3 OFFSET $4;`;
             params = [userId, `%${search}%`, limit, offset];
         } else {
-            sql = `SELECT * FROM ollalink_chats WHERE user_id = $1 ORDER BY last_message_at DESC LIMIT $2 OFFSET $3;`;
+            sql = `SELECT * FROM ollalink_chats WHERE user_id = $1 ORDER BY is_pinned DESC, last_message_at DESC LIMIT $2 OFFSET $3;`;
             params = [userId, limit, offset];
         }
         const { rows } = await pg.ref().query(sql, params);

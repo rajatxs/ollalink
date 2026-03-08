@@ -7,6 +7,7 @@ import { clerkPlugin } from '@clerk/fastify';
 import config from '../../lib/config.js';
 import logger from '../../lib/logger.js';
 import authMiddlewares from './middlewares/auth.middleware.js';
+import chatMiddlewares from './middlewares/chat.middleware.js';
 import modelsApiRoutes_v1 from './routes/models.route.js';
 import chatApiRoutes_v1 from './routes/chat.route.js';
 import userApiRoutes_v1 from './routes/user.route.js';
@@ -33,24 +34,30 @@ export default {
             logger: false,
         });
 
+        // Register static files
         instance.register(FastifyStatic, {
             root: config.publicDir,
             prefix: '/',
             wildcard: false,
         });
 
+        // Register clerk plugin
         instance.register(clerkPlugin, {
             secretKey: config.clerkSecretKey,
             publishableKey: config.clerkPublishableKey,
         });
 
+        // Register CORS
         instance.register(FastifyCORS, {
             origin: ['*'],
             methods: ['GET', 'POST', 'PUT', 'PATCH', 'HEAD', 'OPTIONS', 'DELETE'],
             allowedHeaders: ['Accept', 'Content-Type', 'Authorization', 'X-Api-Key', 'X-User-Id', 'X-Request-Id'],
         });
 
+        // Register auth
         instance.register(FastifyAuth, { defaultRelation: 'and' });
+
+        // Register request context
         instance.register(FastifyRequestContext, {
             hook: 'preValidation',
             defaultStoreValues: {
@@ -67,30 +74,10 @@ export default {
         // Decorate request with optional user authentication
         instance.decorate('verifyOptionalAuth', authMiddlewares.verifyOptionalAuth);
 
-        // TODO: Move chatOwner middleware to chat.middleware.js file
         // Decorate request with chat ownership
-        instance.decorate('chatOwner', async function (request, _, done) {
-            const chatId = String(request.params.chatId);
-            const userId = String(request.requestContext.get('userId'));
+        instance.decorate('chatOwner', chatMiddlewares.chatOwner);
 
-            try {
-                const isOwner = await chatService.checkOwnership(chatId, userId);
-
-                if (isOwner) {
-                    done();
-                } else {
-                    done(new Error('Unauthorized'));
-                }
-            } catch (error) {
-                logger.log({
-                    level: 'error',
-                    label: 'chat:route',
-                    message: error.message,
-                });
-                done(new Error('Unauthorized'));
-            }
-        });
-
+        // Add ping route
         instance.route({
             method: 'GET',
             url: '/api/v1/ping',
@@ -101,6 +88,7 @@ export default {
             },
         });
 
+        // Add preHandler hook to set pagination
         instance.addHook('preHandler', function (request, _, done) {
             const page = Number(request.query.page) || 1;
             const limit = Number(request.query.limit) || 20;
@@ -112,12 +100,14 @@ export default {
             done();
         });
 
+        // Register API routes
         instance.register(modelsApiRoutes_v1, { prefix: '/api/v1/models' });
         instance.register(chatApiRoutes_v1, { prefix: '/api/v1/chat' });
         instance.register(userApiRoutes_v1, { prefix: '/api/v1/user' });
         instance.register(memoryApiRoutes_v1, { prefix: '/api/v1/memory' });
         instance.register(userReportApiRoutes_v1, { prefix: '/api/v1/user-report' });
 
+        // Set not found handler
         instance.setNotFoundHandler(function (request, reply) {
             if (request.raw.url.startsWith('/api')) {
                 reply.code(404).send({ error: 'Not Found' });

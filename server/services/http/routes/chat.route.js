@@ -159,7 +159,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'PUT',
         url: '/:chatId',
-        preHandler: instance.auth([instance['verifyAuth']]),
+        preHandler: instance.auth([instance['verifyAuth'], instance['chatOwner']]),
         schema: {
             params: {
                 type: 'object',
@@ -181,18 +181,11 @@ export default function chatApiRoutes_v1(instance, options, done) {
         },
         async handler(request, reply) {
             const chatId = String(request.params.chatId);
-            const userId = String(request.requestContext.get('userId'));
             const newName = String(request.body.name);
 
             try {
-                const isOwner = await chatService.checkOwnership(chatId, userId);
-
-                if (isOwner) {
-                    const updatedChat = await chatService.updateName(chatId, newName);
-                    reply.status(200).send(updatedChat);
-                } else {
-                    return reply.code(403).send({ error: 'You are not authorized to update this chat' });
-                }
+                const updatedChat = await chatService.updateName(chatId, newName);
+                reply.status(200).send(updatedChat);
             } catch (error) {
                 logger.log({
                     level: 'error',
@@ -208,7 +201,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'PUT',
         url: '/:chatId/pin',
-        preHandler: instance.auth([instance['verifyAuth']]),
+        preHandler: instance.auth([instance['verifyAuth'], instance['chatOwner']]),
         schema: {
             params: {
                 type: 'object',
@@ -230,18 +223,11 @@ export default function chatApiRoutes_v1(instance, options, done) {
         },
         async handler(request, reply) {
             const chatId = String(request.params.chatId);
-            const userId = String(request.requestContext.get('userId'));
             const isPinned = Boolean(request.body.isPinned);
 
             try {
-                const isOwner = await chatService.checkOwnership(chatId, userId);
-
-                if (isOwner) {
-                    const updatedChat = await chatService.updatePinned(chatId, isPinned);
-                    reply.status(200).send(updatedChat);
-                } else {
-                    return reply.code(403).send({ error: 'You are not authorized to update this chat' });
-                }
+                const updatedChat = await chatService.updatePinned(chatId, isPinned);
+                reply.status(200).send(updatedChat);
             } catch (error) {
                 logger.log({
                     level: 'error',
@@ -257,7 +243,7 @@ export default function chatApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'PUT',
         url: '/:chatId/scope',
-        preHandler: instance.auth([instance['verifyAuth']]),
+        preHandler: instance.auth([instance['verifyAuth'], instance['chatOwner']]),
         schema: {
             body: {
                 type: 'object',
@@ -272,18 +258,11 @@ export default function chatApiRoutes_v1(instance, options, done) {
         },
         async handler(request, reply) {
             const chatId = String(request.params.chatId);
-            const userId = String(request.requestContext.get('userId'));
             const isPublic = Boolean(request.body.isPublic);
 
             try {
-                const isOwner = await chatService.checkOwnership(chatId, userId);
-
-                if (isOwner) {
-                    const updatedChat = await chatService.updatePublic(chatId, isPublic);
-                    reply.status(200).send(updatedChat);
-                } else {
-                    return reply.code(403).send({ error: 'You are not authorized to update this chat' });
-                }
+                const updatedChat = await chatService.updatePublic(chatId, isPublic);
+                reply.status(200).send(updatedChat);
             } catch (error) {
                 logger.log({
                     level: 'error',
@@ -299,20 +278,13 @@ export default function chatApiRoutes_v1(instance, options, done) {
     instance.route({
         method: 'DELETE',
         url: '/:chatId',
-        preHandler: instance.auth([instance['verifyAuth']]),
+        preHandler: instance.auth([instance['verifyAuth'], instance['chatOwner']]),
         async handler(request, reply) {
             const chatId = String(request.params.chatId);
-            const userId = String(request.requestContext.get('userId'));
 
             try {
-                const isOwner = await chatService.checkOwnership(chatId, userId);
-
-                if (isOwner) {
-                    await chatService.delete(chatId);
-                    reply.status(200).send({ chatId });
-                } else {
-                    return reply.code(403).send({ error: 'You are not authorized to delete this chat' });
-                }
+                await chatService.delete(chatId);
+                reply.status(200).send({ chatId });
             } catch (error) {
                 logger.log({
                     level: 'error',

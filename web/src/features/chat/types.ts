@@ -6,7 +6,8 @@ export interface IChat {
     isPinned: boolean;
     isPublic: boolean;
     userId: string;
-    createdAt: Date;
+    lastMessageAt: string
+    createdAt: string|Date;
 }
 
 export interface IChatSubmitData {

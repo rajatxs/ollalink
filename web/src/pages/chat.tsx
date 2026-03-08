@@ -1,6 +1,12 @@
+/**
+ * Chat page component for managing and interacting with individual chat sessions.
+ * @author Rajat Sharma
+ * @version 1.0.0
+ */
+
 import { useEffect, useState, Fragment } from 'react';
 import { useParams, useNavigate, NavLink } from 'react-router';
-import { Ellipsis, SquarePen, Pencil, MessageCircleOff, Share, Earth, Flag, Trash } from 'lucide-react';
+import { Ellipsis, SquarePen, Pencil, Pin, PinOff, MessageCircleOff, Share, Earth, Flag, Trash } from 'lucide-react';
 import { LayoutContainer } from '@/components/layout-container';
 import { Button } from '@/components/ui/button';
 import { MessageBlock, MessageBlockSkeleton } from '@/features/message/MessageBlock';
@@ -10,7 +16,7 @@ import { Empty, EmptyHeader, EmptyTitle, EmptyDescription, EmptyContent, EmptyMe
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useChatStore } from '@/features/chat/store';
-import { useChatActivity } from '@/features/chat/hooks';
+import { useChatActivity, usePinChat } from '@/features/chat/hooks';
 import { ShareChatDialog } from '@/features/chat/ShareChatDialog';
 import { RenameChatDialog } from '@/features/chat/RenameChatDialog';
 import { ReportChatDialog } from '@/features/chat/ReportChatDialog';
@@ -30,11 +36,15 @@ export default function Chat() {
     const [isReportDialogOpen, setIsReportDialogOpen] = useState<boolean>(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState<boolean>(false);
     const { isLoading, info, messages, sendMessage, status, stop } = useChatActivity(chatId, isNewChat);
+    const pinChatMutation = usePinChat(chatId);
+
     const isPublic = info ? info.isPublic : false;
     let contentView: React.ReactNode;
+    let pinActionView: React.ReactNode;
     let chatTitle: string;
 
-    async function handleSendMessage(data: IChatSubmitData) {
+    // Handle send message
+    async function handleSendMessage(data: IChatSubmitData): Promise<void> {
         await sendMessage({
             text: data.text,
             metadata: {
@@ -47,10 +57,12 @@ export default function Chat() {
         });
     }
 
-    function handleDelete() {
+    // Handle delete chat
+    function handleDelete(): void {
         navigate('/', { replace: true });
     }
 
+    // Handle initial chat data
     useEffect(
         function () {
             if (initialSubmitData) {
@@ -73,8 +85,35 @@ export default function Chat() {
         [chatId],
     );
 
+    // Render pin action button based on chat info
+    if (info && info.isPinned) {
+        pinActionView = (
+            <DropdownMenuItem
+                className="h-9 px-3 rounded-md"
+                onClick={function () {
+                    pinChatMutation.mutate({ isPinned: false });
+                }}>
+                <PinOff />
+                <span>Unpin</span>
+            </DropdownMenuItem>
+        );
+    } else {
+        pinActionView = (
+            <DropdownMenuItem
+                className="h-9 px-3 rounded-md"
+                onClick={function () {
+                    pinChatMutation.mutate({ isPinned: true });
+                }}>
+                <Pin />
+                <span>Pin</span>
+            </DropdownMenuItem>
+        );
+    }
+
+    // Render toolbar view
     const toolbarView = (
         <Fragment>
+            {/* New chat button */}
             <Tooltip>
                 <TooltipTrigger asChild>
                     <Button variant="outline" asChild className="inline-flex md:hidden">
@@ -88,11 +127,13 @@ export default function Chat() {
                 </TooltipContent>
             </Tooltip>
 
+            {/* Share button */}
             <Button variant={isPublic ? 'default' : 'outline'} disabled={isLoading} className="hidden md:flex" onClick={() => setIsShareDialogOpen(true)}>
                 {isPublic ? <Earth /> : <Share />}
                 <span>{isPublic ? 'Public' : 'Share'}</span>
             </Button>
 
+            {/* Dropdown menu */}
             <DropdownMenu>
                 <Tooltip>
                     <TooltipTrigger asChild disabled={isLoading || isLoading}>
@@ -107,24 +148,35 @@ export default function Chat() {
                     </TooltipContent>
                 </Tooltip>
 
+                {/* Dropdown menu content */}
                 <DropdownMenuContent className="min-w-48 rounded-md" align="end" side="bottom">
                     <DropdownMenuGroup>
+                        {/* Share button */}
                         <DropdownMenuItem className="md:hidden h-9 px-3 rounded-md" onClick={() => setIsShareDialogOpen(true)}>
                             <Share />
                             <span>Share</span>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator className="md:hidden" />
 
+                        {/* Rename button */}
                         <DropdownMenuItem className="h-9 px-3 rounded-md" onClick={() => setIsRenameDialogOpen(true)}>
                             <Pencil />
                             <span>Rename</span>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
+
+                        {/* Pin button */}
+                        {pinActionView}
+                        <DropdownMenuSeparator />
+
+                        {/* Report button */}
                         <DropdownMenuItem className="h-9 px-3 rounded-md" onClick={() => setIsReportDialogOpen(true)}>
                             <Flag />
                             <span>Report</span>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
+
+                        {/* Delete button */}
                         <DropdownMenuItem variant="destructive" className="h-9 px-3 rounded-md" onClick={() => setIsDeleteDialogOpen(true)}>
                             <Trash />
                             <span>Delete</span>
@@ -135,6 +187,7 @@ export default function Chat() {
         </Fragment>
     );
 
+    // Render chat content
     if (isLoading) {
         chatTitle = 'Chat';
         contentView = (

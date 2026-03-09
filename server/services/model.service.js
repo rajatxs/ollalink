@@ -7,7 +7,7 @@ export default {
      * @returns {Promise<Model[]>}
      */
     async getEnabled() {
-        const { rows } = await pg.ref().query('SELECT * FROM ollalink_models WHERE is_enabled = TRUE ORDER BY size;');
+        const { rows } = await pg.ref().query('SELECT * FROM models WHERE is_enabled = TRUE ORDER BY size;');
         return rows.map(Model.parseRow);
     },
 
@@ -17,7 +17,7 @@ export default {
      * @returns {Promise<Model>}
      */
     async getById(id) {
-        const { rows } = await pg.ref().query('SELECT * FROM ollalink_models WHERE id = $1;', [id]);
+        const { rows } = await pg.ref().query('SELECT * FROM models WHERE id = $1;', [id]);
 
         if (Array.isArray(rows) && rows.length > 0) {
             const [first] = rows;

@@ -8,7 +8,7 @@ export default {
      * @returns {Promise<Chat | null>}
      */
     async get(id) {
-        const sql = `SELECT * FROM ollalink_chats WHERE id = $1;`;
+        const sql = `SELECT * FROM chats WHERE id = $1;`;
         const { rows } = await pg.ref().query(sql, [id]);
         const [first] = rows;
         return first ? Chat.parseRow(first) : null;
@@ -21,7 +21,7 @@ export default {
      * @returns {Promise<Chat | null>}
      */
     async findById(userId, id) {
-        const sql = `SELECT * FROM ollalink_chats WHERE user_id = $1 AND id = $2;`;
+        const sql = `SELECT * FROM chats WHERE user_id = $1 AND id = $2;`;
         const { rows } = await pg.ref().query(sql, [userId, id]);
         const [first] = rows;
         return first ? Chat.parseRow(first) : null;
@@ -33,7 +33,7 @@ export default {
      * @returns {Promise<Chat | null>}
      */
     async findPublicById(id) {
-        const sql = 'SELECT * FROM ollalink_chats WHERE id = $1 and is_public = TRUE;';
+        const sql = 'SELECT * FROM chats WHERE id = $1 and is_public = TRUE;';
         const { rows } = await pg.ref().query(sql, [id]);
         const [first] = rows;
         return first ? Chat.parseRow(first) : null;
@@ -46,7 +46,7 @@ export default {
      * @returns {Promise<boolean>}
      */
     async checkOwnership(id, userId) {
-        const sql = `SELECT COUNT(id) AS count FROM ollalink_chats WHERE id = $1 AND user_id = $2;`;
+        const sql = `SELECT COUNT(id) AS count FROM chats WHERE id = $1 AND user_id = $2;`;
         const { rows } = await pg.ref().query(sql, [id, userId]);
         const [first] = rows;
         return first ? first.count > 0 : false;
@@ -58,7 +58,7 @@ export default {
      * @returns {Promise<boolean>}
      */
     async exists(id) {
-        const { rows } = await pg.ref().query('SELECT COUNT(id) AS count FROM ollalink_chats WHERE id = $1;', [id]);
+        const { rows } = await pg.ref().query('SELECT COUNT(id) AS count FROM chats WHERE id = $1;', [id]);
         const [first] = rows;
         return first ? first.count > 0 : false;
     },
@@ -78,10 +78,10 @@ export default {
             params = [];
 
         if (search.length > 0) {
-            sql = `SELECT * FROM ollalink_chats WHERE user_id = $1 AND name ILIKE $2 ORDER BY last_message_at DESC LIMIT $3 OFFSET $4;`;
+            sql = `SELECT * FROM chats WHERE user_id = $1 AND name ILIKE $2 ORDER BY last_message_at DESC LIMIT $3 OFFSET $4;`;
             params = [userId, `%${search}%`, limit, offset];
         } else {
-            sql = `SELECT * FROM ollalink_chats WHERE user_id = $1 ORDER BY is_pinned DESC, last_message_at DESC LIMIT $2 OFFSET $3;`;
+            sql = `SELECT * FROM chats WHERE user_id = $1 ORDER BY is_pinned DESC, last_message_at DESC LIMIT $2 OFFSET $3;`;
             params = [userId, limit, offset];
         }
         const { rows } = await pg.ref().query(sql, params);
@@ -120,7 +120,7 @@ export default {
      * @returns {Promise<Chat | null>}
      */
     async create(name = 'New chat', userId = null) {
-        const sql = `INSERT INTO ollalink_chats (name, user_id) VALUES ($1, $2) RETURNING *;`;
+        const sql = `INSERT INTO chats (name, user_id) VALUES ($1, $2) RETURNING *;`;
         const { rows } = await pg.ref().query(sql, [name, userId]);
         const [first] = rows;
         return first ? Chat.parseRow(first) : null;
@@ -134,7 +134,7 @@ export default {
      * @returns {Promise<Chat | null>}
      */
     async createWithId(id, name = 'New chat', userId = null) {
-        const sql = `INSERT INTO ollalink_chats (id, name, user_id) VALUES ($1, $2, $3) RETURNING *;`;
+        const sql = `INSERT INTO chats (id, name, user_id) VALUES ($1, $2, $3) RETURNING *;`;
         const { rows } = await pg.ref().query(sql, [id, name, userId || null]);
         const [first] = rows;
         return first ? Chat.parseRow(first) : null;
@@ -165,7 +165,7 @@ export default {
      * @returns {Promise<Chat | null>}
      */
     async updateLastMessageAt(id) {
-        const sql = `UPDATE ollalink_chats SET last_message_at = NOW() WHERE id = $1 RETURNING *;`;
+        const sql = `UPDATE chats SET last_message_at = NOW() WHERE id = $1 RETURNING *;`;
         const { rows } = await pg.ref().query(sql, [id]);
         const [first] = rows;
         return first ? Chat.parseRow(first) : null;
@@ -178,7 +178,7 @@ export default {
      * @returns {Promise<Chat | null>}
      */
     async updatePinned(id, isPinned) {
-        const sql = `UPDATE ollalink_chats SET is_pinned = $2 WHERE id = $1 RETURNING *;`;
+        const sql = `UPDATE chats SET is_pinned = $2 WHERE id = $1 RETURNING *;`;
         const { rows } = await pg.ref().query(sql, [id, isPinned]);
         const [first] = rows;
         return first ? Chat.parseRow(first) : null;
@@ -191,7 +191,7 @@ export default {
      * @returns {Promise<Chat | null>}
      */
     async updatePublic(id, isPublic) {
-        const sql = `UPDATE ollalink_chats SET is_public = $2 WHERE id = $1 RETURNING *;`;
+        const sql = `UPDATE chats SET is_public = $2 WHERE id = $1 RETURNING *;`;
         const { rows } = await pg.ref().query(sql, [id, isPublic]);
         const [first] = rows;
         return first ? Chat.parseRow(first) : null;
@@ -204,7 +204,7 @@ export default {
      * @returns {Promise<Chat | null>}
      */
     async updateName(id, name) {
-        const sql = `UPDATE ollalink_chats SET name = $2 WHERE id = $1 RETURNING *;`;
+        const sql = `UPDATE chats SET name = $2 WHERE id = $1 RETURNING *;`;
         const { rows } = await pg.ref().query(sql, [id, name]);
         const [first] = rows;
         return first ? Chat.parseRow(first) : null;
@@ -216,7 +216,7 @@ export default {
      * @returns {Promise<boolean>}
      */
     async delete(id) {
-        const sql = `DELETE FROM ollalink_chats WHERE id = $1;`;
+        const sql = `DELETE FROM chats WHERE id = $1;`;
         const { rowCount } = await pg.ref().query(sql, [id]);
         return rowCount > 0;
     },

@@ -26,7 +26,7 @@ export default {
      * @returns {Promise<Message | null>}
      */
     async get(id) {
-        const sql = `SELECT * FROM ollalink_messages WHERE id = $1;`;
+        const sql = `SELECT * FROM messages WHERE id = $1;`;
         const { rows } = await pg.ref().query(sql, [id]);
         const [first] = rows;
         return first ? Message.parseRow(first) : null;
@@ -40,7 +40,7 @@ export default {
      * @returns {Promise<Message | null>}
      */
     async findById(userId, chatId, id) {
-        const sql = `SELECT * FROM ollalink_messages WHERE user_id = $1 AND chat_id = $2 AND id = $3;`;
+        const sql = `SELECT * FROM messages WHERE user_id = $1 AND chat_id = $2 AND id = $3;`;
         const { rows } = await pg.ref().query(sql, [userId, chatId, id]);
         const [first] = rows;
         return first ? Message.parseRow(first) : null;
@@ -55,7 +55,7 @@ export default {
      */
     async findByChatId(userId, chatId, limit = 20) {
         const sql = `
-        SELECT * FROM ollalink_messages 
+        SELECT * FROM messages 
         WHERE user_id = $1 AND chat_id = $2 
         ORDER BY created_at DESC, position DESC 
         LIMIT $3;`;
@@ -71,7 +71,7 @@ export default {
      */
     async findPublicByChatId(chatId, limit = 20) {
         const sql = `
-        SELECT * FROM ollalink_messages 
+        SELECT * FROM messages 
         WHERE chat_id = $1 
         ORDER BY created_at DESC, position DESC 
         LIMIT $2;`;
@@ -86,7 +86,7 @@ export default {
      * @returns {Promise<Array<{role: string, content: string}>}
      */
     async findContextByChatId(userId, chatId, limit = 20) {
-        const sql = `SELECT role, content FROM ollalink_messages WHERE user_id IS NOT DISTINCT FROM $1 AND chat_id = $2 ORDER BY created_at DESC, position DESC LIMIT $3;`;
+        const sql = `SELECT role, content FROM messages WHERE user_id IS NOT DISTINCT FROM $1 AND chat_id = $2 ORDER BY created_at DESC, position DESC LIMIT $3;`;
         const { rows } = await pg.ref().query(sql, [userId, chatId, limit]);
         return rows.reverse().map(function (row) {
             return { role: row.role, content: row.content };
@@ -101,7 +101,7 @@ export default {
      */
     async create(id, data) {
         const sql = `
-        INSERT INTO ollalink_messages 
+        INSERT INTO messages 
         (id, model_id, reply_of, chat_id, user_id, role, content, parts, position, token_count, finish_reason, metadata) VALUES 
         ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *;`;
 
@@ -135,7 +135,7 @@ export default {
     async createPair(userId, chatId, data) {
         const userMessageId = uuid();
         const sql = `
-        INSERT INTO ollalink_messages 
+        INSERT INTO messages 
         (id, type, role, status, model_id, chat_id, user_id, reply_of, content, position) VALUES 
         ($1, $2, 'user', 'done', $3, $4, $5, $6, $7, 0),
         (uuid_generate_v4(), $2, 'assistant', 'processing', $3, $4, $5, $1, '', 1) RETURNING *;`;
@@ -152,7 +152,7 @@ export default {
      */
     async update(userId, messageId, data) {
         const sql = `
-        UPDATE ollalink_messages 
+        UPDATE messages 
         SET status = $1, content = $2, token_count = $3 
         WHERE user_id IS NOT DISTINCT FROM $4 AND id = $5 RETURNING *;`;
         const { rows } = await pg.ref().query(sql, [data.status, data.content, data.tokenCount, userId, messageId]);

@@ -8,7 +8,7 @@ export default {
      * @returns {Promise<Memory[]>}
      */
     async getByUser(userId) {
-        const sql = `SELECT * FROM ollalink_memories WHERE user_id = $1 ORDER BY created_at DESC LIMIT 20;`;
+        const sql = `SELECT * FROM memories WHERE user_id = $1 ORDER BY created_at DESC LIMIT 20;`;
         const { rows } = await pg.ref().query(sql, [userId]);
         return rows.map(Memory.parseRow);
     },
@@ -19,7 +19,7 @@ export default {
      * @returns {Promise<string[]>}
      */
     async getContentsByUser(userId) {
-        const sql = `SELECT content FROM ollalink_memories WHERE user_id = $1 ORDER BY created_at DESC LIMIT 20;`;
+        const sql = `SELECT content FROM memories WHERE user_id = $1 ORDER BY created_at DESC LIMIT 20;`;
         const { rows } = await pg.ref().query(sql, [userId]);
 
         if (Array.isArray(rows) && rows.length > 0) {
@@ -67,7 +67,7 @@ export default {
      * @returns {Promise<Memory|null>}
      */
     async create(userId, role, content) {
-        const sql = `INSERT INTO ollalink_memories (user_id, role, content) VALUES ($1, $2, $3) RETURNING *;`;
+        const sql = `INSERT INTO memories (user_id, role, content) VALUES ($1, $2, $3) RETURNING *;`;
         const { rows } = await pg.ref().query(sql, [userId, role, content]);
         const [first] = rows;
         return first ? Memory.parseRow(first) : null;
@@ -80,7 +80,7 @@ export default {
      * @returns {Promise<boolean>}
      */
     async delete(id, userId) {
-        const sql = `DELETE FROM ollalink_memories WHERE id = $1 AND user_id = $2 RETURNING id;`;
+        const sql = `DELETE FROM memories WHERE id = $1 AND user_id = $2 RETURNING id;`;
         const { rows } = await pg.ref().query(sql, [id, userId]);
         const [first] = rows;
         return Boolean(first);

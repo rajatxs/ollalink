@@ -9,13 +9,13 @@ import { parseString, parseDate, parseNumber, parseObject, parseArray } from '..
 
 export class Message {
     /**
-     * UUID of the message - maps to "id" column in ollalink_messages table
+     * UUID of the message - maps to "id" column in messages table
      * @type {string}
      */
     id = '';
 
     /**
-     * Role of the message sender - maps to "role" column in ollalink_messages table
+     * Role of the message sender - maps to "role" column in messages table
      * @type {'system'|'user'|'assistant'|'tool'|'data'}
      */
     role = 'user';
@@ -25,18 +25,18 @@ export class Message {
      * @type {MessageMetadata}
      */
     metadata = {
-        // Model ID - maps to "model_id" column in ollalink_messages table
+        // Model ID - maps to "model_id" column in messages table
         modelId: '',
 
-        // Token count - maps to "token_count" column in ollalink_messages table
+        // Token count - maps to "token_count" column in messages table
         tokenCount: 0,
 
-        // Created at - maps to "created_at" column in ollalink_messages table
+        // Created at - maps to "created_at" column in messages table
         createdAt: new Date(),
     };
 
     /**
-     * Message parts - maps to "parts" column in ollalink_messages table
+     * Message parts - maps to "parts" column in messages table
      * @type {Array<Record<string, any>>}
      */
     parts = [];
@@ -104,79 +104,79 @@ export class Message {
  */
 export class MessageDetail {
     /**
-     * UUID of the message - maps to "id" column in ollalink_messages table
+     * UUID of the message - maps to "id" column in messages table
      * @type {string}
      */
     id = '';
 
     /**
-     * Model ID - maps to "model_id" column in ollalink_messages table
+     * Model ID - maps to "model_id" column in messages table
      * @type {string}
      */
     modelId = '';
 
     /**
-     * Reply to message ID - maps to "reply_of" column in ollalink_messages table
+     * Reply to message ID - maps to "reply_of" column in messages table
      * @type {string|null}
      */
     replyOf = null;
 
     /**
-     * Chat ID - maps to "chat_id" column in ollalink_messages table
+     * Chat ID - maps to "chat_id" column in messages table
      * @type {string}
      */
     chatId = '';
 
     /**
-     * User ID - maps to "user_id" column in ollalink_messages table
+     * User ID - maps to "user_id" column in messages table
      * @type {string|null}
      */
     userId = null;
 
     /**
-     * Role of the message sender - maps to "role" column in ollalink_messages table
+     * Role of the message sender - maps to "role" column in messages table
      * @type {'system'|'user'|'assistant'|'tool'|'data'}
      */
     role = 'user';
 
     /**
-     * Message content - maps to "content" column in ollalink_messages table
+     * Message content - maps to "content" column in messages table
      * @type {string|null}
      */
     content = null;
 
     /**
-     * Message parts - maps to "parts" column in ollalink_messages table
+     * Message parts - maps to "parts" column in messages table
      * @type {Array<Record<string, any>>}
      */
     parts = [];
 
     /**
-     * Message position - maps to "position" column in ollalink_messages table
+     * Message position - maps to "position" column in messages table
      * @type {number}
      */
     position = 0;
 
     /**
-     * Token count - maps to "token_count" column in ollalink_messages table
+     * Token count - maps to "token_count" column in messages table
      * @type {number}
      */
     tokenCount = 0;
 
     /**
-     * Finish reason - maps to "finish_reason" column in ollalink_messages table
+     * Finish reason - maps to "finish_reason" column in messages table
      * @type {string}
      */
     finishReason = '';
 
     /**
-     * Metadata - maps to "metadata" column in ollalink_messages table
+     * Metadata - maps to "metadata" column in messages table
      * @type {Record<string, any>}
      */
     metadata = {};
 
     /**
-     * Created at timestamp - maps to "created_at" column in ollalink_messages table
+     * Created at timestamp - maps to "created_at" column in messages table
      * @type {Date}
      */
     createdAt = new Date();

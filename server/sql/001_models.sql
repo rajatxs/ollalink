@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 DO $$
 BEGIN
     -- Ollama Models table
-    CREATE TABLE IF NOT EXISTS "ollalink_models" (
+    CREATE TABLE IF NOT EXISTS "models" (
         "id" VARCHAR(30) PRIMARY KEY,
         "is_enabled" BOOLEAN DEFAULT TRUE,
         "name" VARCHAR(30),
@@ -21,5 +21,5 @@ BEGIN
     );
 
     -- Indexes 
-    CREATE INDEX IF NOT EXISTS "ollalink_models_size_idx" ON "ollalink_models" ("size");
+    CREATE INDEX IF NOT EXISTS "models_size_idx" ON "models" ("size");
 END$$;

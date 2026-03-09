@@ -1,11 +1,11 @@
 -- Seed models for testing
-INSERT INTO ollalink_models 
+INSERT INTO models 
 (id, name, family, size) VALUES 
 ('llama3.2:3b', 'Llama 3.2', 'llama', 3.00), 
 ('gemma3:4.3b', 'Gemma 3', 'gemma3', 4.30);
 
 -- Sample users for testing
-INSERT INTO ollalink_users 
+INSERT INTO users 
 (id, email, first_name, last_name) VALUES 
 ('user_001', 'john.doe@example.com', 'John', 'Doe'),
 ('user_002', 'jane.smith@example.com', 'Jane', 'Smith'),
@@ -14,7 +14,7 @@ INSERT INTO ollalink_users
 ('user_005', 'charlie.johnson@example.com', 'Charlie', 'Johnson');
 
 -- Sample chats
-INSERT INTO ollalink_chats 
+INSERT INTO chats 
 (id, name, is_pinned, is_public, user_id) VALUES 
 ('00000000-0000-0000-0000-000000000001', 'General Discussion', false, false, 'user_001'),
 ('00000000-0000-0000-0000-000000000002', 'Project Ideas', true, true, 'user_002'),

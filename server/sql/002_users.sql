@@ -3,7 +3,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 DO $$
 BEGIN
     -- Users table
-    CREATE TABLE IF NOT EXISTS "ollalink_users" (
+    CREATE TABLE IF NOT EXISTS "users" (
         "id" VARCHAR(225) PRIMARY KEY,
         "is_enabled" BOOLEAN DEFAULT TRUE,
         "first_name" VARCHAR(30),
@@ -15,11 +15,11 @@ BEGIN
     );
 
     -- Indexes
-    CREATE INDEX IF NOT EXISTS "ollalink_users_email_idx" ON "ollalink_users" ("email");
+    CREATE INDEX IF NOT EXISTS "users_email_idx" ON "users" ("email");
 
     -- Trigger to update updated_at column
-    CREATE OR REPLACE TRIGGER update_ollalink_users_updated_at
-    BEFORE UPDATE ON "ollalink_users"
+    CREATE OR REPLACE TRIGGER update_users_updated_at
+    BEFORE UPDATE ON "users"
     FOR EACH ROW
     EXECUTE FUNCTION update_updated_at_column();
 END$$;

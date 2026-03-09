@@ -15,7 +15,7 @@ BEGIN
     CREATE TABLE IF NOT EXISTS "messages" (
         "id" UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
         "model_id" VARCHAR(30) NOT NULL REFERENCES "models"("id") ON DELETE SET NULL,
-        "reply_of" UUID REFERENCES "messages"("id") on DELETE SET NULL,
+        "reply_of" UUID,
         "chat_id" UUID NOT NULL REFERENCES "chats"("id") ON DELETE CASCADE,
         "user_id" VARCHAR(225) REFERENCES "users"("id") ON DELETE CASCADE,
 

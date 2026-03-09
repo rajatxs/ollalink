@@ -21,5 +21,6 @@ BEGIN
     );
 
     -- Indexes 
+    CREATE INDEX IF NOT EXISTS "models_name_idx" ON "models" ("name");
     CREATE INDEX IF NOT EXISTS "models_size_idx" ON "models" ("size");
 END$$;

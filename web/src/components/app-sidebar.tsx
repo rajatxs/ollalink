@@ -6,7 +6,7 @@
 
 import { useMemo } from 'react';
 import { NavLink } from 'react-router';
-import { Search, SquarePen, Menu, Pin } from 'lucide-react';
+import { Search, SquarePen, Pin } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -47,12 +47,6 @@ const navItems: NavItem[] = [
         label: 'Search',
         path: '/chats',
         icon: Search,
-    },
-    {
-        key: 'memory',
-        label: 'Memory',
-        path: '/memory',
-        icon: Menu,
     },
 ];
 

@@ -11,7 +11,6 @@ import chatMiddlewares from './middlewares/chat.middleware.js';
 import modelsApiRoutes_v1 from './routes/models.route.js';
 import chatApiRoutes_v1 from './routes/chat.route.js';
 import userApiRoutes_v1 from './routes/user.route.js';
-import memoryApiRoutes_v1 from './routes/memory.route.js';
 import userReportApiRoutes_v1 from './routes/user-report.route.js';
 
 /** @type {import('fastify').FastifyInstance} */
@@ -104,7 +103,6 @@ export default {
         instance.register(modelsApiRoutes_v1, { prefix: '/api/v1/models' });
         instance.register(chatApiRoutes_v1, { prefix: '/api/v1/chat' });
         instance.register(userApiRoutes_v1, { prefix: '/api/v1/user' });
-        instance.register(memoryApiRoutes_v1, { prefix: '/api/v1/memory' });
         instance.register(userReportApiRoutes_v1, { prefix: '/api/v1/user-report' });
 
         // Set not found handler

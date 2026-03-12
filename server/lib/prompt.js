@@ -25,21 +25,6 @@ If the user asks about something outside your knowledge, say so honestly.
     },
 
     /**
-     * Creates a system prompt that includes user memory content
-     * @param {string} memory - The memory content to include in the prompt
-     * @returns {Object} The system message object
-     */
-    systemChatMemoryPrompt(memory) {
-        return {
-            role: 'system',
-            content: `
-User instructions:
-${memory}
-`,
-        };
-    },
-
-    /**
      * @param {string} results 
      * @returns {Object}
      */

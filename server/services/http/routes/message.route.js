@@ -8,7 +8,6 @@ import { extractMessageContent } from '../../../lib/message.js';
 
 import chatService from '../../chat.service.js';
 import messageService from '../../message.service.js';
-import memoryService from '../../memory.service.js';
 import ollama from '../../../lib/ollama.js';
 import prompt from '../../../lib/prompt.js';
 import logger from '../../../lib/logger.js';
@@ -175,19 +174,6 @@ export default function messageApiRoutes_v1(instance, options, done) {
 
                 // Add the new message
                 messages.push(message);
-
-                // Push system memory prompt if user is authenticated
-                if (userId) {
-                    // Load user's memory content
-                    const memory = await memoryService.getCombinedRawContentByUser(userId);
-
-                    // Push memory prompt if memory exists
-                    if (memory.length > 0) {
-                        systemMessages.push(prompt.systemChatMemoryPrompt(memory));
-                    }
-                } else {
-                    systemMessages.push(prompt.systemChatPrompt());
-                }
 
                 const validatedMessages = await validateUIMessages({ messages });
                 const userMessagePromise = messageService.create(message.id, {
@@ -366,19 +352,8 @@ export default function messageApiRoutes_v1(instance, options, done) {
                 assistantMessageId = _assistantMessage ? _assistantMessage.id : null;
                 writeData('messages', [_userMessage, _assistantMessage]);
 
-                // Update the chat's last message timestamp
+                // 1. Update the chat's last message timestamp
                 chatService.updateLastMessageAt(chatId);
-
-                // 1. Push system memory prompt if user is authenticated
-                if (userId) {
-                    // Load user's memory content
-                    const memory = await memoryService.getCombinedRawContentByUser(userId);
-
-                    // Push memory prompt if memory exists
-                    if (memory.length > 0) {
-                        ollamaMessages.push(prompt.systemChatMemoryPrompt(memory));
-                    }
-                }
 
                 // 2. Push chat history
                 if (history.length > 0) {

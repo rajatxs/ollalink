@@ -6,7 +6,7 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1 FROM pg_type t 
         JOIN pg_namespace n ON n.oid = t.typnamespace 
-        WHERE t.typname = 'message_role' AND n.nspname = 'public'
+        WHERE t.typname = 'message_role' AND n.nspname = 'public';
     ) THEN
         CREATE TYPE message_role AS ENUM ('system', 'user', 'assistant', 'tool', 'data');
     END IF;

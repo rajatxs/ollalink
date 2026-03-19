@@ -1,10 +1,12 @@
-import { useRef, useMemo, useEffect } from 'react';
-import { Lightbulb, Earth } from 'lucide-react';
+import { useRef, useMemo, useEffect, useCallback, memo } from 'react';
+import { Lightbulb, Earth, Paperclip } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useModels } from '@/features/global/hooks';
 import { useChatStore } from '@/features/chat/store';
+import { Attachment, AttachmentPreview, AttachmentRemove, AttachmentInfo, Attachments } from '@/components/ai-elements/attachments';
 import {
     PromptInput,
+    PromptInputHeader,
     PromptInputBody,
     PromptInputButton,
     type PromptInputMessage,
@@ -13,6 +15,8 @@ import {
     PromptInputFooter,
     PromptInputTools,
     PromptInputSpeechButton,
+    usePromptInputAttachments,
+    usePromptInputController,
 } from '@/components/ai-elements/prompt-input';
 import { ChatModelSelector } from './ChatModelSelector';
 
@@ -25,10 +29,35 @@ export type ChatInputProps = {
     onStop(): void;
 };
 
+function PromptInputAttachmentsDisplay() {
+    const attachments = usePromptInputAttachments();
+
+    if (attachments.files.length === 0) {
+        return null;
+    }
+
+    return (
+        <Attachments variant="inline">
+            {attachments.files.map(function (attachment) {
+                return (
+                    <Attachment data={attachment} key={attachment.id} onRemove={() => attachments.remove(attachment.id)}>
+                        <AttachmentPreview />
+                        <AttachmentInfo />
+                        <AttachmentRemove />
+                    </Attachment>
+                );
+            })}
+        </Attachments>
+    );
+}
+
 export function ChatInput(props: ChatInputProps) {
     const chatStore = useChatStore();
     const { data: models = [] } = useModels();
+    const controller = usePromptInputController();
+    const attachments = usePromptInputAttachments();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+
     let featureOptionView: React.ReactNode[] = [];
 
     const modelFeatures = useMemo(
@@ -43,6 +72,13 @@ export function ChatInput(props: ChatInputProps) {
         [chatStore.selectedModelId, models],
     );
 
+    const hasAttachments = useMemo(
+        function () {
+            return attachments.files.length > 0;
+        },
+        [attachments.files],
+    );
+
     function handleSubmit(message: PromptInputMessage) {
         if (props.status === 'streaming' && typeof props.onStop === 'function') {
             props.onStop();
@@ -53,23 +89,39 @@ export function ChatInput(props: ChatInputProps) {
             return;
         }
 
+        console.log('message:', message);
+
         if (typeof props.onSubmit === 'function') {
             props.onSubmit({
                 modelId: chatStore.selectedModelId,
                 text: message.text,
-                isThinking: chatStore.enableReasoning,
-                enableWebSearch: chatStore.enableWebSearch,
+                isThinking: controller.reasoning.isEnabled,
+                enableWebSearch: controller.webSearch.isEnabled,
+                attachments: message.files,
             });
         }
 
         chatStore.setText('');
     }
 
+    // attachment feature
+    featureOptionView.push(
+        <Tooltip key="feature_attachment">
+            <TooltipTrigger asChild>
+                <PromptInputButton type="button" variant="outline" onClick={attachments.openFileDialog}>
+                    <Paperclip size={16} />
+                </PromptInputButton>
+            </TooltipTrigger>
+            <TooltipContent>Add files</TooltipContent>
+        </Tooltip>,
+    );
+
+    // reasoning feature
     if (modelFeatures.includes('thinking')) {
         featureOptionView.push(
-            <Tooltip>
-                <TooltipTrigger className="flex flex-row w-fit items-center gap-2">
-                    <PromptInputButton key={1} type="button" variant={chatStore.enableReasoning ? 'default' : 'outline'} onClick={chatStore.toggleReasoning}>
+            <Tooltip key="feature_reasoning">
+                <TooltipTrigger asChild>
+                    <PromptInputButton type="button" variant={controller.reasoning.isEnabled ? 'default' : 'outline'} onClick={controller.reasoning.toggle}>
                         <Lightbulb size={16} />
                     </PromptInputButton>
                 </TooltipTrigger>
@@ -78,11 +130,12 @@ export function ChatInput(props: ChatInputProps) {
         );
     }
 
+    // web search feature
     if (modelFeatures.includes('web_search')) {
         featureOptionView.push(
-            <Tooltip>
-                <TooltipTrigger className="flex flex-row w-fit items-center gap-2">
-                    <PromptInputButton key={2} type="button" variant={chatStore.enableWebSearch ? 'default' : 'outline'} onClick={chatStore.toggleWebSearch}>
+            <Tooltip key="feature_web_search">
+                <TooltipTrigger asChild>
+                    <PromptInputButton type="button" variant={controller.webSearch.isEnabled ? 'default' : 'outline'} onClick={controller.webSearch.toggle}>
                         <Earth size={16} />
                     </PromptInputButton>
                 </TooltipTrigger>
@@ -93,16 +146,50 @@ export function ChatInput(props: ChatInputProps) {
 
     useEffect(
         function () {
-            chatStore.setReasoning(false);
-            chatStore.setWebSearch(false);
+            controller.reasoning.setIsEnabled(false);
+            controller.webSearch.setIsEnabled(false);
         },
         [chatStore.selectedModelId],
     );
 
+    useEffect(function () {
+        if (attachments.fileInputRef.current instanceof HTMLInputElement) {
+            const acceptedFileFormats = [
+                'txt',
+                'md',
+                'html',
+                'json',
+                'yml',
+                'toml',
+                'yaml',
+                'ini',
+                'xml',
+                'csv',
+                'js',
+                'mjs',
+                'ts',
+                'tsx',
+                'jsx',
+                'py',
+                'java',
+                'kt',
+                'kts',
+                'php',
+                'sql',
+            ];
+
+            attachments.fileInputRef.current.accept = acceptedFileFormats.map((ext) => '.' + ext).join();
+        }
+    }, []);
+
     return (
         <PromptInput onSubmit={handleSubmit}>
+            <PromptInputHeader className={hasAttachments ? 'p-auto' : 'p-0'}>
+                <PromptInputAttachmentsDisplay />
+            </PromptInputHeader>
+
             <PromptInputBody enterKeyHint="send">
-                <PromptInputTextarea id="chatPromptTextField" ref={textareaRef} value={chatStore.text} onChange={(e) => chatStore.setText(e.target.value)} />
+                <PromptInputTextarea id="chatPromptTextField" ref={textareaRef} onChange={(e) => chatStore.setText(e.target.value)} />
             </PromptInputBody>
 
             <PromptInputFooter className="border-t bg-neutral-50 dark:bg-neutral-900">

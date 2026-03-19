@@ -1,3 +1,4 @@
+import type { FileUIPart } from 'ai';
 import type { IMessage } from '../message/types';
 
 export interface IChat {
@@ -6,8 +7,8 @@ export interface IChat {
     isPinned: boolean;
     isPublic: boolean;
     userId: string;
-    lastMessageAt: string
-    createdAt: string|Date;
+    lastMessageAt: string;
+    createdAt: string | Date;
 }
 
 export interface IChatSubmitData {
@@ -15,6 +16,7 @@ export interface IChatSubmitData {
     text: string;
     isThinking: boolean;
     enableWebSearch: boolean;
+    attachments: FileUIPart[];
 }
 
 export interface SharedChat extends Omit<IChat, 'isPinned' | 'isPublic'> {

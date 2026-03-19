@@ -16,7 +16,7 @@ export default function Home() {
     const createChat = useCreateChat();
     const refGreetingMessage = useRef<string>(getRandomGreetingMessage());
 
-    async function handleSendMessage(data: IChatSubmitData) {
+    async function handleSendMessage(data: IChatSubmitData): Promise<void> {
         try {
             chatStore.setInitialChatSubmitData(data);
             const chat = await createChat.mutateAsync({ prompt: data.text });

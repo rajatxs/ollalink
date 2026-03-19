@@ -3,9 +3,9 @@ import { Lightbulb, Earth, CheckIcon, BoxIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { useModels } from '@/features/global/hooks';
-import { useChatStore } from '@/features/chat/store';
 import { AssistantMessageAvatar } from '@/components/message-avatar';
 import { Item, ItemContent, ItemMedia, ItemTitle } from '@/components/ui/item';
+import { usePromptInputController } from '@/components/ai-elements/prompt-input';
 import {
     ModelSelector,
     ModelSelectorContent,
@@ -23,21 +23,23 @@ export interface IChatModelSelectorProps {
 }
 
 export function ChatModelSelector(props: IChatModelSelectorProps) {
-    const chatStore = useChatStore();
+    const controller = usePromptInputController();
     const { data, isLoading } = useModels();
     const [open, setOpen] = useState(false);
+
     let triggerContentView: React.ReactNode;
     let listView: React.ReactNode;
 
+    // Get the selected model
     const selectedModel = useMemo(
         function () {
-            if (Array.isArray(data) && data.length > 0 && chatStore.selectedModelId.length > 0) {
-                return data.find((model) => model.id === chatStore.selectedModelId) || null;
+            if (Array.isArray(data) && data.length > 0 && controller.modelId.value.length > 0) {
+                return data.find((model) => model.id === controller.modelId.value) || null;
             } else {
                 return null;
             }
         },
-        [data, chatStore.selectedModelId],
+        [data, controller.modelId.value],
     );
 
     /**
@@ -45,7 +47,7 @@ export function ChatModelSelector(props: IChatModelSelectorProps) {
      * @param modelId The ID of the model to select.
      */
     function handleModelSelect(modelId: string): void {
-        chatStore.selectModelId(modelId);
+        controller.modelId.setValue(modelId);
         setOpen(false);
 
         // Call the onSelect callback if it is defined
@@ -55,6 +57,7 @@ export function ChatModelSelector(props: IChatModelSelectorProps) {
     }
 
     if (isLoading) {
+        // Loading view
         triggerContentView = (
             <Button variant="outline" disabled>
                 <Spinner />
@@ -62,6 +65,7 @@ export function ChatModelSelector(props: IChatModelSelectorProps) {
             </Button>
         );
     } else if (selectedModel) {
+        // Selected model view
         triggerContentView = (
             <Button variant="outline">
                 <AssistantMessageAvatar model={selectedModel.id} className="size-6" />
@@ -69,6 +73,7 @@ export function ChatModelSelector(props: IChatModelSelectorProps) {
             </Button>
         );
     } else {
+        // No model selected view
         triggerContentView = (
             <Button variant="outline">
                 <BoxIcon />
@@ -78,6 +83,7 @@ export function ChatModelSelector(props: IChatModelSelectorProps) {
     }
 
     if (isLoading) {
+        // Loading view
         listView = (
             <Item variant="muted">
                 <ItemMedia>
@@ -89,6 +95,7 @@ export function ChatModelSelector(props: IChatModelSelectorProps) {
             </Item>
         );
     } else if (Array.isArray(data)) {
+        // Models list view
         const itemsView = data.map(function (model) {
             const featureItemView = model.features.map(function (featureName, featureIndex) {
                 return <ModelFeatureBadge key={featureIndex} name={featureName} />;
@@ -104,7 +111,7 @@ export function ChatModelSelector(props: IChatModelSelectorProps) {
                         </div>
                     </div>
                     <ModelSelectorLogoGroup>{featureItemView}</ModelSelectorLogoGroup>
-                    {chatStore.selectedModelId === model.id ? <CheckIcon className="ml-auto size-4" /> : <div className="ml-auto size-4" />}
+                    {controller.modelId.value === model.id ? <CheckIcon className="ml-auto size-4" /> : <div className="ml-auto size-4" />}
                 </ModelSelectorItem>
             );
         });
@@ -117,11 +124,12 @@ export function ChatModelSelector(props: IChatModelSelectorProps) {
         );
     }
 
+    // Set the first model as the default model
     useEffect(
         function () {
-            if (Array.isArray(data) && data.length > 0 && chatStore.selectedModelId.length === 0) {
+            if (Array.isArray(data) && data.length > 0 && controller.modelId.value.length === 0) {
                 const [first] = data;
-                chatStore.selectModelId(first.id);
+                controller.modelId.setValue(first.id);
             }
         },
         [data],
@@ -141,6 +149,7 @@ export function ChatModelSelector(props: IChatModelSelectorProps) {
     );
 }
 
+/** Model feature badge. */
 function ModelFeatureBadge({ name }: { name: string }) {
     let Icon: any;
 

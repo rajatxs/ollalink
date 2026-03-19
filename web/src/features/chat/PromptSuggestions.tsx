@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { Sparkles, Telescope, Code, BookOpenText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useChatStore } from './store';
+import { usePromptInputController } from '@/components/ai-elements/prompt-input';
 import { promptTemplates } from '@/data/prompts';
 
 interface IPromptCategory {
@@ -39,7 +39,7 @@ const categories: IPromptCategory[] = [
 ];
 
 export function PromptSuggestionsCategory(props: IPromptSuggestionsCategoryProps) {
-    const chatStore = useChatStore();
+    const inputController = usePromptInputController();
 
     function getRandomPrompt(category: string): string {
         const prompts = promptTemplates[category];
@@ -51,7 +51,7 @@ export function PromptSuggestionsCategory(props: IPromptSuggestionsCategoryProps
     }
 
     function handleSuggestion(prompt: string) {
-        chatStore.setText(prompt);
+        inputController.textInput.setInput(prompt);
         if (typeof props.onSuggestion === 'function') {
             props.onSuggestion(prompt);
         }

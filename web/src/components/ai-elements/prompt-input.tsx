@@ -1,5 +1,10 @@
 'use client';
 
+/**
+ * PromptInput is a React component that provides a user interface for entering and submitting prompts to an AI assistant.
+ * It is a self-contained component that can be used as-is or extended to provide additional functionality.
+ */
+
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '@/components/ui/command';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -32,97 +37,150 @@ import {
     useRef,
     useState,
 } from 'react';
+import storage from '@/lib/storage';
 
-// ============================================================================
-// Provider Context & Types
-// ============================================================================
-
-export type AttachmentsContext = {
+// attachments context
+export interface AttachmentsContext {
     files: (FileUIPart & { id: string })[];
-    add: (files: File[] | FileList) => void;
-    remove: (id: string) => void;
-    clear: () => void;
-    openFileDialog: () => void;
     fileInputRef: RefObject<HTMLInputElement | null>;
-};
+    add(files: File[] | FileList): void;
+    remove(id: string): void;
+    clear(): void;
+    openFileDialog(): void;
+}
 
-export type TextInputContext = {
+// text input context
+export interface TextInputContext {
     value: string;
-    setInput: (v: string) => void;
-    clear: () => void;
-};
+    setInput(v: string): void;
+    clear(): void;
+}
 
-export type PromptInputControllerProps = {
+// prompt input options context
+export interface PromptInputOptionsContext {
+    enableReasoning: boolean;
+    enableWebSearch: boolean;
+}
+
+// web search context
+export interface PromptWebSearchContext {
+    isEnabled: boolean;
+    setIsEnabled(isEnabled: boolean): void;
+    toggle(): void;
+}
+
+// reasoning context
+export interface PromptReasoningContext {
+    isEnabled: boolean;
+    effort: 'low' | 'medium' | 'high';
+    setIsEnabled(isEnabled: boolean): void;
+    setEffort(effort: 'low' | 'medium' | 'high'): void;
+    toggle(): void;
+}
+
+// prompt input controller props
+export interface PromptInputControllerProps {
     textInput: TextInputContext;
     attachments: AttachmentsContext;
+    reasoning: PromptReasoningContext;
+    webSearch: PromptWebSearchContext;
+
     /** INTERNAL: Allows PromptInput to register its file textInput + "open" callback */
     __registerFileInput: (ref: RefObject<HTMLInputElement | null>, open: () => void) => void;
-};
+}
+
+// prompt input provider props
+export type PromptInputProviderProps = PropsWithChildren<{ initialInput?: string }>;
 
 const PromptInputController = createContext<PromptInputControllerProps | null>(null);
 const ProviderAttachmentsContext = createContext<AttachmentsContext | null>(null);
 
-export const usePromptInputController = () => {
+/** Hook to get the prompt input controller. */
+export function usePromptInputController(): PromptInputControllerProps {
     const ctx = useContext(PromptInputController);
+
     if (!ctx) {
         throw new Error('Wrap your component inside <PromptInputProvider> to use usePromptInputController().');
     }
     return ctx;
-};
+}
 
 // Optional variants (do NOT throw). Useful for dual-mode components.
 const useOptionalPromptInputController = () => useContext(PromptInputController);
 
-export const useProviderAttachments = () => {
+/** Hook to get the attachments context. */
+export function useProviderAttachments(): AttachmentsContext {
     const ctx = useContext(ProviderAttachmentsContext);
     if (!ctx) {
         throw new Error('Wrap your component inside <PromptInputProvider> to use useProviderAttachments().');
     }
     return ctx;
-};
+}
 
-const useOptionalProviderAttachments = () => useContext(ProviderAttachmentsContext);
-
-export type PromptInputProviderProps = PropsWithChildren<{
-    initialInput?: string;
-}>;
+/** Hook to get the attachments context (optional). */
+function useOptionalProviderAttachments(): AttachmentsContext | null {
+    return useContext(ProviderAttachmentsContext);
+}
 
 /**
  * Optional global provider that lifts PromptInput state outside of PromptInput.
  * If you don't use it, PromptInput stays fully self-managed.
  */
 export function PromptInputProvider({ initialInput: initialTextInput = '', children }: PromptInputProviderProps) {
-    // ----- textInput state
+    // textInput state
     const [textInput, setTextInput] = useState(initialTextInput);
     const clearInput = useCallback(() => setTextInput(''), []);
 
-    // ----- attachments state (global when wrapped)
+    // attachments state (global when wrapped)
     const [attachmentFiles, setAttachmentFiles] = useState<(FileUIPart & { id: string })[]>([]);
+
+    // reasoning state (global when wrapped)
+    const [isReasoningEnabled, setIsReasoningEnabled] = useState(storage.getBoolean('app:reasoning'));
+    const [reasoningEffort, setReasoningEffort] = useState<'low' | 'medium' | 'high'>('low');
+    const toggleReasoning = useCallback(function () {
+        setIsReasoningEnabled((prev) => !prev);
+    }, []);
+
+    // web search state (global when wrapped)
+    const [isWebSearchEnabled, setIsWebSearchEnabled] = useState(storage.getBoolean('app:web_search'));
+    const toggleWebSearch = useCallback(function () {
+        setIsWebSearchEnabled((prev) => !prev);
+    }, []);
+
+    // file input state
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const openRef = useRef<() => void>(() => {});
 
-    const add = useCallback((files: File[] | FileList) => {
+    // add files to attachments
+    const add = useCallback(function (files: File[] | FileList) {
         const incoming = Array.from(files);
+
         if (incoming.length === 0) {
             return;
         }
 
+        // add files to attachments
         setAttachmentFiles((prev) =>
             prev.concat(
-                incoming.map((file) => ({
-                    id: nanoid(),
-                    type: 'file' as const,
-                    url: URL.createObjectURL(file),
-                    mediaType: file.type,
-                    filename: file.name,
-                })),
+                incoming.map(function (file) {
+                    return {
+                        id: nanoid(),
+                        type: 'file' as const,
+                        url: URL.createObjectURL(file),
+                        mediaType: file.type,
+                        filename: file.name,
+                    };
+                }),
             ),
         );
     }, []);
 
-    const remove = useCallback((id: string) => {
-        setAttachmentFiles((prev) => {
+    // remove files from attachments
+    const remove = useCallback(function (id: string) {
+        setAttachmentFiles(function (prev) {
             const found = prev.find((f) => f.id === id);
+
+            // revoke blob url
             if (found?.url) {
                 URL.revokeObjectURL(found.url);
             }
@@ -130,8 +188,9 @@ export function PromptInputProvider({ initialInput: initialTextInput = '', child
         });
     }, []);
 
-    const clear = useCallback(() => {
-        setAttachmentFiles((prev) => {
+    // clear attachments
+    const clear = useCallback(function () {
+        setAttachmentFiles(function (prev) {
             for (const f of prev) {
                 if (f.url) {
                     URL.revokeObjectURL(f.url);
@@ -146,8 +205,8 @@ export function PromptInputProvider({ initialInput: initialTextInput = '', child
     attachmentsRef.current = attachmentFiles;
 
     // Cleanup blob URLs on unmount to prevent memory leaks
-    useEffect(() => {
-        return () => {
+    useEffect(function () {
+        return function cleanup() {
             for (const f of attachmentsRef.current) {
                 if (f.url) {
                     URL.revokeObjectURL(f.url);
@@ -156,38 +215,87 @@ export function PromptInputProvider({ initialInput: initialTextInput = '', child
         };
     }, []);
 
-    const openFileDialog = useCallback(() => {
+    // persist reasoning state
+    useEffect(
+        function () {
+            storage.set('app:reasoning', isReasoningEnabled);
+        },
+        [isReasoningEnabled],
+    );
+
+    // persist web search state
+    useEffect(
+        function () {
+            storage.set('app:web_search', isWebSearchEnabled);
+        },
+        [isWebSearchEnabled],
+    );
+
+    // open file dialog
+    const openFileDialog = useCallback(function () {
         openRef.current?.();
     }, []);
 
+    // attachments context
     const attachments = useMemo<AttachmentsContext>(
-        () => ({
-            files: attachmentFiles,
-            add,
-            remove,
-            clear,
-            openFileDialog,
-            fileInputRef,
-        }),
+        function () {
+            return {
+                files: attachmentFiles,
+                add,
+                remove,
+                clear,
+                openFileDialog,
+                fileInputRef,
+            };
+        },
         [attachmentFiles, add, remove, clear, openFileDialog],
     );
 
-    const __registerFileInput = useCallback((ref: RefObject<HTMLInputElement | null>, open: () => void) => {
+    // register file input
+    const __registerFileInput = useCallback(function (ref: RefObject<HTMLInputElement | null>, open: () => void) {
         fileInputRef.current = ref.current;
         openRef.current = open;
     }, []);
 
+    // controller memoized
     const controller = useMemo<PromptInputControllerProps>(
-        () => ({
-            textInput: {
-                value: textInput,
-                setInput: setTextInput,
-                clear: clearInput,
-            },
+        function () {
+            return {
+                textInput: {
+                    value: textInput,
+                    setInput: setTextInput,
+                    clear: clearInput,
+                },
+                attachments,
+                reasoning: {
+                    isEnabled: isReasoningEnabled,
+                    effort: reasoningEffort,
+                    setIsEnabled: setIsReasoningEnabled,
+                    setEffort: setReasoningEffort,
+                    toggle: toggleReasoning,
+                },
+                webSearch: {
+                    isEnabled: isWebSearchEnabled,
+                    setIsEnabled: setIsWebSearchEnabled,
+                    toggle: toggleWebSearch,
+                },
+                __registerFileInput,
+            };
+        },
+        [
+            textInput,
+            clearInput,
             attachments,
+            isReasoningEnabled,
+            reasoningEffort,
+            setIsReasoningEnabled,
+            setReasoningEffort,
+            toggleReasoning,
+            isWebSearchEnabled,
+            setIsWebSearchEnabled,
+            toggleWebSearch,
             __registerFileInput,
-        }),
-        [textInput, clearInput, attachments, __registerFileInput],
+        ],
     );
 
     return (

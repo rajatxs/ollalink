@@ -2,7 +2,6 @@ import { useRef, useMemo, useEffect, useCallback, memo } from 'react';
 import { Lightbulb, Earth, Paperclip } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useModels } from '@/features/global/hooks';
-import { useChatStore } from '@/features/chat/store';
 import { Attachment, AttachmentPreview, AttachmentRemove, AttachmentInfo, Attachments } from '@/components/ai-elements/attachments';
 import {
     PromptInput,
@@ -52,7 +51,6 @@ function PromptInputAttachmentsDisplay() {
 }
 
 export function ChatInput(props: ChatInputProps) {
-    const chatStore = useChatStore();
     const { data: models = [] } = useModels();
     const controller = usePromptInputController();
     const attachments = usePromptInputAttachments();
@@ -60,18 +58,20 @@ export function ChatInput(props: ChatInputProps) {
 
     let featureOptionView: React.ReactNode[] = [];
 
+    // model features
     const modelFeatures = useMemo(
         function () {
-            if (chatStore.selectedModelId.length > 0 && Array.isArray(models)) {
-                const _model = models.find((_model) => _model.id === chatStore.selectedModelId);
+            if (controller.modelId.value.length > 0 && Array.isArray(models)) {
+                const _model = models.find((_model) => _model.id === controller.modelId.value);
                 return _model ? _model.features : [];
             } else {
                 return [];
             }
         },
-        [chatStore.selectedModelId, models],
+        [controller.modelId.value, models],
     );
 
+    // has attachments
     const hasAttachments = useMemo(
         function () {
             return attachments.files.length > 0;
@@ -79,6 +79,7 @@ export function ChatInput(props: ChatInputProps) {
         [attachments.files],
     );
 
+    /** Handle prompt submit */
     function handleSubmit(message: PromptInputMessage) {
         if (props.status === 'streaming' && typeof props.onStop === 'function') {
             props.onStop();
@@ -93,7 +94,7 @@ export function ChatInput(props: ChatInputProps) {
 
         if (typeof props.onSubmit === 'function') {
             props.onSubmit({
-                modelId: chatStore.selectedModelId,
+                modelId: controller.modelId.value,
                 text: message.text,
                 isThinking: controller.reasoning.isEnabled,
                 enableWebSearch: controller.webSearch.isEnabled,
@@ -101,7 +102,7 @@ export function ChatInput(props: ChatInputProps) {
             });
         }
 
-        chatStore.setText('');
+        controller.textInput.clear();
     }
 
     // attachment feature
@@ -146,10 +147,11 @@ export function ChatInput(props: ChatInputProps) {
 
     useEffect(
         function () {
+            console.log('trigger', controller.modelId.value);
             controller.reasoning.setIsEnabled(false);
             controller.webSearch.setIsEnabled(false);
         },
-        [chatStore.selectedModelId],
+        [controller.modelId.value],
     );
 
     useEffect(function () {
@@ -189,7 +191,7 @@ export function ChatInput(props: ChatInputProps) {
             </PromptInputHeader>
 
             <PromptInputBody enterKeyHint="send">
-                <PromptInputTextarea id="chatPromptTextField" ref={textareaRef} onChange={(e) => chatStore.setText(e.target.value)} />
+                <PromptInputTextarea id="chatPromptTextField" ref={textareaRef} onChange={(e) => controller.textInput.setInput(e.target.value)} />
             </PromptInputBody>
 
             <PromptInputFooter className="border-t bg-neutral-50 dark:bg-neutral-900">
@@ -199,8 +201,8 @@ export function ChatInput(props: ChatInputProps) {
                 </PromptInputTools>
 
                 <PromptInputTools className="gap-2">
-                    <PromptInputSpeechButton textareaRef={textareaRef} onTranscriptionChange={chatStore.setText} />
-                    <PromptInputSubmit status={props.status} disabled={chatStore.selectedModelId.length === 0} />
+                    <PromptInputSpeechButton textareaRef={textareaRef} onTranscriptionChange={controller.textInput.setInput} />
+                    <PromptInputSubmit status={props.status} disabled={controller.modelId.value.length === 0} />
                 </PromptInputTools>
             </PromptInputFooter>
         </PromptInput>

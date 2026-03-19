@@ -147,7 +147,7 @@ export function ChatInput(props: ChatInputProps) {
 
     useEffect(
         function () {
-            console.log('trigger', controller.modelId.value);
+            console.log('model change', controller.modelId.value);
             controller.reasoning.setIsEnabled(false);
             controller.webSearch.setIsEnabled(false);
         },

@@ -5,6 +5,8 @@
  * It is a self-contained component that can be used as-is or extended to provide additional functionality.
  */
 
+import storage from '@/lib/storage';
+import config from '@/lib/config';
 import { Button } from '@/components/ui/button';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from '@/components/ui/command';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -37,7 +39,6 @@ import {
     useRef,
     useState,
 } from 'react';
-import storage from '@/lib/storage';
 
 // attachments context
 export interface AttachmentsContext {
@@ -54,6 +55,12 @@ export interface TextInputContext {
     value: string;
     setInput(v: string): void;
     clear(): void;
+}
+
+// model id context
+export interface PromptModelIdContext {
+    value: string;
+    setValue(modelId: string): void;
 }
 
 // prompt input options context
@@ -81,6 +88,7 @@ export interface PromptReasoningContext {
 // prompt input controller props
 export interface PromptInputControllerProps {
     textInput: TextInputContext;
+    modelId: PromptModelIdContext;
     attachments: AttachmentsContext;
     reasoning: PromptReasoningContext;
     webSearch: PromptWebSearchContext;
@@ -130,6 +138,9 @@ export function PromptInputProvider({ initialInput: initialTextInput = '', child
     // textInput state
     const [textInput, setTextInput] = useState(initialTextInput);
     const clearInput = useCallback(() => setTextInput(''), []);
+
+    // model id state
+    const [modelId, setModelId] = useState(storage.getString('app:model_id', config.defaultModelId));
 
     // attachments state (global when wrapped)
     const [attachmentFiles, setAttachmentFiles] = useState<(FileUIPart & { id: string })[]>([]);
@@ -215,6 +226,14 @@ export function PromptInputProvider({ initialInput: initialTextInput = '', child
         };
     }, []);
 
+    // persist model id
+    useEffect(
+        function () {
+            storage.set('app:model_id', modelId);
+        },
+        [modelId],
+    );
+
     // persist reasoning state
     useEffect(
         function () {
@@ -266,6 +285,10 @@ export function PromptInputProvider({ initialInput: initialTextInput = '', child
                     setInput: setTextInput,
                     clear: clearInput,
                 },
+                modelId: {
+                    value: modelId,
+                    setValue: setModelId,
+                },
                 attachments,
                 reasoning: {
                     isEnabled: isReasoningEnabled,
@@ -284,6 +307,8 @@ export function PromptInputProvider({ initialInput: initialTextInput = '', child
         },
         [
             textInput,
+            modelId,
+            setModelId,
             clearInput,
             attachments,
             isReasoningEnabled,
